@@ -1,0 +1,967 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  NoiQuyLaoDong_DocVaXacNhan:
+    Properties:
+      Fill: =RGBA(248, 250, 252, 1)
+      LoadingSpinnerColor: =RGBA(56, 0, 209, 1)
+      OnVisible: |-
+        =UpdateContext({
+            locTabNQLD: "ALL",
+            locShowPopupNQLD: false,
+            locTickedNQLD: false,
+            varUserNqldConfirmed: LookUp(
+                'APP CHẤM CÔNG - NỘI QUY LAO ĐỘNG',
+                MANHANVIEN = _userRecord.MSNV.Value && PHIENBAN = "SZ-HR-NQLD-2024"
+            )
+        })
+    Children:
+      - RectTopBar_NQLD:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(56, 0, 209, 1)
+            Height: =88
+            Width: =Parent.Width
+      - BtnBack_NQLD:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(255, 255, 255, 1)
+            Height: =44
+            Icon: =Icon.ChevronLeft
+            OnSelect: =Back()
+            Width: =44
+            X: =14
+            Y: =22
+      - LblTopTitle_NQLD:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =30
+            Size: =15
+            Text: ="NỘI QUY LAO ĐỘNG SEAZEN"
+            Width: =550
+            X: =64
+            Y: =16
+      - LblTopSub_NQLD:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(224, 231, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =24
+            Size: =10.5
+            Text: ="QĐ 334/2024/QĐ-SEAZEN • TB 197/TB-LĐTBXH • 03 Chương - 35 Điều"
+            Width: =550
+            X: =64
+            Y: =46
+      - RectFilterBar_NQLD:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =50
+            Width: =Parent.Width
+            Y: =88
+      - BtnTabAll_NQLD:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(locTabNQLD = "ALL", RGBA(56, 0, 209, 1), RGBA(226, 232, 240, 1))
+            BorderThickness: =1
+            Color: =If(locTabNQLD = "ALL", RGBA(255, 255, 255, 1), RGBA(71, 85, 105, 1))
+            Fill: =If(locTabNQLD = "ALL", RGBA(56, 0, 209, 1), RGBA(248, 250, 252, 1))
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =34
+            HoverColor: =Self.Color
+            HoverFill: =Self.Fill
+            OnSelect: |-
+              =UpdateContext({locTabNQLD: "ALL"})
+            PressedFill: =Self.Fill
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =10
+            Text: ="Toàn văn (35 Điều)"
+            Width: =148
+            X: =12
+            Y: =96
+      - BtnTabTime_NQLD:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(locTabNQLD = "TIME", RGBA(56, 0, 209, 1), RGBA(226, 232, 240, 1))
+            BorderThickness: =1
+            Color: =If(locTabNQLD = "TIME", RGBA(255, 255, 255, 1), RGBA(71, 85, 105, 1))
+            Fill: =If(locTabNQLD = "TIME", RGBA(56, 0, 209, 1), RGBA(248, 250, 252, 1))
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =34
+            HoverColor: =Self.Color
+            HoverFill: =Self.Fill
+            OnSelect: |-
+              =UpdateContext({locTabNQLD: "TIME"})
+            PressedFill: =Self.Fill
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =10
+            Text: ="Giờ làm & Nghỉ phép"
+            Width: =152
+            X: =166
+            Y: =96
+      - BtnTabOrder_NQLD:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(locTabNQLD = "ORDER", RGBA(56, 0, 209, 1), RGBA(226, 232, 240, 1))
+            BorderThickness: =1
+            Color: =If(locTabNQLD = "ORDER", RGBA(255, 255, 255, 1), RGBA(71, 85, 105, 1))
+            Fill: =If(locTabNQLD = "ORDER", RGBA(56, 0, 209, 1), RGBA(248, 250, 252, 1))
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =34
+            HoverColor: =Self.Color
+            HoverFill: =Self.Fill
+            OnSelect: |-
+              =UpdateContext({locTabNQLD: "ORDER"})
+            PressedFill: =Self.Fill
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =10
+            Text: ="Trật tự & Bảo mật"
+            Width: =148
+            X: =324
+            Y: =96
+      - BtnTabDisc_NQLD:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(locTabNQLD = "DISC", RGBA(56, 0, 209, 1), RGBA(226, 232, 240, 1))
+            BorderThickness: =1
+            Color: =If(locTabNQLD = "DISC", RGBA(255, 255, 255, 1), RGBA(71, 85, 105, 1))
+            Fill: =If(locTabNQLD = "DISC", RGBA(56, 0, 209, 1), RGBA(248, 250, 252, 1))
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =34
+            HoverColor: =Self.Color
+            HoverFill: =Self.Fill
+            OnSelect: |-
+              =UpdateContext({locTabNQLD: "DISC"})
+            PressedFill: =Self.Fill
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =10
+            Text: ="Vi phạm & Kỷ luật"
+            Width: =150
+            X: =478
+            Y: =96
+      - HtmlDocViewer_NQLD:
+          Control: HtmlViewer@2.1.0
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            Height: =814
+            HtmlText: |-
+              ="<div style='font-family: Segoe UI, Roboto, sans-serif; color: #1E293B; line-height: 1.65; padding: 14px; font-size: 13.5px;'>
+                  <!-- KHỐI HỒ SƠ PHÁP LÝ GỐC -->
+                  <div style='background: #FFFFFF; color: #0F172A; padding: 14px 16px; border: 1px solid #CBD5E1; border-top: 3px solid #0F172A; border-radius: 6px; margin-bottom: 14px;'>
+                      <div style='text-align: center; border-bottom: 1px solid #E2E8F0; padding-bottom: 10px; margin-bottom: 10px;'>
+                          <div style='font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #475569; font-weight: 700;'>CÔNG TY CỔ PHẦN DỊCH VỤ BẢO VỆ SEAZEN</div>
+                          <div style='font-size: 17px; font-weight: 800; color: #0F172A; margin: 4px 0 2px 0; letter-spacing: 0.3px;'>NỘI QUY LAO ĐỘNG</div>
+                          <div style='font-size: 12px; font-weight: 600; color: #475569;'>(Toàn văn 03 Chương – 35 Điều)</div>
+                      </div>
+                      <div style='font-size: 12px; color: #334155; line-height: 1.55;'>
+                          • <b style='color: #0F172A;'>Quyết định ban hành:</b> Số <b>334/2024/QĐ-SEAZEN</b> ngày 01/08/2024 do Tổng Giám đốc <b>Đỗ Văn Toàn</b> ký.<br/>
+                          • <b style='color: #0F172A;'>Xác nhận đăng ký cơ quan Nhà nước:</b> Thông báo số <b>197/TB-LĐTBXH</b> ngày 01/11/2024 của Phòng Lao động - Thương binh và Xã hội TP. Thủ Đức (Trưởng phòng <b>Cao Thị Ngọc Châu</b> ký, xác nhận tiếp nhận hồ sơ ngày 30/10/2024).<br/>
+                          • <b style='color: #0F172A;'>Trụ sở chính:</b> Số 15/16 đường 37, Khu phố 7, Phường Hiệp Bình, TP. Hồ Chí Minh.
+                      </div>
+                  </div>"&
+
+              If(
+                  locTabNQLD = "ALL" || locTabNQLD = "TIME",
+                  "<!-- CHƯƠNG I -->
+                  <div style='background: #EEF2FF; color: #312E81; padding: 10px 14px; border-radius: 8px; font-weight: 800; font-size: 14.5px; margin-top: 10px; margin-bottom: 12px; border-left: 4px solid #4F46E5;'>
+                      CHƯƠNG I: NHỮNG QUY ĐỊNH CHUNG (ĐIỀU 1 – ĐIỀU 2)
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 1. Phạm vi điều chỉnh và đối tượng áp dụng</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1. Phạm vi điều chỉnh:</b> Nội quy lao động quy định về thời giờ làm việc, thời giờ nghỉ ngơi; trật tự tại nơi làm việc; an toàn, vệ sinh lao động; phòng, chống quấy rối tình dục tại nơi làm việc; trình tự, thủ tục xử lý hành vi quấy rối tình dục tại nơi làm việc; việc bảo vệ tài sản và bí mật kinh doanh, bí mật công nghệ, sở hữu trí tuệ của Người sử dụng lao động (NSDLĐ); trường hợp được tạm thời chuyển Người lao động (NLĐ) làm việc khác so với Hợp đồng lao động (HĐLĐ); các hành vi vi phạm kỷ luật lao động (KLLĐ) của NLĐ và các hình thức xử lý KLLĐ; trách nhiệm vật chất; thẩm quyền xử lý KLLĐ; khen thưởng.</li>
+                          <li><b>2. Đối tượng áp dụng:</b> Áp dụng đối với toàn bộ NLĐ làm việc tại Công ty Cổ phần Dịch vụ Bảo vệ SeaZen trên toàn lãnh thổ Việt Nam theo các hình thức hợp đồng lao động, kể cả NLĐ trong thời gian thử việc, học nghề. Công ty chỉ xử lý KLLĐ đối với hành vi vi phạm được quy định trong Nội quy lao động. Những nội dung không được quy định trong Nội quy lao động này sẽ được giải quyết theo quy định của pháp luật lao động.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 18px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 2. Giải thích từ ngữ</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1. ""SeaZen"" hoặc ""Công ty"":</b> Công ty Cổ phần Dịch vụ Bảo vệ SeaZen.</li>
+                          <li><b>2. ""Ban TGĐ"":</b> Tổng Giám đốc và các Phó Tổng Giám đốc Công ty Cổ phần Dịch vụ Bảo vệ SeaZen.</li>
+                          <li><b>3. ""HĐQT"":</b> Hội đồng quản trị Công ty Cổ phần Dịch vụ Bảo vệ SeaZen.</li>
+                          <li><b>4. ""KLLĐ"":</b> Kỷ luật lao động.</li>
+                          <li><b>5. ""NLĐ"":</b> Người lao động.</li>
+                          <li><b>6. ""NSDLĐ"":</b> Người sử dụng lao động.</li>
+                          <li><b>7. ""HĐLĐ"":</b> Hợp đồng lao động.</li>
+                      </ul>
+                  </div>
+
+                  <!-- CHƯƠNG II - MỤC I -->
+                  <div style='background: #EEF2FF; color: #312E81; padding: 10px 14px; border-radius: 8px; font-weight: 800; font-size: 14.5px; margin-top: 18px; margin-bottom: 12px; border-left: 4px solid #4F46E5;'>
+                      CHƯƠNG II – MỤC I: THỜI GIỜ LÀM VIỆC, THỜI GIAN NGHỈ NGƠI (ĐIỀU 3 – ĐIỀU 5)
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 3. Thời giờ làm việc bình thường</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1. Khối Vận hành (Văn phòng):</b> Thời gian làm việc là <b>08 giờ/ngày</b> từ thứ Hai đến thứ Sáu và <b>02 ngày thứ Bảy</b> trong tháng (thứ Bảy đầu tháng và thứ Bảy cuối tháng):
+                              <br/>• <i>Thời gian làm việc ngày thường (Thứ Hai – Thứ Sáu):</i> Buổi sáng từ <b>07h45 đến 12h00</b>; Thời gian nghỉ trưa từ <b>12h00 đến 13h00</b>; Buổi chiều từ <b>13h00 đến 16h45</b>.
+                              <br/>• <i>Thời gian làm việc ngày thứ Bảy (đầu tháng và cuối tháng):</i> Buổi sáng từ <b>08h45 đến 12h00</b>; Thời gian nghỉ trưa từ <b>12h00 đến 13h00</b>; Buổi chiều từ <b>13h00 đến 15h45</b>.
+                          </li>
+                          <li><b>2. Khối Điều hành, Khối Đội:</b> Thời gian làm việc theo ca, áp dụng chế độ <b>03 ca</b>, đảm bảo <b>08 giờ/ngày và 48 giờ/tuần</b>. Tùy theo đặc thù công việc, Chỉ huy Đội sắp xếp lịch làm việc theo ca đảm bảo yêu cầu công việc tại vị trí và thông báo trước cho NLĐ. Khi được phân công đi họp, học tập, công tác thì phải tuân thủ theo thời gian được quy định tại nơi đến.</li>
+                          <li><b>3. Trường hợp đặc biệt:</b>
+                              <br/>• Nhân viên tạp vụ làm việc 08 giờ/ngày từ thứ Hai đến thứ Sáu và 02 ngày thứ Bảy đầu tháng/cuối tháng: Sáng từ <b>06h30 đến 12h00</b>; Nghỉ trưa từ <b>12h00 đến 13h00</b>; Chiều từ <b>13h00 đến 15h30</b>.
+                              <br/>• NLĐ có nhu cầu thay đổi giờ làm việc vì lý do cá nhân phải có đơn xin phép có xác nhận của Chỉ huy Đội/CBQL trực tiếp và được Ban Giám đốc phê duyệt.
+                              <br/>• Tùy theo yêu cầu công việc, mùa vụ hoặc điều kiện thời tiết của từng vùng miền, Công ty có thể điều chỉnh thời gian bắt đầu và kết thúc giờ làm việc trong ngày nhưng vẫn đảm bảo số giờ làm việc theo quy định.
+                          </li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 4. Làm thêm giờ</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1. Khái niệm:</b> Thời giờ làm thêm là khoảng thời gian làm việc ngoài thời giờ làm việc bình thường theo quy định của pháp luật, thỏa ước lao động tập thể hoặc theo Nội quy lao động.</li>
+                          <li><b>2. Làm thêm giờ trong trường hợp đặc biệt:</b> NSDLĐ có quyền yêu cầu NLĐ làm thêm giờ vào bất kỳ ngày nào và <b>NLĐ không được từ chối</b> trong trường hợp thực hiện công việc nhằm bảo vệ tính mạng con người, tài sản của cơ quan, tổ chức, cá nhân trong phòng ngừa, khắc phục hậu quả thiên tai, hỏa hoạn, dịch bệnh nguy hiểm và thảm họa.</li>
+                          <li><b>3. Quy định về phụ cấp ca đêm:</b> Do đặc thù ngành nghề dịch vụ bảo vệ hoạt động 24/24 và xoay đổi ca hàng tuần, đồng thời theo nguyện vọng của nhiều NLĐ xin làm cố định ban đêm để có thời gian giải quyết việc cá nhân và gia đình vào ban ngày, quy định trả tiền phụ cấp ca đêm chỉ áp dụng khi hợp đồng dịch vụ bảo vệ giữa Công ty và khách hàng chỉ có duy nhất <b>01 vị trí bảo vệ làm việc vào ban đêm (từ 22h00 đến 06h00 sáng ngày hôm sau)</b>, ngoài ra không có thêm vị trí bảo vệ nào khác ở cùng địa điểm làm việc.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 18px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 5. Thời giờ nghỉ ngơi</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1. Nghỉ trong giờ làm việc:</b> NLĐ làm việc theo ca liên tục từ 06 giờ trở lên hoặc làm việc vào ban đêm được nghỉ giữa giờ ít nhất <b>45 phút liên tục</b>, tính vào thời giờ làm việc. NLĐ làm việc theo ca được nghỉ ít nhất <b>12 giờ</b> trước khi chuyển sang ca làm việc khác.</li>
+                          <li><b>2. Nghỉ hằng tuần:</b>
+                              <br/>• <i>Khối Điều hành, Khối Đội:</i> Do đặc thù công việc bảo vệ 24/24 không thể sắp xếp nghỉ hằng tuần cố định thì bộ phận quản lý trực tiếp có trách nhiệm sắp xếp đảm bảo cho NLĐ được nghỉ tính bình quân 01 tháng ít nhất <b>04 ngày</b>.
+                              <br/>• <i>Khối Vận hành:</i> Nghỉ ngày Chủ nhật hằng tuần và 02 ngày thứ Bảy của 02 tuần giữa tháng.
+                          </li>
+                          <li><b>3. Nghỉ phép hằng năm:</b>
+                              <br/>• NLĐ làm việc đủ 12 tháng tại Công ty thì được nghỉ phép năm hưởng nguyên lương là <b>12 ngày làm việc</b>. Trường hợp chưa đủ 12 tháng thì số ngày nghỉ hằng năm theo tỷ lệ tương ứng với số tháng làm việc (01 tháng làm việc = 01 ngày phép; tháng có tổng số ngày làm việc và ngày nghỉ có hưởng lương đạt từ 50% số ngày làm việc bình thường trở lên thì được tính là 01 tháng).
+                              <br/>• Cứ đủ <b>05 năm (60 tháng)</b> làm việc cho Công ty thì số ngày nghỉ hằng năm của NLĐ được tăng thêm tương ứng <b>01 ngày</b>.
+                              <br/>• Khối Điều hành và Khối Đội do thôi việc, bị mất việc làm mà chưa nghỉ hằng năm hoặc chưa nghỉ hết số ngày nghỉ hằng năm thì được Công ty thanh toán tiền lương cho những ngày chưa nghỉ. Khối Vận hành được tính phép năm đến hết ngày 31/12 hằng năm.
+                          </li>
+                          <li><b>4. Nghỉ theo chế độ BHXH (ốm đau, thai sản, TNLĐ-BNN):</b> Thực hiện theo quy định của pháp luật về BHXH và phải có giấy tờ xác nhận hợp lệ của cơ sở khám bệnh, chữa bệnh có thẩm quyền.</li>
+                          <li><b>5. Nghỉ Lễ, Tết hưởng nguyên lương (11 ngày):</b> Tết Dương lịch (<b>01 ngày</b>: ngày 01/01 dương lịch); Tết Âm lịch (<b>05 ngày</b>); Ngày Chiến thắng (<b>01 ngày</b>: ngày 30/04 dương lịch); Ngày Quốc tế lao động (<b>01 ngày</b>: ngày 01/05 dương lịch); Quốc khánh (<b>02 ngày</b>: ngày 02/09 dương lịch và 01 ngày liền kề trước hoặc sau); Ngày Giỗ Tổ Hùng Vương (<b>01 ngày</b>: ngày 10/03 âm lịch). Lao động là người nước ngoài ngoài các ngày trên còn được nghỉ thêm 01 ngày Tết cổ truyền dân tộc và 01 ngày Quốc khánh của nước họ. Nếu ngày nghỉ Lễ, Tết trùng vào ngày nghỉ hằng tuần thì NLĐ được nghỉ bù vào ngày làm việc kế tiếp.</li>
+                          <li><b>6. Nghỉ việc riêng hưởng nguyên lương (phải thông báo trước):</b> Bản thân kết hôn: nghỉ <b>03 ngày</b>; Con đẻ, con nuôi kết hôn: nghỉ <b>01 ngày</b>; Cha đẻ, mẹ đẻ, cha nuôi, mẹ nuôi; cha đẻ, mẹ đẻ, cha nuôi, mẹ nuôi của vợ hoặc chồng; vợ hoặc chồng; con đẻ, con nuôi chết: nghỉ <b>03 ngày</b>.</li>
+                          <li><b>7. Nghỉ không hưởng lương:</b>
+                              <br/>• NLĐ được nghỉ không hưởng lương <b>01 ngày</b> và phải thông báo với NSDLĐ khi: ông nội, bà nội, ông ngoại, bà ngoại, anh, chị, em ruột chết; cha hoặc mẹ kết hôn; anh, chị, em ruột kết hôn.
+                              <br/>• Ngoài ra, NLĐ có thể thỏa thuận với NSDLĐ để nghỉ không hưởng lương nhưng tối đa không quá <b>30 ngày/năm</b> (ưu tiên giải quyết nghỉ hết phép năm trước khi nghỉ không lương). Trường hợp nghỉ không lương trên 30 ngày/lần sẽ được xem xét giải quyết theo chế độ tạm hoãn thực hiện HĐLĐ.
+                          </li>
+                          <li><b>8. Quy định về thủ tục và thời hạn báo trước khi xin nghỉ:</b>
+                              <br/>• Nghỉ từ 10 ngày trở lên: Báo trước ít nhất <b>30 ngày</b>;
+                              <br/>• Nghỉ từ 07 ngày đến dưới 10 ngày: Báo trước ít nhất <b>10 ngày</b>;
+                              <br/>• Nghỉ từ 05 ngày đến dưới 07 ngày: Báo trước ít nhất <b>05 ngày</b>;
+                              <br/>• Nghỉ từ 01 ngày đến dưới 05 ngày: Báo trước ít nhất <b>03 ngày</b>;
+                              <br/>• Nghỉ chế độ thai sản: Báo trước ít nhất <b>30 ngày</b>.
+                              <br/>• <i>Trường hợp ốm đau, tang chế đột xuất:</i> NLĐ hoặc thân nhân phải thông báo ngay bằng điện thoại/tin nhắn cho Người quản lý trực tiếp trước giờ bắt đầu làm việc, và trong vòng <b>03 ngày</b> kể từ ngày đi làm lại phải nộp đầy đủ đơn và giấy tờ chứng minh hợp lệ. Mọi trường hợp nghỉ không có đơn hoặc chưa được cấp có thẩm quyền phê duyệt (trừ trường hợp bất khả kháng) đều bị coi là tự ý bỏ việc không có lý do chính đáng.
+                          </li>
+                      </ul>
+                  </div>",
+                  ""
+              ) &
+
+              If(
+                  locTabNQLD = "ALL" || locTabNQLD = "ORDER",
+                  "<!-- CHƯƠNG II - MỤC II -->
+                  <div style='background: #EEF2FF; color: #312E81; padding: 10px 14px; border-radius: 8px; font-weight: 800; font-size: 14.5px; margin-top: 18px; margin-bottom: 12px; border-left: 4px solid #4F46E5;'>
+                      CHƯƠNG II – MỤC II: TRẬT TỰ TẠI NƠI LÀM VIỆC (ĐIỀU 6 – ĐIỀU 10)
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 6. Tác phong, trật tự nơi làm việc</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> NLĐ phải có mặt tại nơi làm việc <b>trước giờ làm việc 15 phút</b> để chuẩn bị công tác, thực hiện bàn giao ca trực và nhận nhiệm vụ tại vị trí trực. Trường hợp đi muộn, về sớm hoặc có việc cần rời khỏi vị trí trong giờ làm việc phải báo cáo và được sự đồng ý của Người quản lý trực tiếp.</li>
+                          <li><b>2.</b> Khi được phân công tham dự các cuộc họp, khóa học, kỳ thi do Công ty tổ chức phải tham gia đầy đủ, đúng giờ và nghiêm túc.</li>
+                          <li><b>3.</b> Luôn giữ thái độ, hành vi, lời nói lịch sự, đúng mực, tôn trọng cấp trên, đồng nghiệp và khách hàng; tuân thủ Bộ Quy tắc ứng xử và Đạo đức nghề nghiệp của SeaZen.</li>
+                          <li><b>4.</b> Nghiêm cấm tổ chức hoặc tham gia đánh bạc, cá độ dưới mọi hình thức tại nơi làm việc; không làm việc riêng trong giờ làm việc; không sử dụng máy tính, thiết bị của Công ty hoặc Khách hàng vào việc riêng hoặc lưu trữ hình ảnh, tài liệu, vật dụng thiếu văn hóa, đồi trụy.</li>
+                          <li><b>5.</b> Nghiêm cấm nấu ăn, hút thuốc lá tại nơi làm việc (trừ khu vực được phép); cấm tự tổ chức ăn uống rượu, bia hoặc tụ tập mua bán hàng hóa tại nơi làm việc.</li>
+                          <li><b>6.</b> Không để các vấn đề cá nhân, gia đình làm ảnh hưởng đến công việc, an ninh trật tự tại nơi làm việc và hình ảnh, thương hiệu của SeaZen.</li>
+                          <li><b>7.</b> Chấp hành nghiêm chỉnh quy định kiểm soát ra vào trụ sở Công ty và Mục tiêu bảo vệ. Nghiêm cấm đến nơi làm việc trong tình trạng say xỉn, có mùi rượu, bia, chất kích thích hoặc sử dụng ma túy, chất gây nghiện; nghiêm cấm mang vũ khí, chất nổ, chất dễ cháy, hóa chất độc hại trái phép vào nơi làm việc.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 7. Quy định về trang phục</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> Trong giờ làm việc, NLĐ phải mặc đầy đủ đồng phục, trang phục bảo hộ lao động, đeo thẻ tên và đầy đủ phụ kiện theo đúng quy định của SeaZen và của Đơn vị chủ quản/Khách hàng; giữ gìn trang phục luôn sạch sẽ, phẳng phiu, chỉnh tề, lịch sự.</li>
+                          <li><b>2.</b> NLĐ có trách nhiệm tự bảo quản đồng phục, công cụ hỗ trợ và thẻ tên được cấp phát (nếu hư hỏng hoặc mất phải báo cáo ngay). <b>Tuyệt đối không được mượn hoặc cho người khác mượn thẻ tên, thẻ ra vào Công ty hoặc Mục tiêu.</b></li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 8. Tiếp đón khách hàng</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> Khi giao tiếp, làm việc với khách hàng và đối tác, NLĐ phải có thái độ đúng đắn, tận tình, lịch sự, chu đáo và chuyên nghiệp.</li>
+                          <li><b>2.</b> Hướng dẫn khách hàng đến đúng bộ phận, phòng ban hoặc người có trách nhiệm giải quyết công việc theo đúng quy trình kiểm soát khách ra vào.</li>
+                          <li><b>3.</b> Không tự ý đưa người thân, bạn bè hoặc người không có phận sự vào khu vực làm việc nội bộ của Công ty/Mục tiêu hoặc khu vực quản lý máy móc, thiết bị kỹ thuật.</li>
+                          <li><b>4.</b> Không tự ý tiếp nhận sinh viên thực tập hoặc người ngoài vào tìm hiểu thông tin tại Công ty/Mục tiêu khi chưa có sự phê duyệt của Ban Tổng Giám đốc.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 9. Quan hệ công tác</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> Luôn chủ động phối hợp, tương trợ, giúp đỡ đồng nghiệp trong công tác; giữ gìn đoàn kết nội bộ và xây dựng môi trường làm việc văn minh, chuyên nghiệp.</li>
+                          <li><b>2.</b> Nghiêm cấm mọi hành vi nói xấu, gièm pha, lôi kéo bè phái, chia rẽ nội bộ, trù dập, phân biệt đối xử, tố cáo bịa đặt sai sự thật hoặc mạo danh người khác dưới mọi hình thức làm ảnh hưởng đến danh dự cá nhân và uy tín của SeaZen.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 18px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 10. Trách nhiệm, đạo đức nghề nghiệp</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> Chấp hành nghiêm chỉnh pháp luật Nhà nước, Nội quy lao động, Quy chế Công ty, Phương án bảo vệ, Quy trình thao tác chuẩn (SOP) tại Đội/Mục tiêu và nội quy của Khách hàng.</li>
+                          <li><b>2.</b> Tuân thủ sự phân công, điều động hợp pháp của Người quản lý trực tiếp và Ban Giám đốc.</li>
+                          <li><b>3.</b> Trung thực, thẳng thắn, tận tâm với công việc; tích cực phòng ngừa rủi ro, bảo vệ an toàn tài sản và con người tại mục tiêu; nghiêm cấm lợi dụng chức trách, quyền hạn, nghiệp vụ bảo vệ để vụ lợi cá nhân, nhận hối lộ, gian lận, thông đồng hoặc tiếp tay cho hành vi vi phạm.</li>
+                      </ul>
+                  </div>
+
+                  <!-- CHƯƠNG II - MỤC III -->
+                  <div style='background: #EEF2FF; color: #312E81; padding: 10px 14px; border-radius: 8px; font-weight: 800; font-size: 14.5px; margin-top: 18px; margin-bottom: 12px; border-left: 4px solid #4F46E5;'>
+                      CHƯƠNG II – MỤC III: AN TOÀN LAO ĐỘNG, VỆ SINH LAO ĐỘNG TẠI NƠI LÀM VIỆC (ĐIỀU 11 – ĐIỀU 13)
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 11. An toàn lao động</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> Công ty trang bị đầy đủ phương tiện bảo hộ lao động, công cụ hỗ trợ và tổ chức tập huấn an toàn lao động theo quy định.</li>
+                          <li><b>2.</b> NLĐ phải chấp hành nghiêm quy định về Phòng cháy chữa cháy (PCCC), sử dụng đúng quy trình kỹ thuật đối với các thiết bị điện, hệ thống PCCC và công cụ hỗ trợ được giao.</li>
+                          <li><b>3.</b> Tham gia đầy đủ các khóa huấn luyện nghiệp vụ bảo vệ, huấn luyện an toàn vệ sinh lao động và diễn tập PCCC định kỳ.</li>
+                          <li><b>4.</b> Khi phát hiện nguy cơ gây mất an toàn, sự cố cháy nổ, chập điện hoặc tai nạn lao động phải chủ động xử lý theo quy trình khẩn cấp và báo cáo ngay cho cấp quản lý trực tiếp.</li>
+                          <li><b>5.</b> Trước khi kết thúc ca làm việc hoặc rời khỏi văn phòng/vị trí trực phải kiểm tra, thu xếp hồ sơ tài liệu gọn gàng, khóa tủ, tắt các thiết bị điện, nước, máy điều hòa không sử dụng.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 12. Vệ sinh lao động</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> Giữ gìn máy móc, thiết bị, chốt trực và không gian làm việc luôn sạch sẽ, gọn gàng, ngăn nắp (5S); bỏ rác đúng nơi quy định.</li>
+                          <li><b>2.</b> Chấp hành nghiêm các quy định về vệ sinh phòng chống dịch bệnh tại nơi làm việc và mục tiêu bảo vệ.</li>
+                          <li><b>3.</b> Thực hiện kiểm tra, vệ sinh, bảo dưỡng định kỳ các trang thiết bị, công cụ dụng cụ được giao quản lý.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 18px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 13. Chăm sóc sức khỏe</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> NLĐ có trách nhiệm tham gia khám sức khỏe định kỳ theo kế hoạch của Công ty.</li>
+                          <li><b>2.</b> Trường hợp NLĐ bị bệnh hoặc cảm thấy mệt mỏi không đảm bảo sức khỏe để tiếp tục ca trực thì phải báo cáo ngay cho cấp quản lý trực tiếp để bố trí người thay thế và nghỉ ngơi, khám chữa bệnh, tuyệt đối không để xảy ra sự cố mất an toàn trong khi đang làm nhiệm vụ.</li>
+                          <li><b>3.</b> NLĐ sau khi bị tai nạn lao động hoặc bệnh nghề nghiệp được giám định y khoa và bố trí công việc phù hợp với sức khỏe theo quy định pháp luật.</li>
+                          <li><b>4.</b> Nghiêm cấm hành vi cố tình che giấu bệnh truyền nhiễm nguy hiểm làm lây lan cho đồng nghiệp và cộng đồng tại nơi làm việc.</li>
+                      </ul>
+                  </div>
+
+                  <!-- CHƯƠNG II - MỤC IV -->
+                  <div style='background: #EEF2FF; color: #312E81; padding: 10px 14px; border-radius: 8px; font-weight: 800; font-size: 14.5px; margin-top: 18px; margin-bottom: 12px; border-left: 4px solid #4F46E5;'>
+                      CHƯƠNG II – MỤC IV: PHÒNG, CHỐNG QUẤY RỐI TÌNH DỤC TẠI NƠI LÀM VIỆC (ĐIỀU 14 – ĐIỀU 17)
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 14. Hành vi quấy rối tình dục tại nơi làm việc</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Quấy rối tình dục tại nơi làm việc là hành vi có tính chất tình dục của bất kỳ người nào đối với người khác tại nơi làm việc mà không được người đó mong muốn hoặc chấp nhận, bao gồm:
+                              <br/>• <b>Hành vi mang tính thể chất:</b> Tiếp xúc, cố tình đụng chạm không mong muốn, sờ mó, vuốt ve, cấu véo, ôm ấp, hôn cho đến tấn công tình dục, cưỡng dâm, hiếp dâm.
+                              <br/>• <b>Hành vi bằng lời nói:</b> Nhận xét không phù hợp về mặt xã hội, văn hóa có ngụ ý tình dục; đề nghị, yêu cầu không mong muốn hoặc lời mời đi chơi mang tính cá nhân liên tục; dùng lời lẽ lăng mạ, đe dọa liên quan đến tình dục.
+                              <br/>• <b>Hành vi phi lời nói:</b> Ngôn ngữ cơ thể không đứng đắn; phô bày tài liệu khiêu dâm, hình ảnh, đồ vật, màn hình máy tính, áp phích, thư điện tử, tin nhắn có nội dung liên quan đến tình dục.
+                          </li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 15. Các quy định nghiêm cấm về phòng, chống quấy rối tình dục</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Nghiêm cấm mọi hành vi quấy rối tình dục tại nơi làm việc dưới bất kỳ hình thức nào.</li>
+                          <li>Nghiêm cấm lợi dụng việc khiếu nại, tố cáo sai sự thật về quấy rối tình dục để bôi nhọ danh dự, nhân phẩm người khác.</li>
+                          <li>Nghiêm cấm mọi hành vi đe dọa, trả thù, phân biệt đối xử hoặc trù dập đối với nạn nhân, người khiếu nại, tố cáo hoặc người làm chứng. Mọi thông tin của người bị quấy rối được bảo mật tuyệt đối.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 16. Trách nhiệm, nghĩa vụ về phòng, chống quấy rối tình dục</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Quy định cụ thể trách nhiệm tuyên truyền, ngăn chặn và xử lý của NSDLĐ; nghĩa vụ tuân thủ, lên tiếng tố giác của NLĐ; và trách nhiệm giám sát, bảo vệ quyền lợi hợp pháp của Tổ chức đại diện NLĐ tại cơ sở.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 18px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 17. Trình tự, thủ tục xử lý hành vi quấy rối tình dục tại nơi làm việc</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Người bị quấy rối hoặc người phát hiện hành vi vi phạm gửi đơn khiếu nại/tố cáo (bằng văn bản hoặc trình bày trực tiếp) kèm bằng chứng đến Phòng HC&QTNS hoặc Ban Tổng Giám đốc. Công ty tiến hành xác minh khách quan, bảo mật, áp dụng biện pháp cách ly tạm thời nếu cần thiết và xử lý kỷ luật nghiêm minh theo Điều 30 Nội quy này.</li>
+                      </ul>
+                  </div>
+
+                  <!-- CHƯƠNG II - MỤC V & MỤC VI -->
+                  <div style='background: #EEF2FF; color: #312E81; padding: 10px 14px; border-radius: 8px; font-weight: 800; font-size: 14.5px; margin-top: 18px; margin-bottom: 12px; border-left: 4px solid #4F46E5;'>
+                      MỤC V & MỤC VI: BẢO VỆ TÀI SẢN, BÍ MẬT KINH DOANH & ĐIỀU ĐỘNG TẠM THỜI (ĐIỀU 18 – ĐIỀU 20)
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 18. Sử dụng, bảo vệ tài sản</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> NLĐ có nghĩa vụ bảo quản, giữ gìn tài sản chung của SeaZen và tài sản của Khách hàng tại mục tiêu bảo vệ; sử dụng tiết kiệm, hiệu quả và đúng mục đích.</li>
+                          <li><b>2.</b> Tuyệt đối không sử dụng tài sản, phương tiện, thiết bị của Công ty hoặc Khách hàng vào mục đích cá nhân.</li>
+                          <li><b>3.</b> Việc mang tài sản, trang thiết bị, hàng hóa ra/vào Công ty hoặc Mục tiêu phải có đầy đủ chứng từ hợp lệ (Phiếu xuất kho, Tờ trình phê duyệt, Lệnh di chuyển tài sản) của cấp có thẩm quyền và phải chịu sự kiểm tra, giám sát của bộ phận bảo vệ.</li>
+                          <li><b>4.</b> NLĐ mang tài sản cá nhân có giá trị hoặc thiết bị chuyên dụng vào nơi làm việc phải khai báo với bộ phận bảo vệ/quản lý mục tiêu.</li>
+                          <li><b>5.</b> Khi chuyển công tác hoặc nghỉ việc phải bàn giao đầy đủ tài sản, đồng phục, công cụ hỗ trợ, sổ sách, dữ liệu công việc cho người nhận bàn giao và Phòng HC&QTNS.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 19. Bảo vệ bí mật kinh doanh, bí mật công nghệ, sở hữu trí tuệ</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1. Tài sản & Bí mật kinh doanh của SeaZen bao gồm:</b> Các văn bản đóng dấu ""Mật"", ""Tuyệt mật""; quy chế quản lý nội bộ; bảng lương, thu nhập, chính sách đãi ngộ; phương án bảo vệ, sơ đồ mục tiêu, quy trình nghiệp vụ; mã nguồn phần mềm, cơ sở dữ liệu, tài khoản, mật khẩu hệ thống CNTT; kế hoạch kinh doanh, báo cáo tài chính, báo giá, hợp đồng dịch vụ; danh sách và thông tin dữ liệu Khách hàng; nhãn hiệu, thương hiệu, logo SeaZen.</li>
+                          <li><b>2. Các hành vi nghiêm cấm:</b> Tiết lộ, sao chép, chụp ảnh, mua bán hoặc cung cấp trái phép thông tin mật cho bên thứ ba; cho người khác mượn tài khoản/mật khẩu truy cập hệ thống phần mềm Công ty; tự ý nhân danh Công ty phát ngôn với báo chí/truyền thông hoặc đăng tải, bình luận, phát tán thông tin chưa kiểm chứng trên mạng xã hội gây ảnh hưởng đến uy tín, thương hiệu của SeaZen và Khách hàng.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 18px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 20. Các trường hợp được tạm thời chuyển NLĐ làm việc khác so với HĐLĐ</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1. Các trường hợp điều động tạm thời:</b> Khi gặp khó khăn đột xuất do thiên tai, hỏa hoạn, dịch bệnh nguy hiểm; áp dụng biện pháp ngăn ngừa, khắc phục tai nạn lao động, bệnh nghề nghiệp; sự cố điện, nước; hoặc do nhu cầu sản xuất, kinh doanh (cần điều động, tăng cường nhân sự khẩn cấp cho các Đơn vị/Mục tiêu đang thiếu hụt quân số để đảm bảo cam kết chất lượng dịch vụ với Khách hàng).</li>
+                          <li><b>2. Thời hạn và chế độ tiền lương:</b> Thời gian chuyển NLĐ làm công việc khác so với HĐLĐ không quá <b>60 ngày làm việc cộng dồn trong 01 năm</b> (nếu trên 60 ngày phải có sự đồng ý bằng văn bản của NLĐ). NSDLĐ báo cho NLĐ biết trước ít nhất <b>03 ngày làm việc</b>. NLĐ được trả lương theo công việc mới; nếu tiền lương của công việc mới thấp hơn tiền lương của công việc cũ thì được <b>giữ nguyên tiền lương của công việc cũ trong thời hạn 30 ngày làm việc</b>; tiền lương theo công việc mới ít nhất phải bằng <b>85%</b> tiền lương của công việc cũ và không thấp hơn mức lương tối thiểu.</li>
+                      </ul>
+                  </div>",
+                  ""
+              ) &
+
+              If(
+                  locTabNQLD = "ALL" || locTabNQLD = "DISC",
+                  "<!-- CHƯƠNG II - MỤC VII -->
+                  <div style='background: #FEF2F2; color: #991B1B; padding: 10px 14px; border-radius: 8px; font-weight: 800; font-size: 14.5px; margin-top: 18px; margin-bottom: 12px; border-left: 4px solid #DC2626;'>
+                      CHƯƠNG II – MỤC VII: CÁC HÀNH VI VI PHẠM KỶ LUẬT LAO ĐỘNG (ĐIỀU 21 – ĐIỀU 29)
+                  </div>
+
+                  <div style='margin-bottom: 12px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 21. Các hành vi vi phạm kỷ luật lao động</div>
+                      <div style='font-size: 13px; color: #334155; margin-top: 3px;'>
+                          Bao gồm 07 nhóm hành vi: (1) Các hành vi bị nghiêm cấm tuyệt đối; (2) Hành vi không chấp hành thời giờ làm việc, nghỉ ngơi; (3) Hành vi vi phạm quy định về trang phục, tác phong, trật tự nơi làm việc, tiếp đón khách hàng; (4) Hành vi vi phạm về trách nhiệm, đạo đức nghề nghiệp, quan hệ công tác; (5) Hành vi vi phạm về an toàn, vệ sinh lao động, PCCC; (6) Hành vi vi phạm quy định về phòng, chống quấy rối tình dục tại nơi làm việc; (7) Hành vi vi phạm về bảo vệ tài sản, bí mật kinh doanh, bí mật công nghệ, sở hữu trí tuệ, an toàn thông tin và các vi phạm khác.
+                      </div>
+                  </div>
+
+                  <div style='margin-bottom: 12px;'>
+                      <div style='font-weight: 700; color: #991B1B;'>Điều 22. Mười hai (12) nhóm hành vi vi phạm bị nghiêm cấm tuyệt đối</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> Cố ý gây thương tích cho người khác; sử dụng ma túy, chất gây nghiện tại nơi làm việc.</li>
+                          <li><b>2.</b> Tham ô, trộm cắp, công nhiên chiếm đoạt tài sản, tổ chức hoặc tham gia đánh bạc dưới mọi hình thức tại nơi làm việc.</li>
+                          <li><b>3.</b> Tiết lộ bí mật kinh doanh, bí mật công nghệ, xâm phạm quyền sở hữu trí tuệ của Công ty hoặc Khách hàng.</li>
+                          <li><b>4.</b> Gian lận, lừa đảo, cấu kết với người trong hoặc ngoài Công ty làm giả hồ sơ, chứng từ nhằm chiếm đoạt, xâm phạm tài sản của SeaZen hoặc Khách hàng.</li>
+                          <li><b>5.</b> Tổ chức chơi hụi (họ), cho vay nặng lãi, đòi nợ thuê hoặc lưu trữ, truyền bá văn hóa phẩm đồi trụy, tài liệu phản động tại nơi làm việc.</li>
+                          <li><b>6.</b> Mang vũ khí, vật liệu nổ, chất dễ cháy, hóa chất độc hại trái phép vào trụ sở Công ty hoặc Mục tiêu bảo vệ.</li>
+                          <li><b>7.</b> Tiết lộ hoặc ép buộc người khác cho mượn mã khóa, tài khoản, mật khẩu truy cập hệ thống CNTT trái phép.</li>
+                          <li><b>8.</b> Mua bán, trao đổi hoặc tiết lộ thông tin mật, dữ liệu Khách hàng, phương án bảo vệ khi chưa được phép.</li>
+                          <li><b>9.</b> Giả mạo chữ ký, làm giả hồ sơ, ký khống chứng từ hoặc cố ý quyết định vượt thẩm quyền gây thiệt hại cho Công ty.</li>
+                          <li><b>10.</b> Có hành vi vi phạm pháp luật hình sự, hành chính trong khi đang thực hiện nhiệm vụ.</li>
+                          <li><b>11.</b> Cố ý làm trái quy chế, quy trình nghiệp vụ bảo vệ gây hậu quả nghiêm trọng về an ninh, an toàn tại mục tiêu.</li>
+                          <li><b>12.</b> Các hành vi bị nghiêm cấm khác theo quy định của Bộ luật Lao động và pháp luật hiện hành.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 12px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 23. Hành vi không chấp hành thời giờ làm việc</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1.</b> Tự ý bỏ việc, tự ý rời khỏi vị trí trực khi chưa có người thay ca hoặc chưa được sự đồng ý của cấp quản lý; tự ý bỏ đi công tác, bỏ họp, bỏ học tập huấn luyện.</li>
+                          <li><b>2.</b> Đi làm muộn, về sớm, kéo dài thời gian nghỉ giữa ca quá quy định; chấm công gian lận hoặc nhờ người khác chấm công hộ trái quy định.</li>
+                          <li><b>3.</b> Ngủ trong giờ làm việc; làm việc riêng, chơi game, xem phim, lướt mạng xã hội giải trí cá nhân trong giờ trực làm sao nhãng nhiệm vụ.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 12px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 24. Hành vi vi phạm quy định về trang phục, tác phong, trật tự nơi làm việc, tiếp đón khách hàng</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Không mặc đồng phục, không đeo bảng tên, mang giày dép/trang phục sai quy định; cho mượn hoặc mượn thẻ tên, thẻ ra vào; gây gổ, cãi vã, đánh nhau tại nơi làm việc; có thái độ hách dịch, sách nhiễu, thiếu tôn trọng khách hàng; nấu ăn, hút thuốc lá sai quy định, uống rượu bia hoặc có mùi rượu bia khi vào ca; để phương tiện giao thông sai nơi quy định; tự ý vào khu vực cấm tại mục tiêu.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 12px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 25. Hành vi vi phạm về trách nhiệm, đạo đức nghề nghiệp, quan hệ công tác</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Thiếu tinh thần trách nhiệm trong ca trực, không tuần tra kiểm soát theo phương án; không chấp hành lệnh điều động, phân công công việc hợp pháp của người quản lý; lạm quyền, trù dập cấp dưới; xúi giục, kích động đồng nghiệp làm trái nội quy, đình công trái pháp luật; vòi vĩnh, nhận tiền hoa hồng, tiền bồi dưỡng trái quy định từ khách hàng/nhà thầu; vay mượn tiền của đồng nghiệp hoặc khách hàng dẫn đến tranh chấp, khiếu kiện; đăng tải thông tin sai sự thật, nói xấu Công ty/Khách hàng trên mạng xã hội; bao che, không báo cáo hành vi vi phạm của đồng nghiệp/cấp dưới.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 12px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 26. Hành vi vi phạm quy định về an toàn lao động, vệ sinh lao động</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Không sử dụng trang thiết bị bảo hộ lao động được cấp; vi phạm quy định PCCC, tự ý tháo gỡ, di dời hoặc làm hư hỏng thiết bị PCCC, camera an ninh; không tắt thiết bị điện, nước khi hết giờ làm việc gây lãng phí hoặc nguy cơ cháy nổ; xả rác bừa bãi, làm mất vệ sinh nơi làm việc và nhà đội; không tham gia huấn luyện ATLĐ-PCCC và khám sức khỏe định kỳ.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 12px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 27. Hành vi vi phạm quy định về phòng, chống quấy rối tình dục tại nơi làm việc</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Thực hiện bất kỳ hành vi quấy rối tình dục nào bằng thể chất, lời nói hoặc phi lời nói quy định tại Điều 14; trả thù, đe dọa, trù dập người tố cáo/nạn nhân; bao che cho hành vi quấy rối tình dục hoặc cố tình bịa đặt, vu khống người khác quấy rối tình dục.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 12px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 28. Hành vi vi phạm quy định về bảo vệ tài sản, bí mật kinh doanh, bí mật công nghệ, sở hữu trí tuệ, an toàn thông tin</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Làm mất, làm hư hỏng tài sản, công cụ hỗ trợ, trang thiết bị của Công ty hoặc Khách hàng; tự ý mang tài sản ra khỏi Công ty/Mục tiêu khi không có giấy tờ hợp lệ; thiếu kiểm soát để kẻ gian đột nhập trộm cắp tài sản tại mục tiêu; tự ý sao chép, tiết lộ phương án bảo vệ, dữ liệu khách hàng, bảng lương, bí mật kinh doanh; truy cập trái phép hoặc làm nhiễm mã độc hệ thống CNTT của Công ty/Khách hàng; không bàn giao tài sản, hồ sơ khi nghỉ việc.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 18px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 29. Các hành vi vi phạm khác</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Cản trở, không hợp tác với đoàn thanh tra, kiểm tra điều lệnh/kiểm soát chất lượng của Công ty; che giấu khuyết điểm, làm sai lệch biên bản sự việc tại mục tiêu; các hành vi vi phạm khác được quy định trong HĐLĐ, Quy chế Công ty và pháp luật lao động.</li>
+                      </ul>
+                  </div>
+
+                  <!-- CHƯƠNG II - MỤC VIII -->
+                  <div style='background: #FEF2F2; color: #991B1B; padding: 10px 14px; border-radius: 8px; font-weight: 800; font-size: 14.5px; margin-top: 18px; margin-bottom: 12px; border-left: 4px solid #DC2626;'>
+                      CHƯƠNG II – MỤC VIII: XỬ LÝ KỶ LUẬT LAO ĐỘNG VÀ TRÁCH NHIỆM VẬT CHẤT (ĐIỀU 30 – ĐIỀU 33)
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 30. Các hình thức xử lý kỷ luật lao động (04 hình thức)</div>
+                      <table style='width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px;'>
+                          <tr style='background: #F1F5F9; color: #0F172A; font-weight: 700;'>
+                              <td style='border: 1px solid #CBD5E1; padding: 8px; width: 26%;'>Hình thức kỷ luật</td>
+                              <td style='border: 1px solid #CBD5E1; padding: 8px;'>Các hành vi vi phạm bị áp dụng theo Điều 30</td>
+                          </tr>
+                          <tr>
+                              <td style='border: 1px solid #CBD5E1; padding: 8px; font-weight: 700; color: #B45309;'>1. Khiển trách<br/>(Khoản 1 Điều 30)</td>
+                              <td style='border: 1px solid #CBD5E1; padding: 8px;'>
+                                  • Tự ý bỏ việc từ <b>01 đến 02 ngày cộng dồn trong 30 ngày</b> (hoặc từ 03 đến dưới 10 ngày cộng dồn trong 365 ngày) không có lý do chính đáng;<br/>
+                                  • Đi muộn, về sớm hoặc tự ý rời vị trí trực trên 60 phút từ <b>02 lần trong 07 ngày</b> hoặc <b>03 lần trong 30 ngày</b>;<br/>
+                                  • <b>Ngủ trong giờ làm việc</b> nhưng chưa gây thiệt hại về tài sản hoặc chưa bị Khách hàng phạt vi phạm hợp đồng;<br/>
+                                  • Không mặc đồng phục, không đeo thẻ tên, tác phong thiếu nghiêm túc đã bị nhắc nhở từ lần thứ 2;<br/>
+                                  • Nấu ăn, hút thuốc lá không đúng nơi quy định, có mùi rượu bia khi làm việc; làm việc riêng trong giờ trực; vi phạm lần đầu các quy định tại Điều 23–29 ở mức độ nhẹ, chưa gây thiệt hại.
+                              </td>
+                          </tr>
+                          <tr>
+                              <td style='border: 1px solid #CBD5E1; padding: 8px; font-weight: 700; color: #C2410C;'>2. Kéo dài thời hạn nâng lương không quá 06 tháng<br/>(Khoản 2 Điều 30)</td>
+                              <td style='border: 1px solid #CBD5E1; padding: 8px;'>
+                                  • Tự ý bỏ việc từ <b>03 đến dưới 05 ngày cộng dồn trong 30 ngày</b> (hoặc từ <b>10 đến dưới 20 ngày cộng dồn trong 365 ngày</b>) không có lý do chính đáng;<br/>
+                                  • <b>Ngủ trong giờ làm việc</b> gây thiệt hại về tài sản hoặc bị Khách hàng lập biên bản phạt tiền vi phạm hợp đồng;<br/>
+                                  • Không chấp hành quyết định điều động, phân công công việc hợp pháp của Người quản lý trực tiếp hoặc Ban Giám đốc;<br/>
+                                  • Gây gổ, đe dọa dùng vũ lực với đồng nghiệp; mất kiểm soát hành vi do sử dụng rượu bia, chất kích thích tại nơi làm việc;<br/>
+                                  • Sách nhiễu, đòi tiền hoa hồng/bồi dưỡng bị Khách hàng phản ánh; tổ chức chơi hụi, cho vay nặng lãi tại nơi làm việc; che giấu hành vi vi phạm của người khác;<br/>
+                                  • Đang trong thời gian thi hành kỷ luật <b>Khiển trách</b> (chưa được xóa kỷ luật) mà tái phạm.
+                              </td>
+                          </tr>
+                          <tr>
+                              <td style='border: 1px solid #CBD5E1; padding: 8px; font-weight: 700; color: #9A3412;'>3. Cách chức<br/>(Khoản 3 Điều 30)</td>
+                              <td style='border: 1px solid #CBD5E1; padding: 8px;'>
+                                  • Áp dụng đối với NLĐ giữ chức vụ quản lý/chỉ huy khi: Bao che hoặc thiếu trách nhiệm quản lý để cấp dưới vi phạm gây hậu quả nghiêm trọng;<br/>
+                                  • Cố ý giải quyết công việc vượt thẩm quyền, hợp thức hóa hồ sơ nhằm che giấu sai phạm;<br/>
+                                  • Trù dập cấp dưới, làm sai lệch kết quả đánh giá nhân sự; nhận được báo cáo rủi ro mất an ninh tại mục tiêu nhưng không kịp thời chỉ đạo xử lý;<br/>
+                                  • Không hoàn thành nhiệm vụ quản lý, chỉ tiêu công việc (KPIs) trong <b>03 tháng liên tục</b> hoặc <b>04 tháng cộng dồn trong 01 năm</b>.
+                              </td>
+                          </tr>
+                          <tr style='background: #FEF2F2;'>
+                              <td style='border: 1px solid #FECACA; padding: 8px; font-weight: 800; color: #DC2626;'>4. Sa thải<br/>(Khoản 4 Điều 30)</td>
+                              <td style='border: 1px solid #FECACA; padding: 8px;'>
+                                  • <b>(a)</b> NLĐ có hành vi <b>trộm cắp, tham ô, đánh bạc, cố ý gây thương tích, sử dụng ma túy</b> tại nơi làm việc;<br/>
+                                  • <b>(b)</b> NLĐ có hành vi <b>tiết lộ bí mật kinh doanh, bí mật công nghệ, xâm phạm quyền sở hữu trí tuệ</b> của Công ty;<br/>
+                                  • <b>(c)</b> Có hành vi <b>quấy rối tình dục tại nơi làm việc</b> gây hậu quả nghiêm trọng;<br/>
+                                  • <b>(d)</b> NLĐ bị xử lý kỷ luật <b>Kéo dài thời hạn nâng lương</b> hoặc <b>Cách chức</b> mà <b>tái phạm</b> trong thời gian chưa xóa kỷ luật;<br/>
+                                  • <b>(e)</b> NLĐ <b>tự ý bỏ việc 05 ngày cộng dồn trong thời hạn 30 ngày</b> hoặc <b>20 ngày cộng dồn trong thời hạn 365 ngày</b> tính từ ngày đầu tiên tự ý bỏ việc mà không có lý do chính đáng;<br/>
+                                  • <b>(f)</b> Gian lận, giả mạo hồ sơ, làm mất hoặc hủy hoại tài liệu quan trọng, cấu kết với bên ngoài xâm phạm tài sản của SeaZen hoặc Khách hàng gây thiệt hại nghiêm trọng hoặc đe dọa gây thiệt hại đặc biệt nghiêm trọng về tài sản, lợi ích, thương hiệu của Công ty;<br/>
+                                  • <b>(g)</b> Truyền bá tài liệu phản động, mang vũ khí, chất nổ, chất dễ cháy trái phép vào nơi làm việc gây thiệt hại hoặc đe dọa gây thiệt hại đặc biệt nghiêm trọng.
+                              </td>
+                          </tr>
+                      </table>
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 31. Thẩm quyền xử lý kỷ luật lao động</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Người có thẩm quyền xử lý kỷ luật lao động đối với NLĐ bao gồm:
+                              <br/>• <b>1.</b> Người đại diện theo pháp luật của Công ty (Chủ tịch HĐQT kiêm Tổng Giám đốc);
+                              <br/>• <b>2.</b> Trưởng phòng Hành chính và Quản trị Nhân sự (Người được ủy quyền giao kết HĐLĐ);
+                              <br/>• <b>3.</b> Người được Người đại diện theo pháp luật ủy quyền bằng văn bản theo quy định pháp luật.
+                          </li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 14px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 32. Xóa kỷ luật, giảm thời hạn chấp hành kỷ luật lao động</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1. Tự động xóa kỷ luật:</b> NLĐ bị khiển trách sau <b>03 tháng</b> hoặc bị xử lý kỷ luật kéo dài thời hạn nâng lương sau <b>06 tháng</b> hoặc bị xử lý kỷ luật cách chức sau <b>03 năm</b> kể từ ngày bị xử lý, nếu không tiếp tục vi phạm kỷ luật lao động thì đương nhiên được xóa kỷ luật.</li>
+                          <li><b>2. Giảm thời hạn chấp hành kỷ luật:</b> NLĐ bị xử lý kỷ luật kéo dài thời hạn nâng lương sau khi đã chấp hành được <b>một nửa (1/2) thời hạn</b> nếu sửa chữa tiến bộ thì có thể được NSDLĐ xét giảm thời hạn.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 18px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 33. Trách nhiệm vật chất (Bồi thường thiệt hại)</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li><b>1. Hư hỏng do sơ suất không nghiêm trọng:</b> NLĐ làm hư hỏng dụng cụ, thiết bị hoặc có hành vi khác gây thiệt hại tài sản của Công ty do sơ suất với giá trị thiệt hại thực tế không quá <b>10 tháng lương tối thiểu vùng</b> do Chính phủ công bố được áp dụng tại nơi NLĐ làm việc thì phải bồi thường nhiều nhất là <b>03 tháng tiền lương</b> và bị khấu trừ hằng tháng vào lương nhưng không quá <b>30% tiền lương thực trả hằng tháng</b> của NLĐ sau khi trích nộp các khoản BHXH, BHYT, BHTN, thuế TNCN.</li>
+                          <li><b>2. Làm mất tài sản hoặc gây thiệt hại nghiêm trọng / đền bù cho Khách hàng:</b> NLĐ làm hư hỏng dụng cụ, thiết bị trên 10 tháng lương tối thiểu vùng; hoặc làm mất dụng cụ, thiết bị, tài sản của Công ty hoặc của Khách hàng tại mục tiêu; hoặc tiêu hao vật tư quá định mức; hoặc vi phạm quy trình nghiệp vụ bảo vệ dẫn đến mất mát, tổn thất tài sản tại mục tiêu mà Công ty phải bồi thường cho Khách hàng theo hợp đồng dịch vụ thì NLĐ phải <b>bồi thường thiệt hại một phần hoặc toàn bộ theo thời giá thị trường</b> và hoàn trả khoản tiền Công ty đã đền bù cho Khách hàng theo quy định của pháp luật.</li>
+                      </ul>
+                  </div>
+
+                  <!-- CHƯƠNG III -->
+                  <div style='background: #EEF2FF; color: #312E81; padding: 10px 14px; border-radius: 8px; font-weight: 800; font-size: 14.5px; margin-top: 18px; margin-bottom: 12px; border-left: 4px solid #4F46E5;'>
+                      CHƯƠNG III: ĐIỀU KHOẢN THI HÀNH (ĐIỀU 34 – ĐIỀU 35)
+                  </div>
+
+                  <div style='margin-bottom: 12px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 34. Tổ chức thực hiện</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Thành viên Hội đồng quản trị, Ban Tổng Giám đốc, Giám đốc và Phó Giám đốc các Đơn vị, Trưởng các Phòng/Ban chức năng, Quản lý Chất lượng, Quản lý Khu vực, Chỉ huy Đội và toàn thể Người lao động làm việc tại Công ty Cổ phần Dịch vụ Bảo vệ SeaZen chịu trách nhiệm phổ biến, hướng dẫn, giám sát và thi hành nghiêm chỉnh Nội quy lao động này.</li>
+                      </ul>
+                  </div>
+
+                  <div style='margin-bottom: 10px;'>
+                      <div style='font-weight: 700; color: #0F172A;'>Điều 35. Hiệu lực</div>
+                      <ul style='margin: 4px 0 0 18px; padding: 0;'>
+                          <li>Nội quy lao động này gồm <b>03 Chương, 35 Điều</b>, có hiệu lực thi hành sau <b>15 ngày</b> kể từ ngày cơ quan quản lý nhà nước về lao động có thẩm quyền nhận được hồ sơ đăng ký Nội quy lao động (Phòng Lao động - Thương binh và Xã hội TP. Thủ Đức tiếp nhận hồ sơ ngày 30/10/2024 theo Thông báo số 197/TB-LĐTBXH ngày 01/11/2024). Các quy định trước đây của Công ty trái với Nội quy lao động này đều bãi bỏ.</li>
+                      </ul>
+                  </div>",
+                  ""
+              ) &
+              "</div>"
+            Width: =640
+            Y: =138
+      - RectBottomBar_NQLD:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =184
+            Width: =Parent.Width
+            Y: =Parent.Height - 184
+      - LblEmpInfo_NQLD:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(30, 41, 59, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =26
+            Size: =11
+            Text: |-
+              ="CBNV: " & _userRecord.MSNV.Value & " - " & _userRecord.'HỌ VÀ TÊN'.Value
+            Width: =410
+            X: =16
+            Y: =Parent.Height - 176
+      - BtnStatusBadge_NQLD:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(!IsBlank(varUserNqldConfirmed), RGBA(187, 247, 208, 1), RGBA(253, 230, 138, 1))
+            BorderThickness: =1
+            Color: =If(!IsBlank(varUserNqldConfirmed), RGBA(22, 101, 52, 1), RGBA(180, 83, 9, 1))
+            DisplayMode: =DisplayMode.View
+            Fill: =If(!IsBlank(varUserNqldConfirmed), RGBA(240, 253, 244, 1), RGBA(254, 243, 199, 1))
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =26
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =9.5
+            Text: =If(!IsBlank(varUserNqldConfirmed), "ĐÃ ĐỌC & CAM KẾT", "CHƯA XÁC NHẬN")
+            Width: =188
+            X: =436
+            Y: =Parent.Height - 176
+      - BtnTickBoxBg_NQLD:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Left
+            BorderColor: |-
+              =If(
+                  !IsBlank(varUserNqldConfirmed),
+                  RGBA(134, 239, 172, 1),
+                  If(locTickedNQLD, RGBA(56, 0, 209, 1), RGBA(203, 213, 225, 1))
+              )
+            BorderThickness: =1.5
+            Color: =RGBA(15, 23, 42, 1)
+            Fill: |-
+              =If(
+                  !IsBlank(varUserNqldConfirmed),
+                  RGBA(240, 253, 244, 1),
+                  If(locTickedNQLD, RGBA(238, 242, 255, 1), RGBA(248, 250, 252, 1))
+              )
+            Font: =Font.'Segoe UI'
+            Height: =66
+            HoverColor: =Self.Color
+            HoverFill: =Self.Fill
+            OnSelect: |-
+              =If(
+                  IsBlank(varUserNqldConfirmed),
+                  UpdateContext({locTickedNQLD: !locTickedNQLD})
+              )
+            PaddingLeft: =52
+            PaddingRight: =12
+            PressedFill: =Self.Fill
+            Size: =11
+            Text: |-
+              =If(
+                  !IsBlank(varUserNqldConfirmed),
+                  "Bạn đã xác nhận đọc hiểu và cam kết tuân thủ toàn văn Nội quy Lao động SeaZen (QĐ 334/2024/QĐ-SEAZEN).",
+                  "Tôi xác nhận đã đọc, hiểu rõ toàn văn 03 Chương - 35 Điều Nội quy Lao động SeaZen và cam kết nghiêm túc tuân thủ."
+              )
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =Parent.Height - 144
+      - BtnTickBoxSquare_NQLD:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: |-
+              =If(
+                  !IsBlank(varUserNqldConfirmed),
+                  RGBA(22, 163, 74, 1),
+                  If(locTickedNQLD, RGBA(56, 0, 209, 1), RGBA(148, 163, 184, 1))
+              )
+            Color: =RGBA(255, 255, 255, 1)
+            Fill: |-
+              =If(
+                  !IsBlank(varUserNqldConfirmed),
+                  RGBA(22, 163, 74, 1),
+                  If(locTickedNQLD, RGBA(56, 0, 209, 1), RGBA(255, 255, 255, 1))
+              )
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            HoverColor: =Self.Color
+            HoverFill: =Self.Fill
+            OnSelect: |-
+              =If(
+                  IsBlank(varUserNqldConfirmed),
+                  UpdateContext({locTickedNQLD: !locTickedNQLD})
+              )
+            PaddingBottom: =2
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            PressedFill: =Self.Fill
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Size: =13
+            Text: =If(!IsBlank(varUserNqldConfirmed) || locTickedNQLD, "✓", "")
+            Width: =28
+            X: =28
+            Y: =Parent.Height - 125
+      - BtnSubmitCamKet_NQLD:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(226, 232, 240, 1)
+            DisabledColor: =RGBA(148, 163, 184, 1)
+            DisabledFill: =RGBA(226, 232, 240, 1)
+            DisplayMode: |-
+              =If(
+                  !IsBlank(varUserNqldConfirmed) || locTickedNQLD,
+                  DisplayMode.Edit,
+                  DisplayMode.Disabled
+              )
+            Fill: |-
+              =If(
+                  !IsBlank(varUserNqldConfirmed),
+                  RGBA(22, 101, 52, 1),
+                  RGBA(56, 0, 209, 1)
+              )
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =54
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(Self.Fill, -10%)
+            OnSelect: |-
+              =If(
+                  !IsBlank(varUserNqldConfirmed),
+                  Back(),
+                  UpdateContext({locShowPopupNQLD: true})
+              )
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(Self.Fill, -20%)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Size: =13
+            Text: |-
+              =If(
+                  !IsBlank(varUserNqldConfirmed),
+                  "ĐÃ CAM KẾT TUÂN THỦ — QUAY LẠI",
+                  If(
+                      locTickedNQLD,
+                      "XÁC NHẬN ĐÃ ĐỌC & CAM KẾT TUÂN THỦ",
+                      "TICK CHỌN Ô CAM KẾT Ở TRÊN ĐỂ XÁC NHẬN"
+                  )
+              )
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =Parent.Height - 68
+      - GroupPopupConfirm_NQLD:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Fill: =RGBA(15, 23, 42, 0.65)
+            Height: =Parent.Height
+            Visible: =locShowPopupNQLD
+            Width: =Parent.Width
+          Children:
+            - RectModalCard_NQLD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(226, 232, 240, 1)
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =410
+                  RadiusBottomLeft: =20
+                  RadiusBottomRight: =20
+                  RadiusTopLeft: =20
+                  RadiusTopRight: =20
+                  Text: =""
+                  Width: =588
+                  X: =26
+                  Y: =340
+            - LblModalTitle_NQLD:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  Color: =RGBA(56, 0, 209, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =34
+                  Size: =15.5
+                  Text: ="XÁC NHẬN CAM KẾT NỘI QUY LAO ĐỘNG"
+                  Width: =540
+                  X: =50
+                  Y: =360
+            - LblModalSub_NQLD:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  Color: =RGBA(100, 116, 139, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  Size: =11.5
+                  Text: ="Hệ thống sẽ ghi nhận thời gian xác nhận điện tử của bạn vào danh sách Nội quy Lao động SeaZen."
+                  Width: =530
+                  X: =55
+                  Y: =396
+            - HtmlModalSummary_NQLD:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Font: =Font.'Segoe UI'
+                  Height: =195
+                  HtmlText: |-
+                    ="<div style='background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; font-family: Segoe UI, sans-serif; font-size: 13px; color: #1E293B; line-height: 1.7;'>
+                        <div><b>Mã số nhân viên:</b> " & _userRecord.MSNV.Value & "</div>
+                        <div><b>Họ và tên:</b> " & _userRecord.'HỌ VÀ TÊN'.Value & "</div>
+                        <div><b>Chức vụ:</b> " & Coalesce(_userRecord.'Chức Vụ'.Value, "Nhân viên") & "</div>
+                        <div><b>Mục tiêu / Đơn vị:</b> " & Coalesce(_userRecord.'MỤC TIÊU'.Value, "SEAZEN") & "</div>
+                        <div><b>Văn bản cam kết:</b> Nội quy Lao động (QĐ 334/2024/QĐ-SEAZEN • SZ-HR-NQLD-2024)</div>
+                        <div style='margin-top: 6px; color: #166534; font-weight: 700;'>Trạng thái: ĐÃ ĐỌC & CAM KẾT TUÂN THỦ</div>
+                    </div>"
+                  Width: =532
+                  X: =54
+                  Y: =442
+            - BtnModalCancel_NQLD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderThickness: =1
+                  Color: =RGBA(71, 85, 105, 1)
+                  Fill: =RGBA(248, 250, 252, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =52
+                  HoverColor: =RGBA(30, 41, 59, 1)
+                  HoverFill: =RGBA(241, 245, 249, 1)
+                  OnSelect: |-
+                    =UpdateContext({locShowPopupNQLD: false})
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Size: =13
+                  Text: ="Xem lại tài liệu"
+                  Width: =254
+                  X: =54
+                  Y: =666
+            - BtnModalSave_NQLD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  Color: =RGBA(255, 255, 255, 1)
+                  Fill: =RGBA(56, 0, 209, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =52
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorFade(Self.Fill, -10%)
+                  OnSelect: |-
+                    =If(
+                        IsBlank(
+                            LookUp(
+                                'APP CHẤM CÔNG - NỘI QUY LAO ĐỘNG',
+                                MANHANVIEN = _userRecord.MSNV.Value && PHIENBAN = "SZ-HR-NQLD-2024"
+                            )
+                        ),
+                        Patch(
+                            'APP CHẤM CÔNG - NỘI QUY LAO ĐỘNG',
+                            Defaults('APP CHẤM CÔNG - NỘI QUY LAO ĐỘNG'),
+                            {
+                                Title: "NQLD-" & _userRecord.MSNV.Value,
+                                MANHANVIEN: _userRecord.MSNV.Value,
+                                HOTEN: _userRecord.'HỌ VÀ TÊN'.Value,
+                                CHUCVU: _userRecord.'Chức Vụ'.Value,
+                                MUCTIEU: _userRecord.'MỤC TIÊU'.Value,
+                                PHIENBAN: "SZ-HR-NQLD-2024",
+                                NGAYXACNHAN: Now(),
+                                TRANGTHAI: "ĐÃ ĐỌC & CAM KẾT"
+                            }
+                        )
+                    );
+                    UpdateContext({
+                        varUserNqldConfirmed: LookUp(
+                            'APP CHẤM CÔNG - NỘI QUY LAO ĐỘNG',
+                            MANHANVIEN = _userRecord.MSNV.Value && PHIENBAN = "SZ-HR-NQLD-2024"
+                        ),
+                        locShowPopupNQLD: false
+                    });
+                    Notify("Đã ghi nhận xác nhận đọc và cam kết tuân thủ Nội quy Lao động SeaZen!", NotificationType.Success)
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Size: =13
+                  Text: ="HOÀN TẤT CAM KẾT"
+                  Width: =264
+                  X: =322
+                  Y: =666
+      - LblTopTitle_NQLD_1:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =88
+            OnSelect: =Back()
+            Size: =15
+            Text: =
+            Width: =640

@@ -1,0 +1,94 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+App:
+  Properties:
+    OnStart: |-
+      =Concurrent(
+          // 1. Tải Cache
+          If(
+              true,
+              LoadData(
+                  colUserCache,
+                  "UserCredentialsCache",
+                  true
+              );
+              If(
+                  !IsEmpty(colUserCache),
+                  Set(
+                      varCachedUser,
+                      First(colUserCache).CachedUser
+                  );
+                  Set(
+                      varCachedPass,
+                      First(colUserCache).CachedPass
+                  );
+                  Set(
+                      varIsRemember,
+                      true
+                  ),
+                  Set(
+                      varCachedUser,
+                      ""
+                  );
+                  Set(
+                      varCachedPass,
+                      ""
+                  );
+                  Set(
+                      varIsRemember,
+                      false
+                  )
+              )
+          ),
+          // 1. Khai báo phiên bản hiện tại của App
+          Set(
+              varAppCurrentVersion,
+              "VERSION 1.6.1"
+          );
+          // 2. Lấy phiên bản mới nhất từ database
+          Set(
+              varAppLatestVersion,
+              Upper(
+                  Trim(
+                      LookUp(
+                          'POWERAPP LATEST VERSION',
+                          AppName = "SEAZENHR V2"
+                      ).LatestVersion
+                  )
+              )
+          );
+          // 3. Kiểm tra đối chiếu phiên bản
+          If(
+              !IsBlank(varAppLatestVersion) && varAppCurrentVersion <> varAppLatestVersion,
+          // NẾU CẦN CẬP NHẬT: Bật nút Refresh và thông báo nhắc nhở nhẹ nhàng (không khóa app)
+              Set(
+                  varNeedUpdate,
+                  true
+              );
+              Notify(
+                  "⚠️ Có phiên bản mới. Bạn vẫn có thể đăng nhập, nhưng hãy bấm nút 'Cập nhật bên dưới' để có trải nghiệm tốt nhất.",
+                  NotificationType.Error,
+                  5000
+              ),
+          // NẾU LÀ PHIÊN BẢN MỚI NHẤT: Tắt nút Refresh và thông báo sẵn sàng
+              Set(
+                  varNeedUpdate,
+                  false
+              );
+              Notify(
+                  "✅ Hệ thống đã sẵn sàng. Bạn đang sử dụng phiên bản mới nhất (" & varAppCurrentVersion & ").",
+                  NotificationType.Success,
+                  3000
+              )
+          )
+      );
+      // Nạp sẵn cache đã đọc ngay khi mở App trước khi vào bất kỳ màn hình nào
+      LoadData(colDaDocHistory, "LocalNotiHistory", true);
+      Set(varNotiReady, true);
+    Theme: =PowerAppsTheme

@@ -1,0 +1,691 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  DangKyDieuChuyen_DangKyMoi:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
+      OnVisible: |-
+        =UpdateContext({
+            locIsSubmitting: false
+        })
+    Children:
+      - RectHeader_DC_DKM:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(56, 0, 209, 1)
+            Height: =85
+            Width: =Parent.Width
+      - IconBack_DC_DKM:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            Height: =24
+            Icon: =Icon.ChevronLeft
+            OnSelect: =Back()
+            Width: =24
+            X: =15
+            Y: =30
+      - LblHeaderTitle_DC_DKM:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =60
+            HoverColor: =RGBA(210, 210, 210, 1)
+            OnSelect: =Back()
+            PaddingLeft: =15
+            Size: =20
+            Text: ="ĐĂNG KÝ ĐIỀU CHUYỂN PHÒNG BAN"
+            Width: =Parent.Width - 100
+            X: =39
+            Y: =12
+      - LblSection1_DC:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(9, 33, 98, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =25
+            Size: =16
+            Text: ="1. Nhân sự cần điều chuyển (*)"
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =104
+      - CardEmpInfo_Bg:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 94, 146, 1)
+            BorderThickness: =1
+            DisabledBorderColor: =RGBA(9, 33, 98, 1)
+            DisabledFill: =RGBA(248, 250, 252, 1)
+            DisplayMode: =DisplayMode.Disabled
+            Fill: =RGBA(248, 250, 252, 1)
+            Height: =88
+            Text: =""
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =196
+      - LblEmpInfo_Current:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(71, 85, 105, 1)
+            Font: =Font.'Segoe UI'
+            Height: =86
+            PaddingLeft: =15
+            PaddingTop: =6
+            Size: =16
+            Text: |-
+              ="Mã NV: " & CmbChonNhanVien_DC.Selected.'MÃ NV' & " | Họ tên: " & CmbChonNhanVien_DC.Selected.'HỌ VÀ TÊN' & Char(10) &
+              "Hiện tại: " & CmbChonNhanVien_DC.Selected.'MỤC TIÊU' & " (" & CmbChonNhanVien_DC.Selected.ĐỘI & " - " & CmbChonNhanVien_DC.Selected.'KHU VỰC' & ")"
+            Width: =Parent.Width - 40
+            X: =20
+            Y: =196
+      - LblSection2_KhuVuc:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(9, 33, 98, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =25
+            Size: =16
+            Text: ="2. Chọn khu vực đến (*)"
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =292
+      - CmbKhuVucMoi_DC:
+          Control: Classic/ComboBox@2.4.0
+          Properties:
+            BorderColor: =RGBA(203, 213, 225, 1)
+            BorderThickness: =1
+            DisplayFields: =["Value"]
+            Font: =Font.'Segoe UI'
+            Height: =45
+            HoverFill: =
+            InputTextPlaceholder: ="Chọn khu vực mới chuyển đến..."
+            Items: |-
+              =Sort(
+                  Distinct(MASTERLOCATION, KhuVuc),
+                  Value,
+                  SortOrder.Ascending
+              )
+            SearchFields: =["Value"]
+            SelectMultiple: =false
+            Size: =15
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =328
+      - LblSection3_MucTieu:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(9, 33, 98, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =25
+            Size: =16
+            Text: ="3. Chọn mục tiêu đến (*)"
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =386
+      - CmbMucTieuMoi_DC:
+          Control: Classic/ComboBox@2.4.0
+          Properties:
+            BorderColor: =RGBA(203, 213, 225, 1)
+            BorderThickness: =1
+            DisplayFields: =["TenMucTieu"]
+            Font: =Font.'Segoe UI'
+            Height: =45
+            HoverFill: =
+            InputTextPlaceholder: ="Chọn mục tiêu thuộc khu vực trên..."
+            Items: |-
+              =Sort(
+                  If(
+                      IsBlank(CmbKhuVucMoi_DC.Selected.Value),
+                      MASTERLOCATION,
+                      Filter(MASTERLOCATION, KhuVuc = CmbKhuVucMoi_DC.Selected.Value)
+                  ),
+                  TenMucTieu,
+                  SortOrder.Ascending
+              )
+            SearchFields: =["TenMucTieu"]
+            SelectMultiple: =false
+            Size: =15
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =421
+      - LblSection5_Ngay:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(9, 33, 98, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =25
+            Size: =16
+            Text: ="5. Ngày bắt đầu đến (*)"
+            Width: =Parent.Width - 310
+            X: =16
+            Y: =483
+      - DtpNgayBatDau_DC:
+          Control: Classic/DatePicker@2.6.0
+          Properties:
+            BorderColor: =RGBA(203, 213, 225, 1)
+            Height: =45
+            Size: =14
+            Width: =Parent.Width - 321
+            X: =16
+            Y: =520
+      - LblSection6_LyDo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(9, 33, 98, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =25
+            Size: =16
+            Text: ="6. Lý do điều chuyển (*)"
+            Width: =Parent.Width - 32
+            X: =15
+            Y: =581
+      - TxtLyDoDieuChuyen_DC:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =RGBA(203, 213, 225, 1)
+            Default: =
+            Height: =105
+            HintText: ="Nhập lý do điều chuyển nhân sự..."
+            HoverFill: =
+            Mode: =TextMode.MultiLine
+            PaddingBottom: =8
+            PaddingTop: =8
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Size: =16
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =619
+      - LblSection7_GhiChu:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(9, 33, 98, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =25
+            Size: =16
+            Text: ="7. Ghi chú thêm (nếu có)"
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =730
+      - TxtGhiChu_DC:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =RGBA(203, 213, 225, 1)
+            Default: =
+            Height: =108
+            HintText: ="Ghi chú cho cấp duyệt hoặc bàn giao..."
+            HoverFill: =
+            Mode: =TextMode.MultiLine
+            PaddingBottom: =8
+            PaddingTop: =8
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Size: =16
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =774
+      - Button19_8:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(31, 31, 31, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(204, 231, 246, 1)
+            DisplayMode: =DisplayMode.Disabled
+            Fill: =RGBA(255, 200, 61, 1)
+            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+            Font: =Font.'Segoe UI'
+            Height: =234
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(31, 31, 31, 1)
+            HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
+            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
+            PressedColor: =RGBA(31, 31, 31, 1)
+            PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            RadiusBottomLeft: =80
+            RadiusBottomRight: =80
+            RadiusTopLeft: =80
+            RadiusTopRight: =80
+            Text: =
+            Width: =640
+            Y: =902
+      - Button18_71:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(9, 33, 98, 1)
+            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+            Font: =Font.Arial
+            FontWeight: =FontWeight.Bold
+            Height: =61
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(210, 210, 210, 1)
+            HoverFill: =RGBA(9, 33, 98, 1)
+            OnSelect: "=If(\r\n    IsBlank(CmbChonNhanVien_DC.Selected),\r\n    Notify(\"Vui lòng chọn nhân viên cần điều chuyển!\", NotificationType.Error, 2500),\r\n    \r\n    IsBlank(CmbMucTieuMoi_DC.Selected),\r\n    Notify(\"Vui lòng chọn mục tiêu mới chuyển đến!\", NotificationType.Error, 2500),\r\n    \r\n    IsBlank(TxtLyDoDieuChuyen_DC.Text),\r\n    Notify(\"Vui lòng nhập lý do điều chuyển!\", NotificationType.Error, 2500),\r\n\r\n    // \U0001F6D1 KIỂM TRA: Không cho gửi tiếp nếu nhân viên này đang có đơn CHỜ DUYỆT\r\n    !IsEmpty(\r\n        Filter(\r\n            'APP CHẤM CÔNG - ĐĂNG KÝ ĐIỀU CHUYỂN',\r\n            SoHieu = CmbChonNhanVien_DC.Selected.'MÃ NV',\r\n            TrangThai.Value = \"CHỜ DUYỆT\" || TrangThai.Value = \"CHỜ DUYỆT\"\r\n        )\r\n    ),\r\n    Notify(\"Nhân viên \" & CmbChonNhanVien_DC.Selected.'HỌ VÀ TÊN' & \" đang có đơn điều chuyển đang CHỜ DUYỆT! Vui lòng chờ phê duyệt hoặc hủy đơn cũ trước khi tạo đơn mới.\", NotificationType.Warning, 3500),\r\n\r\n    UpdateContext({ locIsSubmitting: true });\r\n\r\n    With(\r\n        {\r\n            // Kiểm tra nếu Khu vực hoặc Mục tiêu hiện tại là Văn phòng\r\n            _isVanPhong: \r\n                \"VAN PHONG\" in Upper(Text(CmbChonNhanVien_DC.Selected.'KHU VỰC')) ||\r\n                \"VAN PHONG\" in Upper(Text(CmbChonNhanVien_DC.Selected.'MỤC TIÊU')) ||\r\n                CmbChonNhanVien_DC.Selected.'Chức Vụ' = \"VanPhong\" ||\r\n                _userRecord.SecurityRole = \"VanPhong\",\r\n\r\n            // Tự động phân luồng cấp duyệt\r\n            _emailApprover: If(\r\n                \"VAN PHONG\" in Upper(Text(CmbChonNhanVien_DC.Selected.'KHU VỰC')) ||\r\n                \"VAN PHONG\" in Upper(Text(CmbChonNhanVien_DC.Selected.'MỤC TIÊU')) ||\r\n                CmbChonNhanVien_DC.Selected.'Chức Vụ' = \"VanPhong\" ||\r\n                _userRecord.SecurityRole = \"VanPhong\",\r\n                \"huong.do@seazen.com.vn\",\r\n\r\n                Coalesce(\r\n                    CmbChonNhanVien_DC.Selected.EmailQLKV,\r\n                    LookUp(MASTERLOCATION, TenMucTieu = CmbChonNhanVien_DC.Selected.'MỤC TIÊU').'Email QLKV/Trưởng BP',\r\n                    _userRecord.EmailQLKV.Value\r\n                )\r\n            )\r\n        },\r\n        Patch(\r\n            'APP CHẤM CÔNG - ĐĂNG KÝ ĐIỀU CHUYỂN',\r\n            Defaults('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỀU CHUYỂN'),\r\n            {\r\n                Title: \"DC-\" & Text(Now(), \"yyyymmdd-hhmmss\"),\r\n                SoHieuNguoiDangKy: _userRecord.MSNV.Value,\r\n                HoTenNguoiDangKy: _userRecord.FullName,\r\n                SoHieu: CmbChonNhanVien_DC.Selected.'MÃ NV',\r\n                HoVaTen: CmbChonNhanVien_DC.Selected.'HỌ VÀ TÊN',\r\n                ChucDanh: CmbChonNhanVien_DC.Selected.'Chức Vụ',\r\n                MucTieuHienTai: CmbChonNhanVien_DC.Selected.'MỤC TIÊU',\r\n                DoiHienTai: CmbChonNhanVien_DC.Selected.ĐỘI,\r\n                KhuVucHienTai: CmbChonNhanVien_DC.Selected.'KHU VỰC',\r\n                MucTieuMoi: CmbMucTieuMoi_DC.Selected.TenMucTieu,\r\n                DoiMoi: CmbMucTieuMoi_DC.Selected.Doi,\r\n                KhuVucMoi: CmbMucTieuMoi_DC.Selected.KhuVuc,\r\n                NgayBatDauApDung: DtpNgayBatDau_DC.SelectedDate,\r\n                LyDoDieuChuyen: TxtLyDoDieuChuyen_DC.Text,\r\n                GhiChu: TxtGhiChu_DC.Text,\r\n                LoaiNhanSu: { Value: If(_isVanPhong, \"Nhân viên văn phòng\", \"Nhân viên bảo vệ\") },\r\n                NguoiDuyetCap1: _emailApprover,\r\n                PheDuyetCap1: { Value: \"CHỜ DUYỆT\" },\r\n                NguoiDuyetTiepTheo: _emailApprover,\r\n                TrangThai: { Value: \"CHỜ DUYỆT\" }\r\n            }\r\n        );\r\n\r\n        // \U0001F7E2 RESET TOÀN BỘ CÁC TRƯỜNG NHẬP LIỆU:\r\n        Reset(CmbChonNhanVien_DC);   // Xóa chọn nhân viên\r\n        Reset(CmbKhuVucMoi_DC);      // Xóa chọn khu vực mới\r\n        Reset(CmbMucTieuMoi_DC);     // Xóa chọn mục tiêu mới\r\n        Reset(DtpNgayBatDau_DC);     // Trả về ngày hôm nay\r\n        Reset(TxtLyDoDieuChuyen_DC); // Xóa lý do\r\n        Reset(TxtGhiChu_DC);         // Xóa ghi chú\r\n\r\n        Notify(\"Đăng ký điều chuyển thành công! Phiếu đã được chuyển đến cấp duyệt.\", NotificationType.Success, 2500);\r\n        UpdateContext({ locIsSubmitting: false });\r\n        Navigate(DangKyDieuChuyen_ThongKe, ScreenTransition.Fade)\r\n    )\r\n)"
+            PressedBorderColor: =
+            PressedColor: =RGBA(121, 121, 121, 1)
+            PressedFill: =RGBA(9, 33, 98, 1)
+            RadiusBottomLeft: =30
+            RadiusBottomRight: =30
+            RadiusTopLeft: =30
+            RadiusTopRight: =30
+            Size: =18
+            Text: =If(locIsSubmitting, "Đang gửi đăng ký...", "GỬI ĐĂNG KÝ ĐIỀU CHUYỂN")
+            Width: =500
+            X: =67
+            Y: =936
+      - Rectangle12_32:
+          Control: Rectangle@2.3.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(166, 166, 166, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(255, 200, 61, 1)
+            PressedFill: =RGBA(255, 200, 61, 1)
+            Width: =640
+            Y: =1036
+      - Rectangle5_75:
+          Control: Rectangle@2.3.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(166, 166, 166, 1)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =640
+            Y: =1036
+      - Icon1_75:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Home
+            OnSelect: =Navigate(Login)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =43
+            Y: =1049
+      - Label10_376:
+          Control: Label@2.5.1
+          Group: Group19_32
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            Size: =10
+            Text: ="TRANG CHỦ"
+            Width: =128
+            Y: =1095
+      - Label10_377:
+          Control: Label@2.5.1
+          Group: Group19_32
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            Size: =10
+            Text: ="LỊCH TRỰC"
+            Width: =128
+            X: =128
+            Y: =1095
+      - Label10_378:
+          Control: Label@2.5.1
+          Group: Group19_32
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(HoSo)
+            Size: =10
+            Text: ="HỒ SƠ"
+            Width: =128
+            X: =256
+            Y: =1095
+      - Label10_379:
+          Control: Label@2.5.1
+          Group: Group19_32
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            Size: =10
+            Text: ="PHẢN ÁNH"
+            Width: =128
+            X: =384
+            Y: =1095
+      - Label10_380:
+          Control: Label@2.5.1
+          Group: Group19_32
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            Size: =10
+            Text: ="THÔNG BÁO"
+            Width: =128
+            X: =512
+            Y: =1095
+      - Icon10_75:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.CalendarBlank
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =169
+            Y: =1050
+      - Icon11_76:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Person
+            OnSelect: =Navigate(HoSo)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =297
+            Y: =1050
+      - Icon12_75:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Document
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =425
+            Y: =1049
+      - Icon13_75:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Bell
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =553
+            Y: =1049
+      - Rectangle6_365:
+          Control: Rectangle@2.3.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(CaTrucCaNhan)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =128
+            Y: =1036
+      - Rectangle6_366:
+          Control: Rectangle@2.3.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(102, 102, 102, 0.07)
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =512
+            Y: =1036
+      - Rectangle6_367:
+          Control: Rectangle@2.3.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =384
+            Y: =1036
+      - Rectangle6_368:
+          Control: Rectangle@2.3.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(HoSo)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =256
+            Y: =1036
+      - Rectangle6_369:
+          Control: Rectangle@2.3.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(TrangChu)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =1
+            Y: =1036
+      - Active_34:
+          Control: Rectangle@2.3.0
+          Group: Group19_32
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(224, 224, 224, 0.4)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(224, 224, 224, 0.4)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.4)
+            PressedFill: =RGBA(224, 224, 224, 0.4)
+            Visible: =false
+            Width: =128
+            X: =512
+            Y: =1036
+      - CmbChonNhanVien_DC:
+          Control: Classic/ComboBox@2.4.0
+          Properties:
+            BorderColor: =RGBA(203, 213, 225, 1)
+            BorderThickness: =1
+            DisplayFields: =["field_2","field_3"]
+            Font: =Font.'Segoe UI'
+            Height: =45
+            InputTextPlaceholder: ="Tìm kiếm theo tên hoặc mã nhân viên..."
+            Items: |-
+              =With(
+                  {
+                      // 1. Lấy email cá nhân của người đang mở màn hình (hỗ trợ cả userLogin, _userRecord và User().Email)
+                      _myEmail: Lower(
+                          Coalesce(
+                              _userRecord.EmailCaNhan, 
+                              User().Email
+                          )
+                      ),
+
+                      // 2. Kiểm tra nếu có quyền Xem toàn bộ (Có choice "Xem lịch trực toàn bộ" hoặc Admin hoặc đang test Studio)
+                      _hasFullAccess: 
+                          // Đang test ở Studio chưa login
+                          (IsBlank(_userRecord) && IsBlank(_userRecord)) ||
+
+                          // Là Admin
+                          Coalesce(_userRecord.SecurityRole, _userRecord.SecurityRole) in ["Admin"] ||
+
+                          // Có quyền "Xem lịch trực toàn bộ" trong cột AdminRoles (hỗ trợ cả Single-choice và Multi-choice)
+                          "Xem lịch trực toàn bộ" in _userRecord.AdminRoles.Value,
+
+                      // 3. SharePoint lọc server các nhân viên "Đang làm" (chống nghẽn 2.000 dòng)
+                      _activeStaff: Filter(
+                          Master_NhanVien,
+                          'Trạng Thái Làm Việc'.Value = "Đang làm"
+                      )
+                  },
+                  Sort(
+                      Filter(
+                          _activeStaff,
+
+                          // TRƯỜNG HỢP 1: Có quyền xem toàn bộ -> Hiển thị tất cả
+                          _hasFullAccess ||
+
+                          // TRƯỜNG HỢP 2: Lọc theo CHD hoặc QLKV
+                          // Nếu email của người đăng nhập nằm trong chuỗi EmailCHD HOẶC EmailQLKV -> Hiển thị
+                          (
+                              !IsBlank(_myEmail) && 
+                              (
+                                  _myEmail in Lower(EmailCHD) || 
+                                  _myEmail in Lower(EmailQLKV)
+                              )
+                          )
+                      ),
+                      'HỌ VÀ TÊN',
+                      SortOrder.Ascending
+                  )
+              )
+            SearchFields: =["field_2","field_3"]
+            SelectMultiple: =false
+            Size: =14
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =142

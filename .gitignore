@@ -1,0 +1,11 @@
+# OS & Temp files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+
+# Security
+.env
+.env.*
+*token*.bin
+*cookies*.json

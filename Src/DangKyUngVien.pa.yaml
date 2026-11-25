@@ -1,0 +1,797 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  DangKyUngVien:
+    Properties:
+      Fill: =RGBA(245, 246, 250, 1)
+      LoadingSpinner: =LoadingSpinner.Data
+      LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
+      OnVisible: |-
+        =UpdateContext({
+            varDangLuuUV: false
+        })
+    Children:
+      - RectHeaderBar_DKUV:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(56, 0, 209, 1)
+            Height: =85
+            Width: =Parent.Width
+      - LabelHeaderTitle_DKUV:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =61
+            HoverColor: =RGBA(199, 199, 199, 1)
+            OnSelect: =Back()
+            PaddingLeft: =40
+            Text: ="ĐĂNG KÝ ỨNG VIÊN"
+            Width: =598
+            Y: =10
+      - IconHeaderBack_DKUV:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            Height: =20
+            Icon: =Icon.ChevronLeft
+            OnSelect: =Back()
+            Width: =20
+            X: =9
+            Y: =30
+      - GridDangKyUV:
+          Control: FluidGrid@2.3.1
+          Properties:
+            BorderThickness: =0
+            Fill: =RGBA(245, 246, 250, 1)
+            Height: =951
+            Width: =640
+            Y: =85
+          Children:
+            - CardNguoiGioiThieu:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Fill: =RGBA(238, 242, 255, 1)
+                  Height: =86
+                  Width: =640
+                  X: =0
+                  Y: =0
+                Children:
+                  - LabelNguoiGT_Header:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(79, 70, 229, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =25
+                        Size: =13
+                        Text: ="NGƯỜI GIỚI THIỆU :"
+                        Width: =580
+                        X: =30
+                        Y: =12
+                  - LabelNguoiGT_Value:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =35
+                        Size: =14
+                        Text: |-
+                          ="[" & Coalesce(_userRecord.MSNV.Value, "MSNV") & "] " & Coalesce(_userRecord.'HỌ VÀ TÊN'.Value, "HỌ VÀ TÊN") & " - MT: " & Coalesce(_userRecord.'MỤC TIÊU'.Value, "VĂN PHÒNG")
+                        Width: =580
+                        X: =30
+                        Y: =35
+            - CardHoTen:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =105
+                  Width: =640
+                  X: =0
+                  Y: =1
+                Children:
+                  - LabelHoTen_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Họ và tên ứng viên (*):"
+                        Width: =580
+                        X: =30
+                        Y: =10
+                  - txtHoTen:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: =""
+                        Font: =Font.'Segoe UI'
+                        Height: =52
+                        HintText: |-
+                          ="Nhập họ và tên ứng viên (ví dụ: NGUYỄN VĂN AN)"
+                        HoverFill: =
+                        PaddingLeft: =15
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Size: =15
+                        Width: =580
+                        X: =30
+                        Y: =42
+            - CardSdtGioiTinh:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =105
+                  Width: =640
+                  X: =0
+                  Y: =2
+                Children:
+                  - LabelSDT_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Số điện thoại (*):"
+                        Width: =275
+                        X: =30
+                        Y: =10
+                  - txtSDT:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: =""
+                        Font: =Font.'Segoe UI'
+                        Format: =TextFormat.Number
+                        Height: =52
+                        HintText: ="Số điện thoại 10 số"
+                        HoverFill: =
+                        PaddingLeft: =15
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Size: =15
+                        Width: =275
+                        X: =30
+                        Y: =42
+                  - LabelGioiTinh_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Giới tính (*):"
+                        Width: =275
+                        X: =335
+                        Y: =10
+                  - drpGioiTinh:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        ChevronBackground: =RGBA(0, 0, 0, 0)
+                        ChevronFill: =RGBA(9, 33, 98, 1)
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: ="Nam"
+                        Font: =Font.'Segoe UI'
+                        Height: =52
+                        HoverFill: =
+                        Items: =["Nam", "Nữ"]
+                        Items.Value: =Value
+                        PaddingLeft: =15
+                        Size: =15
+                        Width: =275
+                        X: =335
+                        Y: =42
+            - CardViTriMucTieu:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =105
+                  Width: =640
+                  X: =0
+                  Y: =3
+                Children:
+                  - LabelViTri_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Vị trí ứng tuyển (*):"
+                        Width: =275
+                        X: =30
+                        Y: =10
+                  - drpViTriTuyen:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        ChevronBackground: =RGBA(0, 0, 0, 0)
+                        ChevronFill: =RGBA(9, 33, 98, 1)
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: ="Nhân viên bảo vệ"
+                        Font: =Font.'Segoe UI'
+                        Height: =52
+                        HoverFill: =
+                        Items: =["Nhân viên bảo vệ", "Ca trưởng", "Đội phó", "Nhân viên cơ động", "Khác"]
+                        Items.Value: =Value
+                        PaddingLeft: =15
+                        Size: =15
+                        Width: =275
+                        X: =30
+                        Y: =42
+                  - LabelMucTieu_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Mục tiêu dự kiến (nếu có):"
+                        Width: =275
+                        X: =335
+                        Y: =10
+                  - drpMucTieuTuyen:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        ChevronBackground: =RGBA(0, 0, 0, 0)
+                        ChevronFill: =RGBA(9, 33, 98, 1)
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: ="Chưa rõ"
+                        Font: =Font.'Segoe UI'
+                        Height: =52
+                        HoverFill: =
+                        Items: |-
+                          =Ungroup(
+                              Table(
+                                  { Value: ["Chưa rõ"] },
+                                  {
+                                      Value: Sort(
+                                          Distinct(
+                                              Filter(MASTERLOCATION, !IsBlank(TenMucTieu)),
+                                              TenMucTieu
+                                          ),
+                                          Value,
+                                          SortOrder.Ascending
+                                      ).Value
+                                  }
+                              ),
+                              Value
+                          )
+                        Items.Value: =Value
+                        PaddingLeft: =15
+                        Size: =15
+                        Width: =275
+                        X: =335
+                        Y: =42
+            - CardCccdNamSinh:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =105
+                  Width: =640
+                  X: =0
+                  Y: =4
+                Children:
+                  - LabelCCCD_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Số CCCD (12 số):"
+                        Width: =275
+                        X: =30
+                        Y: =10
+                  - txtCCCD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: =""
+                        Font: =Font.'Segoe UI'
+                        Format: =TextFormat.Number
+                        Height: =52
+                        HintText: ="Số căn cước công dân"
+                        HoverFill: =
+                        PaddingLeft: =15
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Size: =15
+                        Width: =275
+                        X: =30
+                        Y: =42
+                  - LabelNamSinh_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Năm sinh / Ngày sinh:"
+                        Width: =275
+                        X: =335
+                        Y: =10
+                  - txtNamSinh:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: =""
+                        Font: =Font.'Segoe UI'
+                        Height: =52
+                        HintText: |-
+                          ="Ví dụ: 1985 hoặc 15/08/1985"
+                        HoverFill: =
+                        PaddingLeft: =15
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Size: =15
+                        Width: =275
+                        X: =335
+                        Y: =42
+            - CardTheHinh:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =105
+                  Width: =640
+                  X: =0
+                  Y: =5
+                Children:
+                  - LabelChieuCao_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Chiều cao (cm):"
+                        Width: =275
+                        X: =30
+                        Y: =10
+                  - txtChieuCao:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: =""
+                        Font: =Font.'Segoe UI'
+                        Format: =TextFormat.Number
+                        Height: =52
+                        HintText: |-
+                          ="Ví dụ: 168"
+                        HoverFill: =
+                        PaddingLeft: =15
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Size: =15
+                        Width: =275
+                        X: =30
+                        Y: =42
+                  - LabelCanNang_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Cân nặng (kg):"
+                        Width: =275
+                        X: =335
+                        Y: =10
+                  - txtCanNang:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: =""
+                        Font: =Font.'Segoe UI'
+                        Format: =TextFormat.Number
+                        Height: =52
+                        HintText: |-
+                          ="Ví dụ: 62"
+                        HoverFill: =
+                        PaddingLeft: =15
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Size: =15
+                        Width: =275
+                        X: =335
+                        Y: =42
+            - CardDiaChi:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =105
+                  Width: =640
+                  X: =0
+                  Y: =6
+                Children:
+                  - LabelDiaChi_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Địa chỉ / Nơi ở hiện tại:"
+                        Width: =580
+                        X: =30
+                        Y: =10
+                  - txtDiaChi:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: =""
+                        Font: =Font.'Segoe UI'
+                        Height: =52
+                        HintText: ="Xã/Huyện/Tỉnh hoặc nơi ở hiện tại của ứng viên"
+                        HoverFill: =
+                        PaddingLeft: =15
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Size: =15
+                        Width: =580
+                        X: =30
+                        Y: =42
+            - CardGhiChu:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =165
+                  Width: =640
+                  X: =0
+                  Y: =7
+                Children:
+                  - LabelGhiChu_Tag:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Size: =14
+                        Text: ="Ghi chú thêm:"
+                        Width: =580
+                        X: =30
+                        Y: =10
+                  - txtGhiChu:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(31, 41, 55, 1)
+                        Default: =""
+                        Font: =Font.'Segoe UI'
+                        Height: =115
+                        HintText: ="Kinh nghiệm, ca trực mong muốn, ngày có thể nhận việc..."
+                        HoverFill: =
+                        Mode: =TextMode.MultiLine
+                        PaddingLeft: =15
+                        PaddingTop: =10
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Size: =15
+                        Width: =580
+                        X: =30
+                        Y: =42
+            - CardActionButtons:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =165
+                  Width: =640
+                  X: =0
+                  Y: =8
+                Children:
+                  - btnSubmit_UV:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledFill: =RGBA(156, 163, 175, 1)
+                        DisplayMode: =If(varDangLuuUV, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =58
+                        HoverFill: =RGBA(16, 52, 140, 1)
+                        OnSelect: "=If(\n    // 1. Kiểm tra bắt buộc: Họ tên và Số điện thoại\n    IsBlank(Trim(txtHoTen.Text)),\n    Notify(\"Vui lòng nhập Họ và tên ứng viên!\", NotificationType.Error),\n    \n    IsBlank(Trim(txtSDT.Text)),\n    Notify(\"Vui lòng nhập Số điện thoại liên hệ!\", NotificationType.Error),\n    \n    Len(Trim(txtSDT.Text)) < 10,\n    Notify(\"Số điện thoại không hợp lệ (tối thiểu 10 chữ số)!\", NotificationType.Error),\n    \n    // 2. Tiến hành ghi nhận lên SharePoint\n    UpdateContext({varDangLuuUV: true});\n    With(\n        {\n            _nvGioiThieu: \"[\" & Coalesce(_userRecord.MSNV.Value, \"\") & \"] \" & Coalesce(_userRecord.'HỌ VÀ TÊN'.Value, \"\") & \" - MT: \" & Coalesce(_userRecord.'MỤC TIÊU'.Value, \"\"),\n            _title: Coalesce(Trim(txtCCCD.Text), Trim(txtSDT.Text), \"UV-\" & Text(Now(), \"yyyymmddhhmmss\"))\n        },\n        Patch(\n            'CSDL DANH SÁCH ỨNG VIÊN',\n            Defaults('CSDL DANH SÁCH ỨNG VIÊN'),\n            {\n                Title: _title,\n                HoTen: Upper(Trim(txtHoTen.Text)),\n                SDT: Trim(txtSDT.Text),\n                GioiTinh: { Value: drpGioiTinh.Selected.Value },\n                ViTriTuyen: drpViTriTuyen.Selected.Value,\n                CCCD: Trim(txtCCCD.Text),\n                NamSinh: Trim(txtNamSinh.Text),\n                // Nếu để \"Chưa rõ\" thì truyền Blank() để hoàn toàn để trống trên SharePoint:\n                MucTieuTuyen: If(drpMucTieuTuyen.Selected.Value = \"Chưa rõ\" || IsBlank(drpMucTieuTuyen.Selected.Value), Blank(), drpMucTieuTuyen.Selected.Value),\n                ChieuCao: Trim(txtChieuCao.Text),\n                CanNang: Trim(txtCanNang.Text),\n                DiaChiChiTiet: Trim(txtDiaChi.Text),\n                GhiChu: Trim(txtGhiChu.Text),\n                NVGioiThieu: _nvGioiThieu,\n                Nguon: { Value: \"CHD\" },\n                TrangThai: { Value: \"Tiếp nhận ứng viên\" },\n                NgayVaoHT: Now()\n            }\n        )\n    );\n    Notify(\"Đã tiếp nhận hồ sơ ứng viên thành công! Hồ sơ đã được chuyển về Ban Tuyển dụng.\", NotificationType.Success, 3000);\n    \n    // Reset các trường\n    Reset(txtHoTen);\n    Reset(txtSDT);\n    Reset(txtCCCD);\n    Reset(txtNamSinh);\n    Reset(drpMucTieuTuyen);\n    Reset(txtChieuCao);\n    Reset(txtCanNang);\n    Reset(txtDiaChi);\n    Reset(txtGhiChu);\n    UpdateContext({varDangLuuUV: false});\n    Navigate(DangKyUngVien_LichSu, ScreenTransition.Cover)\n)"
+                        PressedFill: =RGBA(6, 22, 66, 1)
+                        RadiusBottomLeft: =20
+                        RadiusBottomRight: =20
+                        RadiusTopLeft: =20
+                        RadiusTopRight: =20
+                        Size: =17
+                        Text: ="XÁC NHẬN ĐĂNG KÝ"
+                        Width: =580
+                        X: =30
+                        Y: =15
+                  - btnCancel_UV:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(209, 213, 219, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(107, 114, 128, 1)
+                        Fill: =RGBA(0, 0, 0, 0)
+                        Font: =Font.'Segoe UI'
+                        Height: =58
+                        HoverColor: =RGBA(31, 41, 55, 1)
+                        HoverFill: =RGBA(243, 244, 246, 1)
+                        OnSelect: =Navigate(DangKyUngVien_LichSu, ScreenTransition.Cover)
+                        PressedColor: =RGBA(17, 24, 39, 1)
+                        PressedFill: =RGBA(229, 231, 235, 1)
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Size: =14
+                        Text: ="QUAY LẠI DANH SÁCH"
+                        Width: =580
+                        X: =30
+                        Y: =85
+      - RectFooterBg_DKUV:
+          Control: Rectangle@2.3.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            Fill: =RGBA(255, 255, 255, 1)
+            Width: =640
+            Y: =1036
+      - IconTabHome_DKUV:
+          Control: Classic/Icon@2.5.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            Height: =45
+            Icon: =Icon.Home
+            OnSelect: =Navigate(TrangChu)
+            Width: =45
+            X: =43
+            Y: =1049
+      - LabelTabHome_DKUV:
+          Control: Label@2.5.1
+          Group: FooterGroup_DKUV
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(TrangChu)
+            Size: =10
+            Text: ="TRANG CHỦ"
+            Width: =128
+            Y: =1095
+      - BtnHitHome_DKUV:
+          Control: Rectangle@2.3.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Navigate(TrangChu)
+            Width: =128
+            Y: =1036
+      - IconTabLich_DKUV:
+          Control: Classic/Icon@2.5.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            Height: =45
+            Icon: =Icon.CalendarBlank
+            OnSelect: =Navigate(KiemTraLichTruc)
+            Width: =45
+            X: =169
+            Y: =1050
+      - LabelTabLich_DKUV:
+          Control: Label@2.5.1
+          Group: FooterGroup_DKUV
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(KiemTraLichTruc)
+            Size: =10
+            Text: ="LỊCH TRỰC"
+            Width: =128
+            X: =128
+            Y: =1095
+      - BtnHitLich_DKUV:
+          Control: Rectangle@2.3.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Navigate(KiemTraLichTruc)
+            Width: =128
+            X: =128
+            Y: =1036
+      - IconTabHoSo_DKUV:
+          Control: Classic/Icon@2.5.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            Height: =45
+            Icon: =Icon.Person
+            OnSelect: =Navigate(HoSo)
+            Width: =45
+            X: =297
+            Y: =1050
+      - LabelTabHoSo_DKUV:
+          Control: Label@2.5.1
+          Group: FooterGroup_DKUV
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(HoSo)
+            Size: =10
+            Text: ="HỒ SƠ"
+            Width: =128
+            X: =256
+            Y: =1095
+      - BtnHitHoSo_DKUV:
+          Control: Rectangle@2.3.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Navigate(HoSo)
+            Width: =128
+            X: =256
+            Y: =1036
+      - IconTabPhanAnh_DKUV:
+          Control: Classic/Icon@2.5.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            Height: =45
+            Icon: =Icon.Document
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu, ScreenTransition.Cover)
+            Width: =45
+            X: =425
+            Y: =1049
+      - LabelTabPhanAnh_DKUV:
+          Control: Label@2.5.1
+          Group: FooterGroup_DKUV
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu, ScreenTransition.Cover)
+            Size: =10
+            Text: ="PHẢN ÁNH"
+            Width: =128
+            X: =384
+            Y: =1095
+      - BtnHitPhanAnh_DKUV:
+          Control: Rectangle@2.3.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu, ScreenTransition.Cover)
+            Width: =128
+            X: =384
+            Y: =1036
+      - IconTabThongBao_DKUV:
+          Control: Classic/Icon@2.5.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            Height: =45
+            Icon: =Icon.Bell
+            OnSelect: =Navigate(ThongBao_LichSu, ScreenTransition.Cover)
+            Width: =45
+            X: =553
+            Y: =1049
+      - LabelTabThongBao_DKUV:
+          Control: Label@2.5.1
+          Group: FooterGroup_DKUV
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(ThongBao_LichSu, ScreenTransition.Cover)
+            Size: =10
+            Text: ="THÔNG BÁO"
+            Width: =128
+            X: =512
+            Y: =1095
+      - BtnHitThongBao_DKUV:
+          Control: Rectangle@2.3.0
+          Group: FooterGroup_DKUV
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Navigate(ThongBao_LichSu, ScreenTransition.Cover)
+            Width: =128
+            X: =512
+            Y: =1036

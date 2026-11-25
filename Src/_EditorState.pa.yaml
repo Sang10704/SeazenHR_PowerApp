@@ -1,0 +1,69 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+EditorState:
+  ScreensOrder:
+    - Login
+    - TrangChu
+    - Vaoca/Raca
+    - ChamCongHo
+    - ChupHinhVaoCa/RaCa
+    - DuyetPhieu
+    - DuyetPhieu_1
+    - HoSo
+    - DoiMatKhau
+    - DoiEmailCaNhan
+    - PhieuLuong
+    - PhieuLuong_1
+    - BangCongCaNhan
+    - BangCong1_0
+    - DangKyBoSungDiemDanh_DangKyMoi
+    - DangKyNghiPhep_DangKyMoi
+    - DangKyNghiViec_DangKyMoi
+    - DangKyPhanAnh_DangKyMoi
+    - PhanAnh_QuanLy
+    - DangKyTangCa_DangKyMoi
+    - DangKyCongTac_DangKyMoi
+    - DangKyVaoTreRaSom_ThongKe
+    - DangKyVaoTreRaSom_DangKyMoi
+    - DangKyVaoTreRaSom_ChoDuyet
+    - DangKyVaoTreRaSom_LichSu
+    - DangKyDieuChuyen_DangKyMoi
+    - ThongBao_LichSu
+    - ThongBao_DangKyMoi
+    - ThongBao_QuanLy
+    - CaTrucCaNhan
+    - KiemTraLichTruc
+    - DangKyCom_DangKyMoi_1
+    - DangKyCom_QuanLy_1
+    - DangKyBoSungDiemDanh_ChoDuyet
+    - DangKyBoSungDiemDanh_ThongKe
+    - DangKyBoSungDiemDanh_LichSu
+    - DangKyNghiPhep_ChoDuyet
+    - DangKyNghiPhep_LichSu
+    - DangKyNghiPhep_ThongKe
+    - DangKyTangCa_ChoDuyet
+    - DangKyTangCa_LichSu
+    - DangKyTangCa_ThongKe
+    - DangKyPhanAnh_LichSu
+    - DangKyCongTac_ChoDuyet
+    - DangKyCongTac_LichSu
+    - DangKyCongTac_ThongKe
+    - DangKyNghiViec_ChoDuyet
+    - DangKyNghiViec_LichSu
+    - DangKyNghiViec_ThongKe
+    - DangKyDieuChuyen_ChoDuyet
+    - DangKyDieuChuyen_LichSu
+    - DangKyDieuChuyen_ThongKe
+    - QuyTacUngXu_Hub
+    - QuyTacUngXu_DocVaKy
+    - QuyTacUngXu_KiemTra
+    - NoiQuyLaoDong_DocVaXacNhan
+    - DangKyUngVien
+    - DangKyUngVien_LichSu
+    - KhaoSatNghiViec_Form

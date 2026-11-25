@@ -1,0 +1,954 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  DangKyCom_QuanLy_1:
+    Properties:
+      Fill: =RGBA(245, 246, 250, 1)
+      LoadingSpinner: =LoadingSpinner.Data
+      LoadingSpinnerColor: =RGBA(9, 33, 98, 1)
+      OnVisible: |-
+        =Set(varSelectedDateAdmin, Today());
+        Set(varSelectedMonthAdmin, Date(Year(Today()), Month(Today()), 1));
+        UpdateContext({ locViewMode: "Day" });
+        ClearCollect(
+            colCanteenOrdersMonth,
+            Filter(
+                Canteen_Orders,
+                NgayAn >= varSelectedMonthAdmin &&
+                NgayAn < DateAdd(varSelectedMonthAdmin, 1, TimeUnit.Months)
+            )
+        )
+    Children:
+      - conHeader_QLCom_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Fill: =RGBA(56, 0, 209, 1)
+            Height: =85
+            Width: =Parent.Width
+          Children:
+            - btnBack_QLCom_1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(255, 255, 255, 1)
+                  Height: =36
+                  Icon: =Icon.ChevronLeft
+                  OnSelect: =Back()
+                  Width: =36
+                  X: =15
+                  Y: =22
+            - lblHeaderTitle_QLCom_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =55
+                  HoverColor: =RGBA(210, 210, 210, 1)
+                  HoverFill: =RGBA(0, 0, 0, 0)
+                  OnSelect: =Back()
+                  PaddingLeft: =65
+                  Size: =17
+                  Text: ="QUẢN LÝ SUẤT ĂN CĂN TIN"
+                  Width: =520
+                  Y: =12
+            - icoReload_QLCom_1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(255, 255, 255, 1)
+                  Height: =32
+                  Icon: =Icon.Reload
+                  OnSelect: |-
+                    =ClearCollect(
+                        colCanteenOrdersMonth,
+                        Filter(
+                            Canteen_Orders,
+                            NgayAn >= varSelectedMonthAdmin &&
+                            NgayAn < DateAdd(varSelectedMonthAdmin, 1, TimeUnit.Months)
+                        )
+                    );
+                    Notify("Đã làm mới dữ liệu!", NotificationType.Success)
+                  Width: =32
+                  X: =580
+                  Y: =24
+      - conTabControl_QLCom:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =60
+            Width: =615
+            X: =13
+            Y: =96
+          Children:
+            - bgDateSelector_QLCom:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(226, 232, 240, 1)
+                  BorderThickness: =1
+                  DisabledFill: =Self.Fill
+                  DisplayMode: =DisplayMode.Disabled
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =56
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Text: =""
+                  Width: =Parent.Width
+            - btnTabDay_QLCom:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =If(locViewMode = "Day", RGBA(255, 255, 255, 1), RGBA(100, 116, 139, 1))
+                  Fill: =If(locViewMode = "Day", RGBA(9, 33, 98, 1), RGBA(226, 232, 240, 1))
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =40
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  OnSelect: |-
+                    =UpdateContext({ locViewMode: "Day" })
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =Self.Fill
+                  Size: =12
+                  Text: ="Xem theo ngày"
+                  Width: =160
+                  X: =7
+                  Y: =8
+            - btnTabMonth_QLCom:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =If(locViewMode = "Month", RGBA(255, 255, 255, 1), RGBA(100, 116, 139, 1))
+                  Fill: =If(locViewMode = "Month", RGBA(9, 33, 98, 1), RGBA(226, 232, 240, 1))
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =40
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  OnSelect: |-
+                    =UpdateContext({ locViewMode: "Month" })
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =Self.Fill
+                  Size: =12
+                  Text: ="Xem cả tháng"
+                  Width: =160
+                  X: =177
+                  Y: =8
+            - dpSelectDate_QLCom:
+                Control: Classic/DatePicker@2.6.0
+                Properties:
+                  BorderThickness: =1
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  IconBackground: =RGBA(9, 33, 98, 1)
+                  PaddingTop: =5
+                  Size: =13
+                  Visible: =locViewMode = "Day"
+                  Width: =150
+                  X: =347
+                  Y: =8
+            - btnGoToday_QLCom:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderThickness: =1
+                  Color: =RGBA(9, 33, 98, 1)
+                  Fill: =RGBA(248, 250, 252, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =Self.Color
+                  HoverFill: =RGBA(241, 245, 249, 1)
+                  OnSelect: |-
+                    =Set(varSelectedDateAdmin, Today());
+                    Reset(dpSelectDate_QLCom)
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =RGBA(248, 250, 252, 1)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =11
+                  Text: ="Hôm nay"
+                  Visible: =locViewMode = "Day"
+                  Width: =100
+                  X: =507
+                  Y: =8
+            - btnPrevMonth_QLCom_1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(9, 33, 98, 1)
+                  Height: =30
+                  Icon: =Icon.BackArrow
+                  OnSelect: |-
+                    =Set(varSelectedMonthAdmin, DateAdd(varSelectedMonthAdmin, -1, TimeUnit.Months));
+                    ClearCollect(
+                        colCanteenOrdersMonth,
+                        Filter(
+                            Canteen_Orders,
+                            NgayAn >= varSelectedMonthAdmin &&
+                            NgayAn < DateAdd(varSelectedMonthAdmin, 1, TimeUnit.Months)
+                        )
+                    )
+                  Visible: =locViewMode = "Month"
+                  Width: =30
+                  X: =358
+                  Y: =14
+            - lblCurrentMonth_QLCom_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(9, 33, 98, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =34
+                  Size: =14
+                  Text: ="Tháng " & Text(varSelectedMonthAdmin, "mm/yyyy")
+                  Visible: =locViewMode = "Month"
+                  Width: =180
+                  X: =390
+                  Y: =12
+            - btnNextMonth_QLCom_1:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(9, 33, 98, 1)
+                  Height: =30
+                  Icon: =Icon.NextArrow
+                  OnSelect: |-
+                    =Set(varSelectedMonthAdmin, DateAdd(varSelectedMonthAdmin, 1, TimeUnit.Months));
+                    ClearCollect(
+                        colCanteenOrdersMonth,
+                        Filter(
+                            Canteen_Orders,
+                            NgayAn >= varSelectedMonthAdmin &&
+                            NgayAn < DateAdd(varSelectedMonthAdmin, 1, TimeUnit.Months)
+                        )
+                    )
+                  Visible: =locViewMode = "Month"
+                  Width: =30
+                  X: =574
+                  Y: =14
+      - conKpis_QLCom_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =90
+            Width: =600
+            X: =20
+            Y: =168
+          Children:
+            - bgKpiTotal_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(226, 232, 240, 1)
+                  BorderThickness: =1
+                  DisabledFill: =Self.Fill
+                  DisplayMode: =DisplayMode.Disabled
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =90
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Text: =""
+                  Width: =190
+            - lblKpiTotalVal_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(9, 33, 98, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =40
+                  Size: =22
+                  Text: |-
+                    =Text(
+                        CountRows(
+                            Filter(
+                                colCanteenOrdersMonth,
+                                If(
+                                    locViewMode = "Day",
+                                    Text(NgayAn, "yyyy-mm-dd") = Text(Coalesce(dpSelectDate_QLCom.SelectedDate, varSelectedDateAdmin, Today()), "yyyy-mm-dd"),
+                                    true
+                                ) &&
+                                If(
+                                    IsBlank(txtSearch_QLCom_1.Text) || txtSearch_QLCom_1.Text = "Text input",
+                                    true,
+                                    txtSearch_QLCom_1.Text in Title || txtSearch_QLCom_1.Text in HoTen
+                                ) &&
+                                Switch(
+                                    ddlFilterStatus_QLCom_1.Selected.Value,
+                                    "Đã nhận", TrangThai.Value = "Đã nhận cơm",
+                                    "Chưa nhận", TrangThai.Value <> "Đã nhận cơm",
+                                    true
+                                )
+                            )
+                        ),
+                        "#,##0"
+                    )
+                  Width: =170
+                  X: =10
+                  Y: =12
+            - lblKpiTotalTitle_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(100, 116, 139, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =24
+                  Size: =11
+                  Text: =If(locViewMode = "Day", "Suất Đăng Ký Ngày", "Tổng Đăng Ký Tháng")
+                  Width: =170
+                  X: =10
+                  Y: =54
+            - bgKpiReceived_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(226, 232, 240, 1)
+                  BorderThickness: =1
+                  DisabledFill: =Self.Fill
+                  DisplayMode: =DisplayMode.Disabled
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =90
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Text: =""
+                  Width: =190
+                  X: =205
+            - lblKpiReceivedVal_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(16, 185, 129, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =40
+                  Size: =22
+                  Text: |-
+                    =Text(
+                        CountRows(
+                            Filter(
+                                colCanteenOrdersMonth,
+                                If(
+                                    locViewMode = "Day",
+                                    Text(NgayAn, "yyyy-mm-dd") = Text(Coalesce(dpSelectDate_QLCom.SelectedDate, varSelectedDateAdmin, Today()), "yyyy-mm-dd"),
+                                    true
+                                ) &&
+                                If(
+                                    IsBlank(txtSearch_QLCom_1.Text) || txtSearch_QLCom_1.Text = "Text input",
+                                    true,
+                                    txtSearch_QLCom_1.Text in Title || txtSearch_QLCom_1.Text in HoTen
+                                ) &&
+                                Switch(
+                                    ddlFilterStatus_QLCom_1.Selected.Value,
+                                    "Đã nhận", TrangThai.Value = "Đã nhận cơm",
+                                    "Chưa nhận", TrangThai.Value <> "Đã nhận cơm",
+                                    true
+                                ) &&
+                                TrangThai.Value = "Đã nhận cơm"
+                            )
+                        ),
+                        "#,##0"
+                    )
+                  Width: =170
+                  X: =215
+                  Y: =12
+            - lblKpiReceivedTitle_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(100, 116, 139, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =24
+                  Size: =11
+                  Text: ="Đã Nhận Cơm"
+                  Width: =170
+                  X: =215
+                  Y: =54
+            - bgKpiPending_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(226, 232, 240, 1)
+                  BorderThickness: =1
+                  DisabledFill: =Self.Fill
+                  DisplayMode: =DisplayMode.Disabled
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =90
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Text: =""
+                  Width: =190
+                  X: =410
+            - lblKpiPendingVal_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(245, 158, 11, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =40
+                  Size: =22
+                  Text: |-
+                    =Text(
+                        CountRows(
+                            Filter(
+                                colCanteenOrdersMonth,
+                                If(
+                                    locViewMode = "Day",
+                                    Text(NgayAn, "yyyy-mm-dd") = Text(Coalesce(dpSelectDate_QLCom.SelectedDate, varSelectedDateAdmin, Today()), "yyyy-mm-dd"),
+                                    true
+                                ) &&
+                                If(
+                                    IsBlank(txtSearch_QLCom_1.Text) || txtSearch_QLCom_1.Text = "Text input",
+                                    true,
+                                    txtSearch_QLCom_1.Text in Title || txtSearch_QLCom_1.Text in HoTen
+                                ) &&
+                                Switch(
+                                    ddlFilterStatus_QLCom_1.Selected.Value,
+                                    "Đã nhận", TrangThai.Value = "Đã nhận cơm",
+                                    "Chưa nhận", TrangThai.Value <> "Đã nhận cơm",
+                                    true
+                                ) &&
+                                !(TrangThai.Value = "Đã nhận cơm")
+                            )
+                        ),
+                        "#,##0"
+                    )
+                  Width: =170
+                  X: =420
+                  Y: =12
+            - lblKpiPendingTitle_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(100, 116, 139, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =24
+                  Size: =11
+                  Text: ="Chưa Nhận"
+                  Width: =170
+                  X: =420
+                  Y: =54
+      - conFilterBar_QLCom_1:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =60
+            Width: =640
+            Y: =263
+          Children:
+            - txtSearch_QLCom_1:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  BorderThickness: =1
+                  Default: =
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HintText: ="Tìm theo Tên, MSNV..."
+                  HoverFill: =
+                  Size: =12
+                  Width: =380
+                  X: =20
+                  Y: =10
+            - ddlFilterStatus_QLCom_1:
+                Control: Classic/DropDown@2.3.1
+                Properties:
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =40
+                  HoverFill: =
+                  Items: =["Tất cả", "Đã nhận", "Chưa nhận"]
+                  Items.Value: =Value
+                  PressedFill: =
+                  Size: =12
+                  Width: =210
+                  X: =410
+                  Y: =10
+      - galCanteenOrders_Admin_1:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Height: =695
+            Items: "=SortByColumns(\r\n    Filter(\r\n        colCanteenOrdersMonth,\r\n        \r\n        // 1. Chỉ lọc theo ngày khi người dùng chủ động chọn tab Day\r\n        If(\r\n            locViewMode = \"Day\",\r\n            Text(NgayAn, \"yyyy-mm-dd\") = Text(Coalesce(dpSelectDate_QLCom.SelectedDate, varSelectedDateAdmin, Today()), \"yyyy-mm-dd\"),\r\n            true\r\n        )\r\n        &&\r\n        \r\n        // 2. Tìm kiếm (bỏ qua nếu để trống hoặc bằng \"Text input\")\r\n        If(\r\n            IsBlank(txtSearch_QLCom_1.Text) || txtSearch_QLCom_1.Text = \"Text input\",\r\n            true,\r\n            txtSearch_QLCom_1.Text in Title || txtSearch_QLCom_1.Text in HoTen\r\n        )\r\n        &&\r\n        \r\n        // 3. Lọc theo trạng thái\r\n        Switch(\r\n            ddlFilterStatus_QLCom_1.Selected.Value,\r\n            \"Đã nhận\", TrangThai.Value = \"Đã nhận cơm\",\r\n            \"Chưa nhận\", TrangThai.Value <> \"Đã nhận cơm\",\r\n            true\r\n        )\r\n    ),\r\n    \"NgayAn\",\r\n    SortOrder.Descending\r\n)"
+            TemplateSize: =85
+            Width: =620
+            X: =13
+            Y: =322
+          Children:
+            - bgItemOrder_QLCom_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(241, 245, 249, 1)
+                  BorderThickness: =1
+                  DisabledFill: =Self.Fill
+                  DisplayMode: =DisplayMode.Disabled
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =78
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =Self.Fill
+                  Text: =""
+                  Width: =Parent.TemplateWidth
+                  Y: =2
+            - bgDateBadge_QLCom_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  DisabledFill: =Self.Fill
+                  DisplayMode: =DisplayMode.Disabled
+                  Fill: =RGBA(238, 242, 255, 1)
+                  Height: =54
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Text: =""
+                  Width: =54
+                  X: =12
+                  Y: =14
+            - lblDateBadgeDay_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(9, 33, 98, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =26
+                  Size: =16
+                  Text: =Text(ThisItem.NgayAn, "dd")
+                  Width: =54
+                  X: =12
+                  Y: =18
+            - lblDateBadgeMonth_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(100, 116, 139, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =18
+                  Size: =10
+                  Text: ="Th" & Text(ThisItem.NgayAn, "mm")
+                  Width: =54
+                  X: =12
+                  Y: =44
+            - lblItemHoTen_QLCom_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(30, 41, 59, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =26
+                  Size: =13
+                  Text: =Coalesce(ThisItem.HoTen, "Chưa cập nhật tên")
+                  Width: =532
+                  X: =74
+                  Y: =14
+            - lblItemMSNV_QLCom_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(100, 116, 139, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =22
+                  Size: =11
+                  Text: |-
+                    ="MSNV: " & Coalesce(ThisItem.Title, "--") & If(!IsBlank(ThisItem.GioNhan), " • Đã lấy cơm lúc: " & ThisItem.GioNhan, "")
+                  Width: =360
+                  X: =78
+                  Y: =42
+            - btnStatusBadge_QLCom_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =If(ThisItem.TrangThai.Value = "Đã nhận cơm", RGBA(6, 95, 70, 1), RGBA(146, 64, 14, 1))
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  DisplayMode: =DisplayMode.Disabled
+                  Fill: =If(ThisItem.TrangThai.Value = "Đã nhận cơm", RGBA(209, 250, 229, 1), RGBA(254, 243, 199, 1))
+                  Font: =Font.'Segoe UI'
+                  Height: =30
+                  HoverBorderColor: =Self.BorderColor
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =17
+                  RadiusBottomRight: =17
+                  RadiusTopLeft: =17
+                  RadiusTopRight: =17
+                  Size: =11
+                  Text: =If(ThisItem.TrangThai.Value = "Đã nhận cơm", "✓ Đã nhận", "Chờ nhận")
+                  Width: =120
+                  X: =473
+                  Y: =26
+      - Rectangle12_36:
+          Control: Rectangle@2.3.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(166, 166, 166, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(255, 200, 61, 1)
+            PressedFill: =RGBA(255, 200, 61, 1)
+            Width: =640
+            Y: =1036
+      - Rectangle5_79:
+          Control: Rectangle@2.3.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(166, 166, 166, 1)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =640
+            Y: =1036
+      - Icon1_79:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Home
+            OnSelect: =Navigate(Login)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =43
+            Y: =1049
+      - Label10_396:
+          Control: Label@2.5.1
+          Group: Group19_36
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            Size: =10
+            Text: ="TRANG CHỦ"
+            Width: =128
+            Y: =1095
+      - Label10_397:
+          Control: Label@2.5.1
+          Group: Group19_36
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            Size: =10
+            Text: ="LỊCH TRỰC"
+            Width: =128
+            X: =128
+            Y: =1095
+      - Label10_398:
+          Control: Label@2.5.1
+          Group: Group19_36
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(HoSo)
+            Size: =10
+            Text: ="HỒ SƠ"
+            Width: =128
+            X: =256
+            Y: =1095
+      - Label10_399:
+          Control: Label@2.5.1
+          Group: Group19_36
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            Size: =10
+            Text: ="PHẢN ÁNH"
+            Width: =128
+            X: =384
+            Y: =1095
+      - Label10_400:
+          Control: Label@2.5.1
+          Group: Group19_36
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            Size: =10
+            Text: ="THÔNG BÁO"
+            Width: =128
+            X: =512
+            Y: =1095
+      - Icon10_79:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.CalendarBlank
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =169
+            Y: =1050
+      - Icon11_80:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Person
+            OnSelect: =Navigate(HoSo)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =297
+            Y: =1050
+      - Icon12_79:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Document
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =425
+            Y: =1049
+      - Icon13_79:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Bell
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =553
+            Y: =1049
+      - Rectangle6_385:
+          Control: Rectangle@2.3.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(CaTrucCaNhan)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =128
+            Y: =1036
+      - Rectangle6_386:
+          Control: Rectangle@2.3.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(102, 102, 102, 0.07)
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =512
+            Y: =1036
+      - Rectangle6_387:
+          Control: Rectangle@2.3.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =384
+            Y: =1036
+      - Rectangle6_388:
+          Control: Rectangle@2.3.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(HoSo)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =256
+            Y: =1036
+      - Rectangle6_389:
+          Control: Rectangle@2.3.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(TrangChu)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =1
+            Y: =1036
+      - Active_38:
+          Control: Rectangle@2.3.0
+          Group: Group19_36
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(224, 224, 224, 0.4)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(224, 224, 224, 0.4)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.4)
+            PressedFill: =RGBA(224, 224, 224, 0.4)
+            Visible: =false
+            Width: =128
+            X: =512
+            Y: =1036

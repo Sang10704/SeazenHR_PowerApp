@@ -1,0 +1,3542 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  PhieuLuong_1:
+    Properties:
+      Fill: =RGBA(237, 237, 237, 1)
+      LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
+      OnVisible: |-
+        =// Lấy ngày 1 của tháng hiện tại, sau đó dùng hàm DateAdd lùi lại 1 tháng
+        UpdateContext({ 
+            locThangChon: DateAdd( Date(Year(Today()), Month(Today()), 1), -1, TimeUnit.Months ) 
+        });
+
+        // Ép ra chuỗi Text định dạng "01", "02"...
+        UpdateContext({ locThangText: Text(locThangChon, "mm") });
+
+        // Lọc dữ liệu lương của tháng trước
+        UpdateContext({ 
+            locBanGhiLuong: LookUp(
+                'APP CHẤM CÔNG - PHIẾU LƯƠNG', 
+                SoHieu = _userRecord.MSNV.Value && 
+                ThangLuong = locThangText
+            )
+        });
+
+        // Tự động nhận diện Phiếu lương Tuân thủ vs Không tuân thủ
+        UpdateContext({
+            locIsTuanThu: !IsBlank(locBanGhiLuong) && (
+                locBanGhiLuong.LoaiPhieuLuong = "TUAN_THU" ||
+                (!IsBlank(locBanGhiLuong.ThucLinhConLai) && locBanGhiLuong.ThucLinhConLai <> "-") ||
+                (!IsBlank(locBanGhiLuong.SoCongTangCaDem) && locBanGhiLuong.SoCongTangCaDem <> "-") ||
+                (!IsBlank(locBanGhiLuong.SoCongLeDem) && locBanGhiLuong.SoCongLeDem <> "-") ||
+                Upper(Trim(locBanGhiLuong.MucTieu)) = "FIRST SOLAR"
+            )
+        });
+    Children:
+      - RectQuickActionBar1_43:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(56, 0, 209, 1)
+            Height: =85
+            Width: =Parent.Width
+      - Label4_103:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(202, 202, 202, 1)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =61
+            HoverColor: =RGBA(202, 202, 202, 1)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Back()
+            PaddingLeft: =40
+            Text: ="PHIẾU LƯƠNG"
+            Width: =598
+            Y: =10
+      - Icon14_40:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =DisplayMode.View
+            FocusedBorderThickness: =0
+            Height: =20
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.ChevronLeft
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =20
+            X: =9
+            Y: =30
+      - CanvasB4_12:
+          Control: FluidGrid@2.3.1
+          Properties:
+            BorderThickness: =0
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =951
+            Width: =640
+            Y: =85
+          Children:
+            - DataCard2_9:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =132
+                  Width: =640
+                  X: =0
+                  Y: =0
+                Children:
+                  - Button29:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =4
+                        Color: =RGBA(31, 31, 31, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 1)
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.Disabled
+                        Fill: =RGBA(0, 0, 0, 0)
+                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                        Font: =Font.'Segoe UI'
+                        Height: =131
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(31, 31, 31, 1)
+                        HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
+                        PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
+                        PressedColor: =RGBA(31, 31, 31, 1)
+                        PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Text: =
+                        Width: =640
+                        Y: =1
+                  - Label20_11:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(9, 33, 98, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.Arial
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =20
+                        Text: ="PHIẾU LƯƠNG"
+                        Width: =640
+                        Y: =45
+                  - Label20_12:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(9, 33, 98, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.Arial
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =16
+                        Text: ="THÁNG " & locThangText & "." & Text(locThangChon, "yyyy")
+                        Width: =245
+                        X: =189
+                        Y: =80
+                  - Icon39_1:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        BorderColor: =RGBA(109, 109, 109, 1)
+                        Color: =RGBA(9, 33, 98, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(220, 220, 220, 1)
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Height: =40
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+                        HoverFill: =RGBA(0, 0, 0, 0)
+                        Icon: =Icon.BackArrow
+                        OnSelect: |-
+                          =// Lùi 1 tháng và cập nhật lại biến text
+                          UpdateContext({ locThangChon: DateAdd(locThangChon, -1, TimeUnit.Months) });
+                          UpdateContext({ locThangText: Text(locThangChon, "mm") });
+
+                          // Tìm lại bản ghi lương
+                          UpdateContext({ 
+                              locBanGhiLuong: LookUp(
+                                  'APP CHẤM CÔNG - PHIẾU LƯƠNG', 
+                                  SoHieu = _userRecord.MSNV.Value && 
+                                  ThangLuong = locThangText
+                              )
+                          });
+
+                          // Tự động nhận diện Phiếu lương Tuân thủ vs Không tuân thủ
+                          UpdateContext({
+                              locIsTuanThu: !IsBlank(locBanGhiLuong) && (
+                                  locBanGhiLuong.LoaiPhieuLuong = "TUAN_THU" ||
+                                  (!IsBlank(locBanGhiLuong.ThucLinhConLai) && locBanGhiLuong.ThucLinhConLai <> "-") ||
+                                  (!IsBlank(locBanGhiLuong.SoCongTangCaDem) && locBanGhiLuong.SoCongTangCaDem <> "-") ||
+                                  (!IsBlank(locBanGhiLuong.SoCongLeDem) && locBanGhiLuong.SoCongLeDem <> "-") ||
+                                  Upper(Trim(locBanGhiLuong.MucTieu)) = "FIRST SOLAR"
+                              )
+                          });
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+                        PressedFill: =RGBA(0, 0, 0, 0)
+                        Width: =40
+                        X: =165
+                        Y: =78
+                  - Icon40_1:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        BorderColor: =RGBA(109, 109, 109, 1)
+                        Color: =RGBA(9, 33, 98, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(220, 220, 220, 1)
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Height: =40
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+                        HoverFill: =RGBA(0, 0, 0, 0)
+                        Icon: =Icon.NextArrow
+                        OnSelect: |-
+                          =// Tiến 1 tháng và cập nhật lại biến text
+                          UpdateContext({ locThangChon: DateAdd(locThangChon, 1, TimeUnit.Months) });
+                          UpdateContext({ locThangText: Text(locThangChon, "mm") });
+
+                          // Tìm lại bản ghi lương
+                          UpdateContext({ 
+                              locBanGhiLuong: LookUp(
+                                  'APP CHẤM CÔNG - PHIẾU LƯƠNG', 
+                                  SoHieu = _userRecord.MSNV.Value && 
+                                  ThangLuong = locThangText
+                              )
+                          });
+
+                          // Tự động nhận diện Phiếu lương Tuân thủ vs Không tuân thủ
+                          UpdateContext({
+                              locIsTuanThu: !IsBlank(locBanGhiLuong) && (
+                                  locBanGhiLuong.LoaiPhieuLuong = "TUAN_THU" ||
+                                  (!IsBlank(locBanGhiLuong.ThucLinhConLai) && locBanGhiLuong.ThucLinhConLai <> "-") ||
+                                  (!IsBlank(locBanGhiLuong.SoCongTangCaDem) && locBanGhiLuong.SoCongTangCaDem <> "-") ||
+                                  (!IsBlank(locBanGhiLuong.SoCongLeDem) && locBanGhiLuong.SoCongLeDem <> "-") ||
+                                  Upper(Trim(locBanGhiLuong.MucTieu)) = "FIRST SOLAR"
+                              )
+                          });
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+                        PressedFill: =RGBA(0, 0, 0, 0)
+                        Width: =40
+                        X: =434
+                        Y: =78
+                  - Label20_13:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(9, 33, 98, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.Arial
+                        FontWeight: =FontWeight.Semibold
+                        Height: =40
+                        Size: =18
+                        Text: ="CÔNG TY CỔ PHẦN DỊCH VỤ BẢO VỆ SEAZEN"
+                        Width: =640
+                        Y: =7
+            - DataCard9_6:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =1878
+                  Width: =640
+                  X: =0
+                  Y: =1
+                Children:
+                  - Label29_9:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Width: =295
+                  - Label34_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =45
+                        Size: =15
+                        Text: ="STT"
+                        Width: =50
+                  - Label34_7:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =45
+                        Size: =15
+                        Text: ="Số hiệu"
+                        Width: =295
+                        X: =50
+                  - Label34_8:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =45
+                        Size: =15
+                        Text: =locBanGhiLuong.SoHieu
+                        Width: =295
+                        X: =345
+                  - Label34_176:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =50
+                        Y: =45
+                  - Label34_177:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="Họ và tên"
+                        Width: =295
+                        X: =50
+                        Y: =45
+                  - Label34_178:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.HoTen
+                        Width: =295
+                        X: =345
+                        Y: =45
+                  - Label34_179:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.MucTieu
+                        Width: =295
+                        X: =345
+                        Y: =85
+                  - Label34_180:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.LuongThang
+                        Width: =206
+                        X: =434
+                        Y: =125
+                  - Label34_181:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TongGio
+                        Width: =89
+                        X: =345
+                        Y: =125
+                  - Label34_182:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TienLuongGioThuong
+                        Width: =206
+                        X: =434
+                        Y: =165
+                  - Label34_183:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.SoCongThuong
+                        Width: =87
+                        X: =346
+                        Y: =165
+                  - Label34_184:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =50
+                        Y: =85
+                  - Label34_185:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="Mục tiêu"
+                        Width: =295
+                        X: =50
+                        Y: =85
+                  - Label34_186:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="A"
+                        Width: =50
+                        Y: =125
+                  - Label34_187:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="LƯƠNG THÁNG"
+                        Width: =295
+                        X: =50
+                        Y: =125
+                  - Label34_188:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="1"
+                        Width: =50
+                        Y: =165
+                  - Label34_189:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Lương giờ thường"
+                        Width: =295
+                        X: =50
+                        Y: =165
+                  - Label34_190:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TienTangCa
+                        Width: =206
+                        X: =434
+                        Y: =205
+                  - Label34_191:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.SoCongTangCa
+                        Width: =87
+                        X: =346
+                        Y: =205
+                  - Label34_192:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="2"
+                        Width: =50
+                        Y: =205
+                  - Label34_193:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, "Lương tăng ca ngày", "Lương tăng ca")
+                        Width: =295
+                        X: =50
+                        Y: =205
+                  - Label34_194:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, locBanGhiLuong.TienLuongDem, locBanGhiLuong.TienLeTet)
+                        Width: =206
+                        X: =434
+                        Y: =245
+                  - Label34_195:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, locBanGhiLuong.SoCongDem, locBanGhiLuong.SoCongLeTet)
+                        Width: =87
+                        X: =346
+                        Y: =245
+                  - Label34_196:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="3"
+                        Width: =50
+                        Y: =245
+                  - Label34_197:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, "Lương làm việc ban đêm", "Lương Lễ, Tết")
+                        Width: =295
+                        X: =50
+                        Y: =245
+                  - Label34_198:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, locBanGhiLuong.TienTangCaDem, locBanGhiLuong.TienDaoTao)
+                        Width: =206
+                        X: =434
+                        Y: =285
+                  - Label34_199:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, locBanGhiLuong.SoCongTangCaDem, locBanGhiLuong.SoCongDaoTao)
+                        Width: =87
+                        X: =346
+                        Y: =285
+                  - Label34_200:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="4"
+                        Width: =50
+                        Y: =285
+                  - Label34_201:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, "Lương tăng ca đêm", "Lương đào tạo")
+                        Width: =295
+                        X: =50
+                        Y: =285
+                  - Label34_202:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, locBanGhiLuong.TienLeTet, locBanGhiLuong.TienNghiLe)
+                        Width: =206
+                        X: =434
+                        Y: =325
+                  - Label34_203:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, locBanGhiLuong.SoCongLeTet, locBanGhiLuong.SoCongNghiLe)
+                        Width: =87
+                        X: =346
+                        Y: =325
+                  - Label34_204:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="5"
+                        Width: =50
+                        Y: =325
+                  - Label34_205:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, "Lương lễ ban ngày", "Lương ngày nghỉ Lễ")
+                        Width: =295
+                        X: =50
+                        Y: =325
+                  - Label34_206:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, locBanGhiLuong.TienLeDem, locBanGhiLuong.TienLuongDem)
+                        Width: =206
+                        X: =434
+                        Y: =365
+                  - Label34_207:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, locBanGhiLuong.SoCongLeDem, locBanGhiLuong.SoCongDem)
+                        Width: =87
+                        X: =346
+                        Y: =365
+                  - Label34_208:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="6"
+                        Width: =50
+                        Y: =365
+                  - Label34_209:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, "Lương lễ ban đêm", "Lương đêm")
+                        Width: =295
+                        X: =50
+                        Y: =365
+                  - Label34_210:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, locBanGhiLuong.TienNghiLe, locBanGhiLuong.BuLuong)
+                        Width: =206
+                        X: =434
+                        Y: =405
+                  - Label34_211:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, locBanGhiLuong.SoCongNghiLe, "")
+                        Width: =87
+                        X: =346
+                        Y: =405
+                  - Label34_212:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="7"
+                        Width: =50
+                        Y: =405
+                  - Label34_213:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =If(locIsTuanThu, "Lương nghỉ lễ", "Bù lương (nếu có)/sự kiện")
+                        Width: =295
+                        X: =50
+                        Y: =405
+                  - Label34_214:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.CacKhoangHoTroKhac
+                        Width: =206
+                        X: =434
+                        Y: =445 + If(locIsTuanThu, 80, 0)
+                  - Label34_215:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =445 + If(locIsTuanThu, 80, 0)
+                  - Label34_216:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="B"
+                        Width: =50
+                        Y: =445 + If(locIsTuanThu, 80, 0)
+                  - Label34_217:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="CÁC KHOẢN HỖ TRỢ KHÁC"
+                        Width: =295
+                        X: =50
+                        Y: =445 + If(locIsTuanThu, 80, 0)
+                  - Label34_218:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.XangNhaTro
+                        Width: =206
+                        X: =434
+                        Y: =485 + If(locIsTuanThu, 80, 0)
+                  - Label34_219:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =485 + If(locIsTuanThu, 80, 0)
+                  - Label34_220:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="1"
+                        Width: =50
+                        Y: =485 + If(locIsTuanThu, 80, 0)
+                  - Label34_221:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Hỗ trợ tiền xăng"
+                        Width: =295
+                        X: =50
+                        Y: =485 + If(locIsTuanThu, 80, 0)
+                  - Label34_222:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.HoaHongGioiThieu
+                        Width: =206
+                        X: =434
+                        Y: =525 + If(locIsTuanThu, 80, 0)
+                  - Label34_223:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =525 + If(locIsTuanThu, 80, 0)
+                  - Label34_224:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="2"
+                        Width: =50
+                        Y: =525 + If(locIsTuanThu, 80, 0)
+                  - Label34_225:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =12
+                        Text: ="Hỗ trợ nhà trọ/Hoa hồng giới thiệu"
+                        Width: =295
+                        X: =50
+                        Y: =525 + If(locIsTuanThu, 80, 0)
+                  - Label34_226:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.ViTriKho
+                        Width: =206
+                        X: =434
+                        Y: =565 + If(locIsTuanThu, 80, 0)
+                  - Label34_227:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =565 + If(locIsTuanThu, 80, 0)
+                  - Label34_228:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="3"
+                        Width: =50
+                        Y: =565 + If(locIsTuanThu, 80, 0)
+                  - Label34_229:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =11
+                        Text: ="Hỗ trợ vị trí khó/ Hỗ trợ vị trí đặc thù/3A"
+                        Width: =295
+                        X: =50
+                        Y: =565 + If(locIsTuanThu, 80, 0)
+                  - Label34_230:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.Com
+                        Width: =206
+                        X: =434
+                        Y: =605 + If(locIsTuanThu, 80, 0)
+                  - Label34_231:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =605 + If(locIsTuanThu, 80, 0)
+                  - Label34_232:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="4"
+                        Width: =50
+                        Y: =605 + If(locIsTuanThu, 80, 0)
+                  - Label34_233:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Tiền cơm/ hoàn thuế TNCN"
+                        Width: =295
+                        X: =50
+                        Y: =605 + If(locIsTuanThu, 80, 0)
+                  - Label34_234:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.PhepNam2026
+                        Width: =206
+                        X: =434
+                        Y: =645 + If(locIsTuanThu, 80, 0)
+                  - Label34_235:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =645 + If(locIsTuanThu, 80, 0)
+                  - Label34_236:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="5"
+                        Width: =50
+                        Y: =645 + If(locIsTuanThu, 80, 0)
+                  - Label34_237:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Tiền phép 2026"
+                        Width: =295
+                        X: =50
+                        Y: =645 + If(locIsTuanThu, 80, 0)
+                  - Label34_238:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.PhepNam2025
+                        Width: =206
+                        X: =434
+                        Y: =685 + If(locIsTuanThu, 80, 0)
+                  - Label34_239:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =685 + If(locIsTuanThu, 80, 0)
+                  - Label34_240:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="6"
+                        Width: =50
+                        Y: =685 + If(locIsTuanThu, 80, 0)
+                  - Label34_241:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Quà 1/6"
+                        Width: =295
+                        X: =50
+                        Y: =685 + If(locIsTuanThu, 80, 0)
+                  - Label34_242:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.SinhNhat
+                        Width: =206
+                        X: =434
+                        Y: =725 + If(locIsTuanThu, 80, 0)
+                  - Label34_243:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =725 + If(locIsTuanThu, 80, 0)
+                  - Label34_244:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="7"
+                        Width: =50
+                        Y: =725 + If(locIsTuanThu, 80, 0)
+                  - Label34_245:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =12
+                        Text: ="Tiền sinh nhật/ Cựu chiến binh(22/12)…."
+                        Width: =295
+                        X: =50
+                        Y: =725 + If(locIsTuanThu, 80, 0)
+                  - Label34_246:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.HuuTri
+                        Width: =206
+                        X: =434
+                        Y: =765 + If(locIsTuanThu, 80, 0)
+                  - Label34_247:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =765 + If(locIsTuanThu, 80, 0)
+                  - Label34_248:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="8"
+                        Width: =50
+                        Y: =765 + If(locIsTuanThu, 80, 0)
+                  - Label34_249:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Hỗ trợ hưu trí"
+                        Width: =295
+                        X: =50
+                        Y: =765 + If(locIsTuanThu, 80, 0)
+                  - Label34_250:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TraLaiTienChungChiTamGiu
+                        Width: =206
+                        X: =434
+                        Y: =805 + If(locIsTuanThu, 80, 0)
+                  - Label34_251:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =805 + If(locIsTuanThu, 80, 0)
+                  - Label34_252:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="9"
+                        Width: =50
+                        Y: =805 + If(locIsTuanThu, 80, 0)
+                  - Label34_253:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Hoàn tiền chứng chỉ "
+                        Width: =295
+                        X: =50
+                        Y: =805 + If(locIsTuanThu, 80, 0)
+                  - Label34_254:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TraLaiTienDongPhucTamGiu
+                        Width: =206
+                        X: =434
+                        Y: =845 + If(locIsTuanThu, 80, 0)
+                  - Label34_255:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =845 + If(locIsTuanThu, 80, 0)
+                  - Label34_256:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="10"
+                        Width: =50
+                        Y: =845 + If(locIsTuanThu, 80, 0)
+                  - Label34_257:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Gắn bó"
+                        Width: =295
+                        X: =50
+                        Y: =845 + If(locIsTuanThu, 80, 0)
+                  - Label34_258:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.HoTroKhac
+                        Width: =206
+                        X: =434
+                        Y: =885 + If(locIsTuanThu, 80, 0)
+                  - Label34_259:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =885 + If(locIsTuanThu, 80, 0)
+                  - Label34_260:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="11"
+                        Width: =50
+                        Y: =885 + If(locIsTuanThu, 80, 0)
+                  - Label34_261:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Sức khỏe, 20/10, Lương T13"
+                        Width: =295
+                        X: =50
+                        Y: =885 + If(locIsTuanThu, 80, 0)
+                  - Label34_262:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.PhuCapBHSK
+                        Width: =206
+                        X: =434
+                        Y: =925 + If(locIsTuanThu, 80, 0)
+                  - Label34_263:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =925 + If(locIsTuanThu, 80, 0)
+                  - Label34_264:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="12"
+                        Width: =50
+                        Y: =925 + If(locIsTuanThu, 80, 0)
+                  - Label34_265:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="BH sức khỏe nielsen, khác"
+                        Width: =295
+                        X: =50
+                        Y: =925 + If(locIsTuanThu, 80, 0)
+                  - Label34_266:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.KhoanThuong
+                        Width: =206
+                        X: =434
+                        Y: =965 + If(locIsTuanThu, 80, 0)
+                  - Label34_267:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =965 + If(locIsTuanThu, 80, 0)
+                  - Label34_268:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="C"
+                        Width: =50
+                        Y: =965 + If(locIsTuanThu, 80, 0)
+                  - Label34_269:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="KHOẢN THƯỞNG"
+                        Width: =295
+                        X: =50
+                        Y: =965 + If(locIsTuanThu, 80, 0)
+                  - Label34_270:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TienThanhTich
+                        Width: =206
+                        X: =434
+                        Y: =1005 + If(locIsTuanThu, 80, 0)
+                  - Label34_271:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.LoaiThanhTich
+                        Width: =87
+                        X: =346
+                        Y: =1005 + If(locIsTuanThu, 80, 0)
+                  - Label34_272:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="1"
+                        Width: =50
+                        Y: =1005 + If(locIsTuanThu, 80, 0)
+                  - Label34_273:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Thưởng KPIs "
+                        Width: =295
+                        X: =50
+                        Y: =1005 + If(locIsTuanThu, 80, 0)
+                  - Label34_274:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.ThamNien
+                        Width: =206
+                        X: =434
+                        Y: =1045 + If(locIsTuanThu, 80, 0)
+                  - Label34_275:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1045 + If(locIsTuanThu, 80, 0)
+                  - Label34_276:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="2"
+                        Width: =50
+                        Y: =1045 + If(locIsTuanThu, 80, 0)
+                  - Label34_277:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Thưởng thâm niên"
+                        Width: =295
+                        X: =50
+                        Y: =1045 + If(locIsTuanThu, 80, 0)
+                  - Label34_278:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TrachNhiem
+                        Width: =206
+                        X: =434
+                        Y: =1085 + If(locIsTuanThu, 80, 0)
+                  - Label34_279:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1085 + If(locIsTuanThu, 80, 0)
+                  - Label34_280:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="3"
+                        Width: =50
+                        Y: =1085 + If(locIsTuanThu, 80, 0)
+                  - Label34_281:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Thưởng hoa hồng quản lý"
+                        Width: =295
+                        X: =50
+                        Y: =1085 + If(locIsTuanThu, 80, 0)
+                  - Label34_282:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =206
+                        X: =434
+                        Y: =1125 + If(locIsTuanThu, 80, 0)
+                  - Label34_283:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1125 + If(locIsTuanThu, 80, 0)
+                  - Label34_284:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="4"
+                        Width: =50
+                        Y: =1125 + If(locIsTuanThu, 80, 0)
+                  - Label34_285:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Thưởng thành tích đột xuất"
+                        Width: =295
+                        X: =50
+                        Y: =1125 + If(locIsTuanThu, 80, 0)
+                  - Label34_286:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =206
+                        X: =434
+                        Y: =1165 + If(locIsTuanThu, 80, 0)
+                  - Label34_287:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1165 + If(locIsTuanThu, 80, 0)
+                  - Label34_288:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="5"
+                        Width: =50
+                        Y: =1165 + If(locIsTuanThu, 80, 0)
+                  - Label34_289:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Thưởng chuyên cần, tuân thủ"
+                        Width: =295
+                        X: =50
+                        Y: =1165 + If(locIsTuanThu, 80, 0)
+                  - Label34_290:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.KhenThuongLuongT3Khac
+                        Width: =206
+                        X: =434
+                        Y: =1205 + If(locIsTuanThu, 80, 0)
+                  - Label34_291:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1205 + If(locIsTuanThu, 80, 0)
+                  - Label34_292:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="6"
+                        Width: =50
+                        Y: =1205 + If(locIsTuanThu, 80, 0)
+                  - Label34_293:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Thưởng, khác"
+                        Width: =295
+                        X: =50
+                        Y: =1205 + If(locIsTuanThu, 80, 0)
+                  - Label34_294:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.GiamTru
+                        Width: =206
+                        X: =434
+                        Y: =1245 + If(locIsTuanThu, 80, 0)
+                  - Label34_295:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1245 + If(locIsTuanThu, 80, 0)
+                  - Label34_296:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="D"
+                        Width: =50
+                        Y: =1245 + If(locIsTuanThu, 80, 0)
+                  - Label34_297:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="CÁC KHOẢN GIẢM TRỪ"
+                        Width: =295
+                        X: =50
+                        Y: =1245 + If(locIsTuanThu, 80, 0)
+                  - Label34_298:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.BHXH
+                        Width: =206
+                        X: =434
+                        Y: =1285 + If(locIsTuanThu, 80, 0)
+                  - Label34_299:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1285 + If(locIsTuanThu, 80, 0)
+                  - Label34_300:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="1"
+                        Width: =50
+                        Y: =1285 + If(locIsTuanThu, 80, 0)
+                  - Label34_301:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="BHXH (10.5%)"
+                        Width: =295
+                        X: =50
+                        Y: =1285 + If(locIsTuanThu, 80, 0)
+                  - Label34_302:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.DPCD
+                        Width: =206
+                        X: =434
+                        Y: =1325 + If(locIsTuanThu, 80, 0)
+                  - Label34_303:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1325 + If(locIsTuanThu, 80, 0)
+                  - Label34_304:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="2"
+                        Width: =50
+                        Y: =1325 + If(locIsTuanThu, 80, 0)
+                  - Label34_305:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Đoàn phí Công đoàn (0.5%)"
+                        Width: =295
+                        X: =50
+                        Y: =1325 + If(locIsTuanThu, 80, 0)
+                  - Label34_306:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.CCNV
+                        Width: =206
+                        X: =434
+                        Y: =1365 + If(locIsTuanThu, 80, 0)
+                  - Label34_307:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1365 + If(locIsTuanThu, 80, 0)
+                  - Label34_308:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="3"
+                        Width: =50
+                        Y: =1365 + If(locIsTuanThu, 80, 0)
+                  - Label34_309:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="CCNV / Sinh nhật đã chi"
+                        Width: =295
+                        X: =50
+                        Y: =1365 + If(locIsTuanThu, 80, 0)
+                  - Label34_310:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.DongPhuc
+                        Width: =206
+                        X: =434
+                        Y: =1405 + If(locIsTuanThu, 80, 0)
+                  - Label34_311:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1405 + If(locIsTuanThu, 80, 0)
+                  - Label34_312:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="4"
+                        Width: =50
+                        Y: =1405 + If(locIsTuanThu, 80, 0)
+                  - Label34_313:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Trừ mua đồng phục"
+                        Width: =295
+                        X: =50
+                        Y: =1405 + If(locIsTuanThu, 80, 0)
+                  - Label34_314:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.Ung
+                        Width: =206
+                        X: =434
+                        Y: =1445 + If(locIsTuanThu, 80, 0)
+                  - Label34_315:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1445 + If(locIsTuanThu, 80, 0)
+                  - Label34_316:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="5"
+                        Width: =50
+                        Y: =1445 + If(locIsTuanThu, 80, 0)
+                  - Label34_317:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Ứng"
+                        Width: =295
+                        X: =50
+                        Y: =1445 + If(locIsTuanThu, 80, 0)
+                  - Label34_318:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =83
+                        Size: =15
+                        Text: =locBanGhiLuong.KSKDauVao
+                        Width: =206
+                        X: =434
+                        Y: =1485 + If(locIsTuanThu, 80, 0)
+                  - Label34_319:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =83
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1485 + If(locIsTuanThu, 80, 0)
+                  - Label34_320:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =83
+                        Size: =15
+                        Text: ="6"
+                        Width: =50
+                        Y: =1485 + If(locIsTuanThu, 80, 0)
+                  - Label34_321:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =83
+                        Size: =15
+                        Text: ="Khoản thu Khoản thu KSK đầu vào/Tiền cơm VAL+Tam Anh TB+Tam Anh TB"
+                        Width: =295
+                        X: =50
+                        Y: =1485 + If(locIsTuanThu, 80, 0)
+                  - Label34_322:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TuTuat
+                        Width: =206
+                        X: =434
+                        Y: =1568 + If(locIsTuanThu, 80, 0)
+                  - Label34_323:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1568 + If(locIsTuanThu, 80, 0)
+                  - Label34_324:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="7"
+                        Width: =50
+                        Y: =1568 + If(locIsTuanThu, 80, 0)
+                  - Label34_325:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Hiếu hỉ"
+                        Width: =295
+                        X: =50
+                        Y: =1568 + If(locIsTuanThu, 80, 0)
+                  - Label34_326:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TNCN
+                        Width: =206
+                        X: =434
+                        Y: =1608 + If(locIsTuanThu, 80, 0)
+                  - Label34_327:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1608 + If(locIsTuanThu, 80, 0)
+                  - Label34_328:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="8"
+                        Width: =50
+                        Y: =1608 + If(locIsTuanThu, 80, 0)
+                  - Label34_329:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Thuế TNCN"
+                        Width: =295
+                        X: =50
+                        Y: =1608 + If(locIsTuanThu, 80, 0)
+                  - Label34_330:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =206
+                        X: =434
+                        Y: =1648 + If(locIsTuanThu, 80, 0)
+                  - Label34_331:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1648 + If(locIsTuanThu, 80, 0)
+                  - Label34_332:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="9"
+                        Width: =50
+                        Y: =1648 + If(locIsTuanThu, 80, 0)
+                  - Label34_333:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Điện thoại (nếu có)"
+                        Width: =295
+                        X: =50
+                        Y: =1648 + If(locIsTuanThu, 80, 0)
+                  - Label34_334:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =102
+                        Size: =15
+                        Text: =locBanGhiLuong.TamGiuTienViPhamHD
+                        Width: =206
+                        X: =434
+                        Y: =1688 + If(locIsTuanThu, 80, 0)
+                  - Label34_335:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =102
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1688 + If(locIsTuanThu, 80, 0)
+                  - Label34_336:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =102
+                        Size: =15
+                        Text: ="10"
+                        Width: =50
+                        Y: =1688 + If(locIsTuanThu, 80, 0)
+                  - Label34_337:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =102
+                        Size: =15
+                        Text: ="Khoản thu khác (tạm giữ ...)/ Trừ thưởng mục tiêu Coast đã chi/ Trừ thưởng mục tiêu Coast đã chi"
+                        Width: =295
+                        X: =50
+                        Y: =1688 + If(locIsTuanThu, 80, 0)
+                  - Label34_338:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(255, 0, 0, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TongThuNhap
+                        Width: =206
+                        X: =434
+                        Y: =1790 + If(locIsTuanThu, 80, 0)
+                  - Label34_339:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1790 + If(locIsTuanThu, 80, 0)
+                  - Label34_340:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="E"
+                        Width: =50
+                        Y: =1790 + If(locIsTuanThu, 80, 0)
+                  - Label34_341:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(255, 0, 0, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="TỔNG LƯƠNG"
+                        Width: =295
+                        X: =50
+                        Y: =1790 + If(locIsTuanThu, 80, 0)
+                  - Label34_342:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(255, 0, 0, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.ThucLinh
+                        Width: =206
+                        X: =434
+                        Y: =1830 + If(locIsTuanThu, 80, 0)
+                  - Label34_343:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Width: =87
+                        X: =346
+                        Y: =1830 + If(locIsTuanThu, 80, 0)
+                  - Label34_344:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="F"
+                        Width: =50
+                        Y: =1830 + If(locIsTuanThu, 80, 0)
+                  - Label34_345:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(255, 0, 0, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="THỰC LĨNH (A+B+C-D)"
+                        Width: =295
+                        X: =50
+                        Y: =1830 + If(locIsTuanThu, 80, 0)
+                  - Label34_A8_Tien:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.TienDaoTao
+                        Visible: =locIsTuanThu
+                        Width: =206
+                        X: =434
+                        Y: =445
+                  - Label34_A8_Gio:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.SoCongDaoTao
+                        Visible: =locIsTuanThu
+                        Width: =87
+                        X: =346
+                        Y: =445
+                  - Label34_A8_STT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="8"
+                        Visible: =locIsTuanThu
+                        Width: =50
+                        Y: =445
+                  - Label34_A8_Ten:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Lương đào tạo học việc"
+                        Visible: =locIsTuanThu
+                        Width: =295
+                        X: =50
+                        Y: =445
+                  - Label34_A9_Tien:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.BuLuong
+                        Visible: =locIsTuanThu
+                        Width: =206
+                        X: =434
+                        Y: =485
+                  - Label34_A9_Gio:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Visible: =locIsTuanThu
+                        Width: =87
+                        X: =346
+                        Y: =485
+                  - Label34_A9_STT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="9"
+                        Visible: =locIsTuanThu
+                        Width: =50
+                        Y: =485
+                  - Label34_A9_Ten:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: ="Bù lương (nếu có)/sự kiện"
+                        Visible: =locIsTuanThu
+                        Width: =295
+                        X: =50
+                        Y: =485
+                  - Label34_G_Tien:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(9, 33, 98, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.LuongFirstSolar
+                        Visible: =locIsTuanThu
+                        Width: =206
+                        X: =434
+                        Y: =1950
+                  - Label34_G_Gio:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Visible: =locIsTuanThu
+                        Width: =87
+                        X: =346
+                        Y: =1950
+                  - Label34_G_STT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="G"
+                        Visible: =locIsTuanThu
+                        Width: =50
+                        Y: =1950
+                  - Label34_G_Ten:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(9, 33, 98, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="LƯƠNG FIRST SOLAR"
+                        Visible: =locIsTuanThu
+                        Width: =295
+                        X: =50
+                        Y: =1950
+                  - Label34_H_Tien:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(255, 0, 0, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: =locBanGhiLuong.ThucLinhConLai
+                        Visible: =locIsTuanThu
+                        Width: =206
+                        X: =434
+                        Y: =1990
+                  - Label34_H_Gio:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =40
+                        Size: =15
+                        Text: =
+                        Visible: =locIsTuanThu
+                        Width: =87
+                        X: =346
+                        Y: =1990
+                  - Label34_H_STT:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="H"
+                        Visible: =locIsTuanThu
+                        Width: =50
+                        Y: =1990
+                  - Label34_H_Ten:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(255, 0, 0, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+                        Size: =15
+                        Text: ="THỰC LĨNH CÒN LẠI"
+                        Visible: =locIsTuanThu
+                        Width: =295
+                        X: =50
+                        Y: =1990
+            - DataCard23:
+                Control: DataCard@1.0.2
+                Variant: BlankCard
+                Properties:
+                  Height: =0
+                  Width: =640
+                  X: =0
+                  Y: =2
+                Children:
+                  - Button39_2:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        Fill: =RGBA(127, 178, 57, 1)
+                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =57
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(31, 31, 31, 1)
+                        HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
+                        OnSelect: |-
+                          =// Cập nhật lên List và gán lại dữ liệu mới vào biến locBanGhiLuong
+                          UpdateContext({
+                              locBanGhiLuong: Patch(
+                                  'APP CHẤM CÔNG - PHIẾU LƯƠNG',
+                                  locBanGhiLuong,  // Bản ghi hiện tại đang xem
+                                  { XacNhanCong: { Value: "ĐỦ" } } // Cập nhật cột Choice thành "ĐỦ"
+                              )
+                          });
+                          // Thông báo cho người dùng biết đã thành công
+                          Notify("Đã xác nhận công đủ thành công!", NotificationType.Success);
+                        PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
+                        PressedColor: =RGBA(31, 31, 31, 1)
+                        PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+                        RadiusBottomLeft: =20
+                        RadiusBottomRight: =20
+                        RadiusTopLeft: =20
+                        RadiusTopRight: =20
+                        Size: =18
+                        Text: ="✅ĐỦ LƯƠNG"
+                        Visible: =!IsBlank(locBanGhiLuong) && IsBlank(locBanGhiLuong.XacNhanCong.Value)
+                        Width: =250
+                        X: =32
+                        Y: =87
+                  - Button39_3:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        Fill: =RGBA(230, 46, 46, 1)
+                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =57
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(31, 31, 31, 1)
+                        HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
+                        OnSelect: |-
+                          =// 1. Cập nhật lên List và gán lại dữ liệu mới vào biến locBanGhiLuong
+                          UpdateContext({
+                              locBanGhiLuong: Patch(
+                                  'APP CHẤM CÔNG - PHIẾU LƯƠNG',
+                                  locBanGhiLuong,  
+                                  { XacNhanCong: { Value: "THIẾU" } } 
+                              )
+                          });
+
+                          // 2. Thông báo
+                          Notify("Vui lòng chọn nội dung phản ảnh (Lương) và nhập rõ nội dung!", NotificationType.Warning);
+
+                          // 3. Chuyển trang và truyền biến gán mặc định là "Lương"
+                          Navigate(
+                              DangKyPhanAnh_DangKyMoi, 
+                              ScreenTransition.Cover, 
+                              { varDefaultLoaiPhanAnh: "Lương" } // Truyền biến sang trang mới
+                          )
+                        PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
+                        PressedColor: =RGBA(31, 31, 31, 1)
+                        PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+                        RadiusBottomLeft: =20
+                        RadiusBottomRight: =20
+                        RadiusTopLeft: =20
+                        RadiusTopRight: =20
+                        Size: =18
+                        Text: ="❌THIẾU LƯƠNG"
+                        Visible: =!IsBlank(locBanGhiLuong) && IsBlank(locBanGhiLuong.XacNhanCong.Value)
+                        Width: =250
+                        X: =357
+                        Y: =87
+                  - Label35_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(54, 176, 75, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Size: =18
+                        Text: ="Vui lòng xác nhận giúp chúng tôi sau khi bạn đã xem hết phiếu lương!"
+                        Visible: =!IsBlank(locBanGhiLuong) && IsBlank(locBanGhiLuong.XacNhanCong.Value)
+                        X: =32
+                        Y: =7
+                  - Label5:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =11
+                        Size: =5
+                        Text: =
+                        Visible: =!IsBlank(locBanGhiLuong) && IsBlank(locBanGhiLuong.XacNhanCong.Value)
+                        X: =32
+                        Y: =160
+      - Rectangle12_38:
+          Control: Rectangle@2.3.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(166, 166, 166, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(255, 200, 61, 1)
+            PressedFill: =RGBA(255, 200, 61, 1)
+            Width: =640
+            Y: =1036
+      - Rectangle5_81:
+          Control: Rectangle@2.3.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(166, 166, 166, 1)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =640
+            Y: =1036
+      - Icon1_81:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Home
+            OnSelect: =Navigate(Login)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =43
+            Y: =1049
+      - Label10_406:
+          Control: Label@2.5.1
+          Group: Group19_38
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            Size: =10
+            Text: ="TRANG CHỦ"
+            Width: =128
+            Y: =1095
+      - Label10_407:
+          Control: Label@2.5.1
+          Group: Group19_38
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            Size: =10
+            Text: ="LỊCH TRỰC"
+            Width: =128
+            X: =128
+            Y: =1095
+      - Label10_408:
+          Control: Label@2.5.1
+          Group: Group19_38
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(HoSo)
+            Size: =10
+            Text: ="HỒ SƠ"
+            Width: =128
+            X: =256
+            Y: =1095
+      - Label10_409:
+          Control: Label@2.5.1
+          Group: Group19_38
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            Size: =10
+            Text: ="PHẢN ÁNH"
+            Width: =128
+            X: =384
+            Y: =1095
+      - Label10_410:
+          Control: Label@2.5.1
+          Group: Group19_38
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            Size: =10
+            Text: ="THÔNG BÁO"
+            Width: =128
+            X: =512
+            Y: =1095
+      - Icon10_81:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.CalendarBlank
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =169
+            Y: =1050
+      - Icon11_82:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Person
+            OnSelect: =Navigate(HoSo)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =297
+            Y: =1050
+      - Icon12_81:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Document
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =425
+            Y: =1049
+      - Icon13_81:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Bell
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =553
+            Y: =1049
+      - Rectangle6_395:
+          Control: Rectangle@2.3.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(CaTrucCaNhan)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =128
+            Y: =1036
+      - Rectangle6_396:
+          Control: Rectangle@2.3.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(102, 102, 102, 0.07)
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =512
+            Y: =1036
+      - Rectangle6_397:
+          Control: Rectangle@2.3.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =384
+            Y: =1036
+      - Rectangle6_398:
+          Control: Rectangle@2.3.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(HoSo)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =256
+            Y: =1036
+      - Rectangle6_399:
+          Control: Rectangle@2.3.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(TrangChu)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =1
+            Y: =1036
+      - Active_40:
+          Control: Rectangle@2.3.0
+          Group: Group19_38
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(224, 224, 224, 0.4)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(224, 224, 224, 0.4)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.4)
+            PressedFill: =RGBA(224, 224, 224, 0.4)
+            Visible: =false
+            Width: =128
+            X: =512
+            Y: =1036

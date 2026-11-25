@@ -1,0 +1,664 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  ChupHinhVaoCa/RaCa:
+    Properties:
+      Fill: =RGBA(237, 237, 237, 1)
+      LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
+      OnVisible: |-
+        =UpdateContext({
+            varCameraFacing: 1,
+            locLastTapTime: Blank()
+        });
+    Children:
+      - Icon14_1:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =DisplayMode.View
+            FocusedBorderThickness: =0
+            Height: =20
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.ChevronLeft
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =20
+            X: =9
+            Y: =30
+      - Rectangle2:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(116, 116, 116, 1)
+            DisplayMode: =DisplayMode.Disabled
+            Fill: =RGBA(116, 116, 116, 1)
+            FocusedBorderThickness: =4
+            Height: =789
+            HoverFill: =RGBA(166, 166, 166, 1)
+            PressedFill: =RGBA(166, 166, 166, 1)
+            Width: =640
+            Y: =79
+      - Button16:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(31, 31, 31, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(255, 255, 255, 1)
+            DisplayMode: =DisplayMode.Disabled
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+            Font: =Font.'Segoe UI'
+            Height: =234
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(31, 31, 31, 1)
+            HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
+            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
+            PressedColor: =RGBA(31, 31, 31, 1)
+            PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            RadiusBottomLeft: =40
+            RadiusBottomRight: =40
+            RadiusTopLeft: =40
+            RadiusTopRight: =40
+            Width: =640
+            Y: =774
+      - Rectangle3:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(56, 0, 209, 1)
+            BorderStyle: =BorderStyle.None
+            DisabledFill: =RGBA(255, 255, 255, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderThickness: =4
+            Height: =180
+            HoverFill: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =640
+            Y: =762
+      - ButtonXacNhanRaCa:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(locIsPatching, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(109, 49, 162, 1)
+            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(31, 31, 31, 1)
+            HoverFill: =RGBA(0, 94, 146, 1)
+            OnSelect: "=// 1. Chụp đóng băng ảnh vào biến tạm & Khóa UI\nUpdateContext({\n    locCapturedPhoto: Camera1.Stream,\n    locIsPatching: true\n});\n\n// 2. Gọi Flow lấy giờ từ Server\nSet(varFlowResult, GetServerTimeFlow.Run());\nSet(varServerTime, DateTimeValue(varFlowResult.realtime));\n\n// 3. Kiểm tra độ lệch thời gian\nIf(\n    Abs(DateDiff(varServerTime, Now(), TimeUnit.Minutes)) > 2,\n    \n    // NẾU GIAN LẬN: Tăng đếm và xử lý chặn\n    Set(varTimeFailCount, Coalesce(varTimeFailCount, 0) + 1);\n    \n    If(\n        varTimeFailCount >= 3,\n        Notify(\"Bạn đã sai lệch giờ quá 3 lần. Buộc đăng xuất để bảo mật!\", NotificationType.Error, 5000);\n        Set(varTimeFailCount, 0);\n        UpdateContext({locIsPatching: false});\n        Navigate(Login, ScreenTransition.Fade),\n        \n        Notify(\"Giờ điện thoại không chuẩn! Vui lòng cập nhật giờ tự động (Vi phạm lần \" & varTimeFailCount & \"/3).\", NotificationType.Warning, 5000);\n        UpdateContext({locIsPatching: false})\n    ),\n    \n    // NẾU GIỜ HỢP LỆ: Reset biến đếm và Check-out\n    Set(varTimeFailCount, 0);\n    \n    If(\n        // ==========================================\n        // TRƯỜNG HỢP A: CHẤM CÔNG HỘ\n        // ==========================================\n        !IsBlank(varEmployeeToCheckIn.MSNV),\n\n        // 1. Lưu thông tin nhân viên được chọn\n        Patch(\n            'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',\n            Defaults('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT'),\n            {\n                'TRẠNG THÁI': { Value: \"CHECK-OUT\" },\n                'SỐ HIỆU': varEmployeeToCheckIn.MSNV,\n                'HỌ VÀ TÊN': varEmployeeToCheckIn.HoTen,\n                'MỤC TIÊU': DropdownmMucTieuChamCong.Selected.TenMucTieu,\n                'TRONG BÁN KÍNH': DropdownmMucTieuChamCong.Selected.KhoangCachThucTe_Appchamcong,\n                'ĐĂNG KÝ BỔ SUNG': {Value:\"CHĐ CHẤM HỘ\"},\n                'THỜI GIAN': varServerTime, \n                'HÌNH ẢNH': locCapturedPhoto,\n                GhiChu: \"Chấm công hộ bởi: \" & varEmployeeToCheckIn.NguoiChamCongHo\n            }\n        );\n        Refresh('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT');\n        Notify(\"Đã điểm danh Ra ca cho: \" & varEmployeeToCheckIn.HoTen, NotificationType.Success, 2000);\n\n        // Mở khóa UI & reset biến TRƯỚC KHI chuyển màn hình\n        Set(varEmployeeToCheckIn, Blank());\n        UpdateContext({locIsPatching: false});\n        Navigate(ChamCongHo, ScreenTransition.Fade),\n\n        // ==========================================\n        // TRƯỜNG HỢP B: TỰ CHẤM CÔNG CÁ NHÂN\n        // ==========================================\n        // 1. Lưu thông tin của chính mình (_userRecord)\n        Patch(\n            'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',\n            Defaults('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT'),\n            {\n                'TRẠNG THÁI': { Value: \"CHECK-OUT\" },\n                'SỐ HIỆU': _userRecord.MSNV.Value,\n                'HỌ VÀ TÊN': _userRecord.'HỌ VÀ TÊN'.Value,\n                'MỤC TIÊU': DropdownmMucTieuChamCong.Selected.TenMucTieu,\n                'TRONG BÁN KÍNH': DropdownmMucTieuChamCong.Selected.KhoangCachThucTe_Appchamcong,\n                'ĐĂNG KÝ BỔ SUNG': {Value:\"CHẤM TỰ ĐỘNG\"},\n                'THỜI GIAN': varServerTime, \n                'HÌNH ẢNH': locCapturedPhoto,\n                GhiChu: \"\"\n            }\n        );\n        Refresh('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT');\n        Notify(\"Chấm công ra ca thành công!\", NotificationType.Success, 2000);\n        Set(varTrangThaiHienTai, \"CHECK-OUT\");\n        \n        // Mở khóa UI & reset biến TRƯỚC KHI chuyển màn hình\n        Set(varEmployeeToCheckIn, Blank());\n        UpdateContext({locIsPatching: false});\n        Navigate(TrangChu, ScreenTransition.Fade)\n    )\n)"
+            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
+            PressedColor: =RGBA(31, 31, 31, 1)
+            PressedFill: =RGBA(0, 94, 146, 1)
+            RadiusBottomLeft: =45
+            RadiusBottomRight: =45
+            RadiusTopLeft: =45
+            RadiusTopRight: =45
+            Size: =15
+            Text: |-
+              =If(locIsPatching, "⏳ ĐANG XỬ LÝ...", "📸XÁC NHẬN RA CA")
+            Visible: =rahayvao="Ra ca"
+            X: =181
+            Y: =914
+      - ButtonXacNhanVaoCa:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisplayMode: =If(locIsPatching, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(56, 0, 209, 1)
+            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(31, 31, 31, 1)
+            HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
+            OnSelect: "=// 1. Chụp đóng băng ảnh vào biến tạm & Khóa UI\r\nUpdateContext({\r\n    locCapturedPhoto: Camera1.Stream,\r\n    locIsPatching: true\r\n});\r\n\r\n// 2. Gọi Flow lấy giờ từ Server\r\nSet(varFlowResult, GetServerTimeFlow.Run());\r\nSet(varServerTime, DateTimeValue(varFlowResult.realtime));\r\n\r\n// 3. Kiểm tra độ lệch thời gian\r\nIf(\r\n    Abs(DateDiff(varServerTime, Now(), TimeUnit.Minutes)) > 2,\r\n    \r\n    // NẾU GIAN LẬN: Tăng đếm và xử lý chặn\r\n    Set(varTimeFailCount, Coalesce(varTimeFailCount, 0) + 1);\r\n    \r\n    If(\r\n        varTimeFailCount >= 3,\r\n        Notify(\"Bạn đã sai lệch giờ quá 3 lần. Buộc đăng xuất để bảo mật!\", NotificationType.Error, 5000);\r\n        Set(varTimeFailCount, 0);\r\n        UpdateContext({locIsPatching: false});\r\n        Navigate(Login, ScreenTransition.Fade),\r\n        \r\n        Notify(\"Giờ điện thoại không chuẩn! Vui lòng cập nhật giờ tự động (Vi phạm lần \" & varTimeFailCount & \"/3).\", NotificationType.Warning, 5000);\r\n        UpdateContext({locIsPatching: false})\r\n    ),\r\n    \r\n    // NẾU GIỜ HỢP LỆ: Reset biến đếm và Check-in\r\n    Set(varTimeFailCount, 0);\r\n    \r\n    If(\r\n        // ==========================================\r\n        // TRƯỜNG HỢP A: CHẤM CÔNG HỘ\r\n        // ==========================================\r\n        !IsBlank(varEmployeeToCheckIn.MSNV),\r\n\r\n        // 1. Lưu thông tin nhân viên được chọn\r\n        Patch(\r\n            'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',\r\n            Defaults('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT'),\r\n            {\r\n                'TRẠNG THÁI': { Value: \"CHECK-IN\" },\r\n                'SỐ HIỆU': varEmployeeToCheckIn.MSNV,\r\n                'HỌ VÀ TÊN': varEmployeeToCheckIn.HoTen,\r\n                'MỤC TIÊU': DropdownmMucTieuChamCong.Selected.TenMucTieu,\r\n                'TRONG BÁN KÍNH': DropdownmMucTieuChamCong.Selected.KhoangCachThucTe_Appchamcong,\r\n                'ĐĂNG KÝ BỔ SUNG': {Value:\"CHĐ CHẤM HỘ\"},\r\n                'THỜI GIAN': varServerTime, \r\n                'HÌNH ẢNH': locCapturedPhoto,\r\n                GhiChu: \"Chấm công hộ bởi: \" & varEmployeeToCheckIn.NguoiChamCongHo\r\n            }\r\n        );\r\n        Refresh('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT');\r\n        Notify(\"Đã điểm danh Vào ca cho: \" & varEmployeeToCheckIn.HoTen, NotificationType.Success, 2000);\r\n\r\n        // Mở khóa UI & reset biến TRƯỚC KHI chuyển màn hình\r\n        Set(varEmployeeToCheckIn, Blank());\r\n        UpdateContext({locIsPatching: false});\r\n        Navigate(ChamCongHo, ScreenTransition.Fade),\r\n\r\n        // ==========================================\r\n        // TRƯỜNG HỢP B: TỰ CHẤM CÔNG CÁ NHÂN\r\n        // ==========================================\r\n        // 1. Lưu thông tin của chính mình (_userRecord)\r\n        Patch(\r\n            'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',\r\n            Defaults('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT'),\r\n            {\r\n                'TRẠNG THÁI': { Value: \"CHECK-IN\" },\r\n                'SỐ HIỆU': _userRecord.MSNV.Value,\r\n                'HỌ VÀ TÊN': _userRecord.'HỌ VÀ TÊN'.Value,\r\n                'MỤC TIÊU': DropdownmMucTieuChamCong.Selected.TenMucTieu,\r\n                'TRONG BÁN KÍNH': DropdownmMucTieuChamCong.Selected.KhoangCachThucTe_Appchamcong,\r\n                'ĐĂNG KÝ BỔ SUNG': {Value:\"CHẤM TỰ ĐỘNG\"},\r\n                'THỜI GIAN': varServerTime, \r\n                'HÌNH ẢNH': locCapturedPhoto,\r\n                GhiChu: \"\"\r\n            }\r\n        );\r\n        Refresh('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT');\r\n        Notify(\"Chấm công thành công!\", NotificationType.Success, 2000);\r\n        Set(varTrangThaiHienTai, \"CHECK-IN\");\r\n        \r\n        // Mở khóa UI & reset biến TRƯỚC KHI chuyển màn hình\r\n        Set(varEmployeeToCheckIn, Blank());\r\n        UpdateContext({locIsPatching: false});\r\n        Navigate(TrangChu, ScreenTransition.Fade)\r\n    )\r\n)"
+            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
+            PressedColor: =RGBA(31, 31, 31, 1)
+            PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            RadiusBottomLeft: =45
+            RadiusBottomRight: =45
+            RadiusTopLeft: =45
+            RadiusTopRight: =45
+            Size: =15
+            Text: |-
+              =If(locIsPatching, "⏳ ĐANG XỬ LÝ...", "📸XÁC NHẬN VÀO CA")
+            Visible: =rahayvao="Vao ca"
+            X: =186
+            Y: =914
+      - Label8_1:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            Color: =RGBA(31, 31, 31, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =60
+            Size: =20
+            Text: =Text(Today(), "dddd, dd/mm/yyyy", "vi-VN")
+            Width: =305
+            X: =225
+            Y: =762
+      - Label8_2:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            Color: =RGBA(31, 31, 31, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =83
+            Size: =20
+            Text: |-
+              ="Mục tiêu: "&DropdownmMucTieuChamCong.Selected.TenMucTieu
+            VerticalAlign: =VerticalAlign.Top
+            Width: =403
+            X: =225
+            Y: =814
+      - RectQuickActionBar1_4:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(56, 0, 209, 1)
+            Height: =85
+            Width: =Parent.Width
+      - Label4_25:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(202, 202, 202, 1)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =61
+            HoverColor: =RGBA(202, 202, 202, 1)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Back()
+            PaddingLeft: =40
+            Text: ="CHỤP HÌNH VÀO/RA CA"
+            Width: =398
+            Y: =11
+      - Timer1_1:
+          Control: Timer@2.1.0
+          Properties:
+            AutoStart: =true
+            BorderColor: =RGBA(255, 200, 61, 1)
+            BorderStyle: =BorderStyle.None
+            Color: =RGBA(31, 31, 31, 1)
+            Duration: =1000
+            Fill: =RGBA(255, 200, 61, 1)
+            Font: =Font.'Segoe UI'
+            HoverBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 10%)
+            HoverColor: =RGBA(31, 31, 31, 1)
+            HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
+            OnTimerEnd: |-
+              =UpdateContext({varThoiGianThuc: Now()})
+            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedColor: =RGBA(31, 31, 31, 1)
+            PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            Repeat: =true
+            Size: =21
+            Visible: =false
+            X: =130
+            Y: =781
+      - LabelTimer_1:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Size: =30
+            Text: =Text(varThoiGianThuc, "HH:mm:ss")
+            Width: =214
+            Y: =781
+      - btnTapCamOverlay:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =0
+            Color: =RGBA(0, 0, 0, 0)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =Camera1.Height
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            OnSelect: |-
+              =If(
+                  DateDiff(locLastTapTime, Now(), TimeUnit.Milliseconds) < 400,
+                  UpdateContext({
+                      varCameraFacing: If(varCameraFacing = 0, 1, 0),
+                      locLastTapTime: Blank()
+                  }),
+                  UpdateContext({
+                      locLastTapTime: Now()
+                  })
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Text: =""
+            Visible: =false
+            Width: =Camera1.Width
+            X: =Camera1.X
+            Y: =Camera1.Y
+      - Icon14_5:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            BorderThickness: =1
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =DisplayMode.View
+            FocusedBorderThickness: =0
+            Height: =20
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.ChevronLeft
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =20
+            X: =15
+            Y: =34
+      - Rectangle12_26:
+          Control: Rectangle@2.3.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(166, 166, 166, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(255, 200, 61, 1)
+            PressedFill: =RGBA(255, 200, 61, 1)
+            Width: =640
+            Y: =1036
+      - Rectangle5_65:
+          Control: Rectangle@2.3.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(166, 166, 166, 1)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(255, 255, 255, 1)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =640
+            Y: =1036
+      - Icon1_65:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Home
+            OnSelect: =Navigate(Login)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =43
+            Y: =1049
+      - Label10_326:
+          Control: Label@2.5.1
+          Group: Group19_26
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            Size: =10
+            Text: ="TRANG CHỦ"
+            Width: =128
+            Y: =1095
+      - Label10_327:
+          Control: Label@2.5.1
+          Group: Group19_26
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            Size: =10
+            Text: ="LỊCH TRỰC"
+            Width: =128
+            X: =128
+            Y: =1095
+      - Label10_328:
+          Control: Label@2.5.1
+          Group: Group19_26
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(HoSo)
+            Size: =10
+            Text: ="HỒ SƠ"
+            Width: =128
+            X: =256
+            Y: =1095
+      - Label10_329:
+          Control: Label@2.5.1
+          Group: Group19_26
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            Size: =10
+            Text: ="PHẢN ÁNH"
+            Width: =128
+            X: =384
+            Y: =1095
+      - Label10_330:
+          Control: Label@2.5.1
+          Group: Group19_26
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =24
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            Size: =10
+            Text: ="THÔNG BÁO"
+            Width: =128
+            X: =512
+            Y: =1095
+      - Icon10_65:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.CalendarBlank
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =169
+            Y: =1050
+      - Icon11_66:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Person
+            OnSelect: =Navigate(HoSo)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =297
+            Y: =1050
+      - Icon12_65:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Document
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =425
+            Y: =1049
+      - Icon13_65:
+          Control: Classic/Icon@2.5.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(109, 109, 109, 1)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Bell
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =553
+            Y: =1049
+      - Rectangle6_319:
+          Control: Rectangle@2.3.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(CaTrucCaNhan)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =128
+            Y: =1036
+      - Rectangle6_320:
+          Control: Rectangle@2.3.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(102, 102, 102, 0.07)
+            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =512
+            Y: =1036
+      - Rectangle6_321:
+          Control: Rectangle@2.3.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =384
+            Y: =1036
+      - Rectangle6_322:
+          Control: Rectangle@2.3.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(HoSo)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =256
+            Y: =1036
+      - Rectangle6_323:
+          Control: Rectangle@2.3.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(TrangChu)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            Width: =128
+            X: =1
+            Y: =1036
+      - Active_27:
+          Control: Rectangle@2.3.0
+          Group: Group19_26
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            DisabledFill: =RGBA(224, 224, 224, 0.4)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(224, 224, 224, 0.4)
+            FocusedBorderThickness: =4
+            HoverFill: =RGBA(224, 224, 224, 0.4)
+            PressedFill: =RGBA(224, 224, 224, 0.4)
+            Visible: =false
+            Width: =128
+            X: =257
+            Y: =1036
+      - Label40:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =2
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(230, 46, 46, 1)
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            Height: =35
+            PaddingBottom: =8
+            Size: =15
+            Text: ="Chạm 1 lần vào camera để lật"
+            Underline: =true
+            Visible: =false
+            Width: =640
+            Y: =85
+      - Camera1:
+          Control: Camera@2.4.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Camera: =Chamho
+            Height: =677
+            StreamRate: =100
+            Width: =637
+            X: =3
+            Y: =85

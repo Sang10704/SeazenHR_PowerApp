@@ -981,7 +981,7 @@ Screens:
                 Variant: BlankCard
                 Properties:
                   BorderColor: =RGBA(255, 255, 255, 1)
-                  Height: =212
+                  Height: =222
                   Width: =626
                   X: =0
                   Y: =0
@@ -1043,14 +1043,14 @@ Screens:
                       Variant: Horizontal
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
-                        Height: =166
+                        Height: =178
                         Items: =colHomeExamAlertsSorted
                         ShowScrollbar: =false
                         TemplatePadding: =8
                         TemplateSize: =568
                         Width: =599
                         X: =8
-                        Y: =38
+                        Y: =36
                       Children:
                         - CardAlert_Bg:
                             Control: Classic/Button@2.2.0
@@ -1058,57 +1058,69 @@ Screens:
                               BorderColor: |-
                                 =If(
                                     ThisItem.Priority = 1,
-                                    RGBA(245, 158, 11, 0.6),
+                                    RGBA(245, 158, 11, 0.55),
                                     ThisItem.Priority = 2,
-                                    RGBA(225, 29, 72, 0.6),
+                                    RGBA(225, 29, 72, 0.55),
                                     RGBA(226, 232, 240, 1)
                                 )
-                              BorderThickness: =If(ThisItem.Priority = 1 || ThisItem.Priority = 2, 2, 1.2)
+                              BorderThickness: =If(ThisItem.Priority = 1 || ThisItem.Priority = 2, 1.5, 1)
                               Color: =RGBA(15, 23, 42, 1)
                               DisabledBorderColor: =RGBA(226, 232, 240, 1)
                               DisabledFill: =RGBA(255, 255, 255, 1)
                               DisplayMode: =DisplayMode.View
                               Fill: =RGBA(255, 255, 255, 1)
-                              Height: =154
+                              Height: =166
                               HoverColor: =RGBA(15, 23, 42, 1)
                               HoverFill: =RGBA(255, 255, 255, 1)
                               PressedColor: =RGBA(15, 23, 42, 1)
                               PressedFill: =RGBA(255, 255, 255, 1)
-                              RadiusBottomLeft: =18
-                              RadiusBottomRight: =18
-                              RadiusTopLeft: =18
-                              RadiusTopRight: =18
+                              RadiusBottomLeft: =16
+                              RadiusBottomRight: =16
+                              RadiusTopLeft: =16
+                              RadiusTopRight: =16
                               Text: =""
                               Width: =561
                         - LblAlert_Tag:
                             Control: Label@2.5.1
                             Properties:
                               BorderColor: =RGBA(0, 0, 0, 0)
-                              Color: =RGBA(56, 0, 209, 1)
-                              Fill: =RGBA(238, 242, 255, 1)
+                              Color: =RGBA(30, 41, 59, 1)
+                              Fill: =RGBA(0, 0, 0, 0)
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Bold
-                              Height: =32
-                              PaddingLeft: =20
+                              Height: =24
+                              PaddingLeft: =16
                               PaddingRight: =8
-                              Size: =11
-                              Text: =ThisItem.Tag
-                              Width: =561
+                              Size: =10.5
+                              Text: =Upper(ThisItem.Tag)
+                              Width: =380
+                              X: =0
+                              Y: =6
                         - LblAlert_TimeTag:
                             Control: Label@2.5.1
                             Properties:
                               Align: =Align.Right
                               BorderColor: =RGBA(0, 0, 0, 0)
-                              Color: =RGBA(148, 163, 184, 1)
+                              Color: =RGBA(100, 116, 139, 1)
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
-                              Height: =28
-                              PaddingBottom: =8
-                              Size: =11
+                              Height: =24
+                              PaddingRight: =16
+                              Size: =10.5
                               Text: =ThisItem.TimeTag
-                              Width: =160
-                              X: =394
-                              Y: =2
+                              Width: =180
+                              X: =380
+                              Y: =6
+                        - RectAlert_Divider:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 0)
+                              DisplayMode: =DisplayMode.View
+                              Fill: =RGBA(241, 245, 249, 1)
+                              Height: =1
+                              Width: =529
+                              X: =16
+                              Y: =31
                         - LblAlert_Title:
                             Control: Label@2.5.1
                             Properties:
@@ -1117,65 +1129,106 @@ Screens:
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Bold
                               Height: =26
-                              Size: =13.5
+                              Size: =13
                               Text: =ThisItem.Title
-                              Width: =440
+                              Width: =529
                               X: =16
                               Y: =36
+                        - BoxAlert_DescBg:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =RGBA(226, 232, 240, 1)
+                              BorderThickness: =1
+                              Color: =RGBA(71, 85, 105, 1)
+                              DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                              DisabledFill: =RGBA(248, 250, 252, 1)
+                              DisplayMode: =DisplayMode.View
+                              Fill: =RGBA(248, 250, 252, 1)
+                              Height: =48
+                              HoverFill: =RGBA(248, 250, 252, 1)
+                              PressedFill: =RGBA(248, 250, 252, 1)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Text: =""
+                              Width: =529
+                              X: =16
+                              Y: =66
                         - LblAlert_Desc:
                             Control: Label@2.5.1
                             Properties:
                               BorderColor: =RGBA(0, 0, 0, 0)
-                              Color: =RGBA(100, 116, 139, 1)
+                              Color: =RGBA(71, 85, 105, 1)
                               Font: =Font.'Segoe UI'
                               Height: =44
-                              LineHeight: =1.25
-                              Size: =11
+                              LineHeight: =1.2
+                              PaddingLeft: =10
+                              PaddingRight: =10
+                              Size: =10.5
                               Text: =ThisItem.Desc
-                              Width: =530
+                              Width: =529
                               X: =16
-                              Y: =64
+                              Y: =68
                         - BtnAlert_Status:
                             Control: Classic/Button@2.2.0
                             Properties:
-                              Align: =Align.Left
+                              Align: =Align.Center
                               BorderColor: =RGBA(0, 0, 0, 0)
                               BorderThickness: =0
-                              Color: =ThisItem.StatusColor
+                              Color: |-
+                                =If(
+                                    ThisItem.Priority = 3,
+                                    RGBA(22, 101, 52, 1),
+                                    ThisItem.Priority = 2,
+                                    RGBA(190, 18, 60, 1),
+                                    RGBA(180, 83, 9, 1)
+                                )
                               DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                              DisabledColor: =ThisItem.StatusColor
-                              DisabledFill: =
+                              DisabledColor: =Self.Color
+                              DisabledFill: =Self.Fill
                               DisplayMode: =DisplayMode.View
-                              Fill: =RGBA(0, 0, 0, 0)
-                              Font: =Font.'Segoe UI'
-                              FontWeight: =FontWeight.Bold
-                              Height: =30
-                              HoverColor: =ThisItem.StatusColor
-                              HoverFill: =
-                              PaddingBottom: =8
-                              PressedColor: =ThisItem.StatusColor
-                              PressedFill: =
-                              Size: =12
-                              Text: =ThisItem.StatusText
-                              Width: =260
-                              X: =16
-                              Y: =112
-                        - BtnAlert_Action:
-                            Control: Classic/Button@2.2.0
-                            Properties:
-                              BorderColor: =RGBA(199, 210, 254, 1)
-                              BorderThickness: =1
-                              Color: =RGBA(56, 0, 209, 1)
-                              DisabledBorderColor: =RGBA(226, 232, 240, 1)
-                              DisabledColor: =RGBA(148, 163, 184, 1)
-                              DisabledFill: =RGBA(241, 245, 249, 1)
-                              Fill: =RGBA(238, 242, 255, 1)
+                              Fill: |-
+                                =If(
+                                    ThisItem.Priority = 3,
+                                    RGBA(220, 252, 231, 1),
+                                    ThisItem.Priority = 2,
+                                    RGBA(255, 228, 230, 1),
+                                    RGBA(254, 243, 199, 1)
+                                )
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Bold
                               Height: =32
-                              HoverBorderColor: =RGBA(56, 0, 209, 1)
-                              HoverColor: =RGBA(49, 46, 129, 1)
-                              HoverFill: =RGBA(224, 231, 255, 1)
+                              HoverColor: =Self.Color
+                              HoverFill: =Self.Fill
+                              PaddingBottom: =6
+                              PressedColor: =Self.Color
+                              PressedFill: =Self.Fill
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Size: =10.5
+                              Text: =Upper(Substitute(ThisItem.StatusText, "● ", ""))
+                              Width: =285
+                              X: =16
+                              Y: =122
+                        - BtnAlert_Action:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =RGBA(9, 33, 98, 1)
+                              BorderThickness: =1
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                              DisabledColor: =RGBA(148, 163, 184, 1)
+                              DisabledFill: =RGBA(241, 245, 249, 1)
+                              Fill: =RGBA(9, 33, 98, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =32
+                              HoverBorderColor: =RGBA(30, 58, 138, 1)
+                              HoverColor: =RGBA(255, 255, 255, 1)
+                              HoverFill: =RGBA(30, 58, 138, 1)
                               OnSelect: |-
                                 =If(
                                     ThisItem.ScreenTarget = "DOC_VA_KY",
@@ -1184,20 +1237,24 @@ Screens:
                                     Navigate(NoiQuyLaoDong_DocVaXacNhan, ScreenTransition.Fade),
                                     Set(varSelectedChuDe, ThisItem.ChuDeCode); Navigate(QuyTacUngXu_KiemTra, ScreenTransition.Fade)
                                 )
-                              PaddingBottom: =8
-                              PressedBorderColor: =RGBA(56, 0, 209, 1)
-                              PressedColor: =RGBA(49, 46, 129, 1)
-                              PressedFill: =RGBA(199, 210, 254, 1)
+                              PaddingBottom: =6
+                              PressedBorderColor: =RGBA(9, 33, 98, 1)
+                              PressedColor: =RGBA(255, 255, 255, 1)
+                              PressedFill: =RGBA(15, 23, 42, 1)
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
                               Size: =11.5
                               Text: =ThisItem.ActionText
-                              Width: =160
-                              X: =386
-                              Y: =112
+                              Width: =232
+                              X: =313
+                              Y: =122
             - DataCard22:
                 Control: DataCard@1.0.2
                 Variant: BlankCard
                 Properties:
-                  Height: =1010
+                  Height: =972
                   Width: =626
                   X: =0
                   Y: =1
@@ -1231,7 +1288,7 @@ Screens:
                         Fill: =RGBA(255, 255, 255, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =156
+                        Height: =152
                         HoverBorderColor: =RGBA(226, 232, 240, 1)
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(255, 255, 255, 1)
@@ -1257,7 +1314,7 @@ Screens:
                         Fill: =RGBA(0, 134, 208, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =60
+                        Height: =58
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(0, 134, 208, 1)
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
@@ -1267,7 +1324,7 @@ Screens:
                         RadiusTopLeft: =16
                         RadiusTopRight: =16
                         Text: =""
-                        Width: =60
+                        Width: =58
                         X: =34
                         Y: =54
                   - Icon3:
@@ -1281,13 +1338,13 @@ Screens:
                         DisabledFill: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
-                        Height: =36
+                        Height: =34
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(0, 0, 0, 0)
                         Icon: =Icon.Location
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
                         PressedFill: =RGBA(0, 0, 0, 0)
-                        Width: =36
+                        Width: =34
                         X: =46
                         Y: =66
                   - Label17:
@@ -1308,7 +1365,7 @@ Screens:
                         Text: ="Chấm công"
                         Width: =249
                         X: =34
-                        Y: =122
+                        Y: =120
                   - Label18:
                       Control: Label@2.5.1
                       Group: ButtonBangChamCong
@@ -1321,12 +1378,12 @@ Screens:
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
-                        Height: =32
-                        Size: =12
+                        Height: =34
+                        Size: =11.5
                         Text: ="Vào ca / Ra ca"
                         Width: =249
                         X: =34
-                        Y: =150
+                        Y: =148
                   - Button7_2:
                       Control: Classic/Button@2.2.0
                       Group: ButtonBangChamCong
@@ -1337,7 +1394,7 @@ Screens:
                         Fill: =RGBA(0, 0, 0, 0)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =156
+                        Height: =152
                         HoverBorderColor: =RGBA(56, 0, 209, 0.25)
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(56, 0, 209, 0.04)
@@ -1379,7 +1436,7 @@ Screens:
                         Fill: =RGBA(255, 255, 255, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =156
+                        Height: =152
                         HoverBorderColor: =RGBA(226, 232, 240, 1)
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(255, 255, 255, 1)
@@ -1405,7 +1462,7 @@ Screens:
                         Fill: =RGBA(127, 178, 57, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =60
+                        Height: =58
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(127, 178, 57, 1)
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
@@ -1415,7 +1472,7 @@ Screens:
                         RadiusTopLeft: =16
                         RadiusTopRight: =16
                         Text: =""
-                        Width: =60
+                        Width: =58
                         X: =333
                         Y: =54
                   - Icon4:
@@ -1429,13 +1486,13 @@ Screens:
                         DisabledFill: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
-                        Height: =36
+                        Height: =34
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(0, 0, 0, 0)
                         Icon: =Icon.Newspaper
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
                         PressedFill: =RGBA(0, 0, 0, 0)
-                        Width: =36
+                        Width: =34
                         X: =345
                         Y: =66
                   - Label17_1:
@@ -1456,7 +1513,7 @@ Screens:
                         Text: ="Bảng chấm công"
                         Width: =249
                         X: =333
-                        Y: =122
+                        Y: =120
                   - Label18_1:
                       Control: Label@2.5.1
                       Group: ButtonChamCong
@@ -1469,12 +1526,12 @@ Screens:
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
-                        Height: =32
-                        Size: =12
+                        Height: =34
+                        Size: =11.5
                         Text: ="Xem công tuần / tháng"
                         Width: =249
                         X: =333
-                        Y: =150
+                        Y: =148
                   - Button7_3:
                       Control: Classic/Button@2.2.0
                       Group: ButtonChamCong
@@ -1485,7 +1542,7 @@ Screens:
                         Fill: =RGBA(0, 0, 0, 0)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =156
+                        Height: =152
                         HoverBorderColor: =RGBA(56, 0, 209, 0.25)
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(56, 0, 209, 0.04)
@@ -1518,7 +1575,7 @@ Screens:
                         Fill: =RGBA(255, 255, 255, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =156
+                        Height: =152
                         HoverBorderColor: =RGBA(226, 232, 240, 1)
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(255, 255, 255, 1)
@@ -1532,7 +1589,7 @@ Screens:
                         Text: =""
                         Width: =281
                         X: =18
-                        Y: =210
+                        Y: =206
                   - Button8_3:
                       Control: Classic/Button@2.2.0
                       Group: ButtonDangky
@@ -1544,7 +1601,7 @@ Screens:
                         Fill: =RGBA(255, 200, 61, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =60
+                        Height: =58
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(255, 200, 61, 1)
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
@@ -1554,9 +1611,9 @@ Screens:
                         RadiusTopLeft: =16
                         RadiusTopRight: =16
                         Text: =""
-                        Width: =60
+                        Width: =58
                         X: =34
-                        Y: =224
+                        Y: =220
                   - Icon8:
                       Control: Classic/Icon@2.5.0
                       Group: ButtonDangky
@@ -1568,15 +1625,15 @@ Screens:
                         DisabledFill: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
-                        Height: =36
+                        Height: =34
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(0, 0, 0, 0)
                         Icon: =Icon.Paste
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
                         PressedFill: =RGBA(0, 0, 0, 0)
-                        Width: =36
+                        Width: =34
                         X: =46
-                        Y: =236
+                        Y: =232
                   - Label17_3:
                       Control: Label@2.5.1
                       Group: ButtonDangky
@@ -1595,7 +1652,7 @@ Screens:
                         Text: ="Đăng ký"
                         Width: =249
                         X: =34
-                        Y: =292
+                        Y: =286
                   - Label18_3:
                       Control: Label@2.5.1
                       Group: ButtonDangky
@@ -1608,12 +1665,12 @@ Screens:
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
-                        Height: =32
-                        Size: =12
+                        Height: =34
+                        Size: =11.5
                         Text: ="Nghỉ phép, OFF, bổ sung..."
                         Width: =249
                         X: =34
-                        Y: =320
+                        Y: =314
                   - Button7_7:
                       Control: Classic/Button@2.2.0
                       Group: ButtonDangky
@@ -1624,7 +1681,7 @@ Screens:
                         Fill: =RGBA(0, 0, 0, 0)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =156
+                        Height: =152
                         HoverBorderColor: =RGBA(56, 0, 209, 0.25)
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(56, 0, 209, 0.04)
@@ -1639,24 +1696,24 @@ Screens:
                         Text: =""
                         Width: =281
                         X: =18
-                        Y: =210
+                        Y: =206
                   - Button7_12:
                       Control: Classic/Button@2.2.0
                       Group: ButtonDangky_1
                       Properties:
-                        BorderColor: =RGBA(226, 232, 240, 1)
+                        BorderColor: =If(Value(Btn_PhieuLuong_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         BorderThickness: =1
                         Color: =RGBA(31, 31, 31, 1)
-                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledBorderColor: =If(Value(Btn_PhieuLuong_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         DisplayMode: =DisplayMode.View
                         Fill: =RGBA(255, 255, 255, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =156
-                        HoverBorderColor: =RGBA(226, 232, 240, 1)
+                        Height: =152
+                        HoverBorderColor: =If(Value(Btn_PhieuLuong_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(255, 255, 255, 1)
-                        PressedBorderColor: =RGBA(226, 232, 240, 1)
+                        PressedBorderColor: =If(Value(Btn_PhieuLuong_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         PressedColor: =RGBA(31, 31, 31, 1)
                         PressedFill: =RGBA(255, 255, 255, 1)
                         RadiusBottomLeft: =22
@@ -1666,7 +1723,7 @@ Screens:
                         Text: =""
                         Width: =281
                         X: =317
-                        Y: =210
+                        Y: =206
                   - Button8_6:
                       Control: Classic/Button@2.2.0
                       Group: ButtonDangky_1
@@ -1678,7 +1735,7 @@ Screens:
                         Fill: =RGBA(186, 104, 12, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =60
+                        Height: =58
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(186, 104, 12, 1)
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
@@ -1688,9 +1745,9 @@ Screens:
                         RadiusTopLeft: =16
                         RadiusTopRight: =16
                         Text: =""
-                        Width: =60
+                        Width: =58
                         X: =333
-                        Y: =224
+                        Y: =220
                   - Icon8_1:
                       Control: Classic/Icon@2.5.0
                       Group: ButtonDangky_1
@@ -1702,15 +1759,15 @@ Screens:
                         DisabledFill: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
-                        Height: =36
+                        Height: =34
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(0, 0, 0, 0)
                         Icon: =Icon.Paste
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
                         PressedFill: =RGBA(0, 0, 0, 0)
-                        Width: =36
+                        Width: =34
                         X: =345
-                        Y: =236
+                        Y: =232
                   - Label17_6:
                       Control: Label@2.5.1
                       Group: ButtonDangky_1
@@ -1729,7 +1786,7 @@ Screens:
                         Text: ="Phiếu lương"
                         Width: =249
                         X: =333
-                        Y: =292
+                        Y: =286
                   - Label18_6:
                       Control: Label@2.5.1
                       Group: ButtonDangky_1
@@ -1737,17 +1794,71 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(100, 116, 139, 1)
+                        Color: =If(Value(Btn_PhieuLuong_Badge.Text) > 0, RGBA(185, 28, 28, 1), RGBA(100, 116, 139, 1))
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
-                        Height: =32
-                        Size: =12
-                        Text: ="Phiếu lương chi tiết hàng tháng"
+                        Height: =34
+                        Size: =11.5
+                        Text: =If(Value(Btn_PhieuLuong_Badge.Text) > 0, "Đã có phiếu lương mới • Nhấn để xem", "Phiếu lương chi tiết hàng tháng")
                         Width: =249
                         X: =333
-                        Y: =320
+                        Y: =314
+                  - Btn_PhieuLuong_Badge:
+                      Control: Classic/Button@2.2.0
+                      Group: ButtonDangky_1
+                      Properties:
+                        BorderColor: =RGBA(255, 255, 255, 1)
+                        BorderThickness: =2
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(255, 255, 255, 1)
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        DisabledFill: =RGBA(220, 38, 38, 1)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(220, 38, 38, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =32
+                        HoverBorderColor: =RGBA(255, 255, 255, 1)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(220, 38, 38, 1)
+                        PaddingBottom: =2
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =2
+                        PressedBorderColor: =RGBA(255, 255, 255, 1)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(220, 38, 38, 1)
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Size: =12
+                        Text: |-
+                          =With(
+                              {
+                                  _msnv: Trim(Coalesce(_userRecord.MSNV.Value, _userRecord.MSNV_Backup, "")),
+                                  _cutoff: DateAdd(Now(), -72, TimeUnit.Hours)
+                              },
+                              If(
+                                  IsBlank(_msnv),
+                                  "0",
+                                  With(
+                                      {
+                                          _newPayslips: Filter(
+                                              'APP CHẤM CÔNG - PHIẾU LƯƠNG',
+                                              SoHieu = _msnv && Created >= _cutoff
+                                          )
+                                      },
+                                      Text(CountRows(_newPayslips))
+                                  )
+                              )
+                          )
+                        Visible: =Value(Self.Text) > 0
+                        Width: =If(Value(Self.Text) > 99, 46, If(Value(Self.Text) > 9, 38, 32))
+                        X: =584 - Self.Width
+                        Y: =220
                   - Button7_13:
                       Control: Classic/Button@2.2.0
                       Group: ButtonDangky_1
@@ -1758,7 +1869,7 @@ Screens:
                         Fill: =RGBA(0, 0, 0, 0)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        Height: =156
+                        Height: =152
                         HoverBorderColor: =RGBA(56, 0, 209, 0.25)
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(56, 0, 209, 0.04)
@@ -1773,7 +1884,372 @@ Screens:
                         Text: =""
                         Width: =281
                         X: =317
-                        Y: =210
+                        Y: =206
+                  - Btn_HomeGT_Bg:
+                      Control: Classic/Button@2.2.0
+                      Group: Card_Home_GiaiTrinh
+                      Properties:
+                        BorderColor: =If(Value(Btn_HomeGT_Badge.Text) > 0, RGBA(220, 38, 38, 0.45), RGBA(226, 232, 240, 1))
+                        BorderThickness: =If(Value(Btn_HomeGT_Badge.Text) > 0, 1.5, 1)
+                        Color: =RGBA(31, 31, 31, 1)
+                        DisabledBorderColor: =If(Value(Btn_HomeGT_Badge.Text) > 0, RGBA(220, 38, 38, 0.45), RGBA(226, 232, 240, 1))
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                        Font: =Font.'Segoe UI'
+                        Height: =152
+                        HoverBorderColor: =RGBA(226, 232, 240, 1)
+                        HoverColor: =RGBA(31, 31, 31, 1)
+                        HoverFill: =RGBA(255, 255, 255, 1)
+                        PressedBorderColor: =RGBA(226, 232, 240, 1)
+                        PressedColor: =RGBA(31, 31, 31, 1)
+                        PressedFill: =RGBA(255, 255, 255, 1)
+                        RadiusBottomLeft: =22
+                        RadiusBottomRight: =22
+                        RadiusTopLeft: =22
+                        RadiusTopRight: =22
+                        Text: =""
+                        Width: =281
+                        X: =18
+                        Y: =372
+                  - Btn_HomeGT_IconBg:
+                      Control: Classic/Button@2.2.0
+                      Group: Card_Home_GiaiTrinh
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(56, 0, 209, 1)
+                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                        Font: =Font.'Segoe UI'
+                        Height: =58
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(56, 0, 209, 1)
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedFill: =RGBA(56, 0, 209, 1)
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Text: =""
+                        Width: =58
+                        X: =34
+                        Y: =386
+                  - Icon_HomeGT:
+                      Control: Classic/Icon@2.5.0
+                      Group: Card_Home_GiaiTrinh
+                      Properties:
+                        BorderColor: =RGBA(109, 109, 109, 1)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(220, 220, 220, 1)
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Height: =34
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(0, 0, 0, 0)
+                        Icon: =Icon.LogJournal
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedFill: =RGBA(0, 0, 0, 0)
+                        Width: =34
+                        X: =46
+                        Y: =398
+                  - Lbl_HomeGT_Title:
+                      Control: Label@2.5.1
+                      Group: Card_Home_GiaiTrinh
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(56, 0, 209, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =28
+                        Size: =14.5
+                        Text: ="Giải trình công"
+                        Width: =249
+                        X: =34
+                        Y: =452
+                  - Lbl_HomeGT_Sub:
+                      Control: Label@2.5.1
+                      Group: Card_Home_GiaiTrinh
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =If(Value(Btn_HomeGT_Badge.Text) > 0, RGBA(185, 28, 28, 1), RGBA(100, 116, 139, 1))
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(Value(Btn_HomeGT_Badge.Text) > 0, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =34
+                        Size: =11.5
+                        Text: =If(Value(Btn_HomeGT_Badge.Text) > 0, Btn_HomeGT_Badge.Text & " phiếu đang chờ bạn xử lý", "Sai lệch công & xác nhận phân ca")
+                        Width: =249
+                        X: =34
+                        Y: =480
+                  - Btn_HomeGT_Badge:
+                      Control: Classic/Button@2.2.0
+                      Group: Card_Home_GiaiTrinh
+                      Properties:
+                        BorderColor: =RGBA(255, 255, 255, 1)
+                        BorderThickness: =2
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(255, 255, 255, 1)
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        DisabledFill: =RGBA(220, 38, 38, 1)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(220, 38, 38, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =32
+                        HoverBorderColor: =RGBA(255, 255, 255, 1)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(220, 38, 38, 1)
+                        PaddingBottom: =2
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =2
+                        PressedBorderColor: =RGBA(255, 255, 255, 1)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(220, 38, 38, 1)
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Size: =12
+                        Text: |-
+                          =With(
+                              {
+                                  _startDate: DateAdd(Today(), -35, TimeUnit.Days),
+                                  _myMsnv: Trim(Coalesce(_userRecord.MSNV.Value, _userRecord.MSNV_Backup, "")),
+                                  _myBiz: Lower(Trim(Coalesce(_userRecord.EmailCaNhan, EmailUser, ""))),
+                                  _myPower: Lower(Trim(Coalesce(_userRecord.TaiKhoanPower, User().Email, ""))),
+                                  _myLogin: Lower(Trim(User().Email)),
+                                  _isSuper: Trim(Coalesce(_userRecord.SecurityRole, "")) in ["Admin", "GĐ", "GiamDoc", "PGĐ", "TGĐ", "BGĐ"]
+                              },
+                              With(
+                                  {
+                                      _openGT: Filter(
+                                          'APP CHẤM CÔNG - GIẢI TRÌNH CHẤM CÔNG',
+                                          NgayPhanCa >= _startDate &&
+                                          (
+                                              TrangThai.Value = "Chờ CHĐ giải trình" ||
+                                              TrangThai.Value = "Chờ QLKV duyệt" ||
+                                              TrangThai.Value = "NV đang phản ánh" ||
+                                              TrangThai.Value = "Từ chối - Công không chuẩn"
+                                          )
+                                      ),
+                                      _chdRows: Filter(
+                                          UserLogin,
+                                          SecurityRole = "DoiTruong" || SecurityRole = "DoiPho" || SecurityRole = "TBP"
+                                      )
+                                  },
+                                  Text(
+                                      CountRows(
+                                          Filter(
+                                              _openGT,
+                                              (
+                                                  (
+                                                      (!IsBlank(_myBiz) && (";" & _myBiz & ";") in (";" & Substitute(Lower(Coalesce(EmailCHD, "")), " ", "") & ";")) ||
+                                                      (!IsBlank(_myPower) && (";" & _myPower & ";") in (";" & Substitute(Lower(Coalesce(EmailCHD, "")), " ", "") & ";")) ||
+                                                      (!IsBlank(_myLogin) && (";" & _myLogin & ";") in (";" & Substitute(Lower(Coalesce(EmailCHD, "")), " ", "") & ";"))
+                                                  ) &&
+                                                  (TrangThai.Value = "Chờ CHĐ giải trình" || TrangThai.Value = "NV đang phản ánh") &&
+                                                  (IsBlank(_myMsnv) || MSNV <> _myMsnv)
+                                              ) ||
+                                              (
+                                                  (
+                                                      _isSuper ||
+                                                      (!IsBlank(_myBiz) && (";" & _myBiz & ";") in (";" & Substitute(Lower(Coalesce(EmailQLKV, "")), " ", "") & ";")) ||
+                                                      (!IsBlank(_myPower) && (";" & _myPower & ";") in (";" & Substitute(Lower(Coalesce(EmailQLKV, "")), " ", "") & ";")) ||
+                                                      (!IsBlank(_myLogin) && (";" & _myLogin & ";") in (";" & Substitute(Lower(Coalesce(EmailQLKV, "")), " ", "") & ";"))
+                                                  ) &&
+                                                  (
+                                                      TrangThai.Value = "Chờ QLKV duyệt" ||
+                                                      TrangThai.Value = "NV đang phản ánh" ||
+                                                      (TrangThai.Value = "Chờ CHĐ giải trình" && (MSNV in _chdRows.MSNV_Backup))
+                                                  )
+                                              ) ||
+                                              (
+                                                  !IsBlank(_myMsnv) &&
+                                                  MSNV = _myMsnv &&
+                                                  TrangThai.Value = "Từ chối - Công không chuẩn"
+                                              )
+                                          )
+                                      )
+                                  )
+                              )
+                          )
+                        Visible: =Value(Self.Text) > 0
+                        Width: =If(Value(Self.Text) > 99, 46, If(Value(Self.Text) > 9, 38, 32))
+                        X: =285 - Self.Width
+                        Y: =386
+                  - Btn_HomeGT_Overlay:
+                      Control: Classic/Button@2.2.0
+                      Group: Card_Home_GiaiTrinh
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(31, 31, 31, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        Fill: =RGBA(0, 0, 0, 0)
+                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                        Font: =Font.'Segoe UI'
+                        Height: =152
+                        HoverBorderColor: =RGBA(56, 0, 209, 0.25)
+                        HoverColor: =RGBA(31, 31, 31, 1)
+                        HoverFill: =RGBA(56, 0, 209, 0.04)
+                        OnSelect: =Navigate(GiaiTrinhChamCong, ScreenTransition.Cover)
+                        PressedBorderColor: =RGBA(56, 0, 209, 0.45)
+                        PressedColor: =RGBA(31, 31, 31, 1)
+                        PressedFill: =RGBA(224, 224, 224, 0.45)
+                        RadiusBottomLeft: =22
+                        RadiusBottomRight: =22
+                        RadiusTopLeft: =22
+                        RadiusTopRight: =22
+                        Text: =""
+                        Width: =281
+                        X: =18
+                        Y: =372
+                  - Button7_4:
+                      Control: Classic/Button@2.2.0
+                      Group: ButtonXepCa
+                      Properties:
+                        BorderColor: =RGBA(226, 232, 240, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(31, 31, 31, 1)
+                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                        Font: =Font.'Segoe UI'
+                        Height: =152
+                        HoverBorderColor: =RGBA(226, 232, 240, 1)
+                        HoverColor: =RGBA(31, 31, 31, 1)
+                        HoverFill: =RGBA(255, 255, 255, 1)
+                        PressedBorderColor: =RGBA(226, 232, 240, 1)
+                        PressedColor: =RGBA(31, 31, 31, 1)
+                        PressedFill: =RGBA(255, 255, 255, 1)
+                        RadiusBottomLeft: =22
+                        RadiusBottomRight: =22
+                        RadiusTopLeft: =22
+                        RadiusTopRight: =22
+                        Text: =""
+                        Width: =281
+                        X: =317
+                        Y: =372
+                  - Button8_2:
+                      Control: Classic/Button@2.2.0
+                      Group: ButtonXepCa
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(246, 88, 16, 1)
+                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                        Font: =Font.'Segoe UI'
+                        Height: =58
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(246, 88, 16, 1)
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedFill: =RGBA(246, 88, 16, 1)
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Text: =""
+                        Width: =58
+                        X: =333
+                        Y: =386
+                  - Icon7:
+                      Control: Classic/Icon@2.5.0
+                      Group: ButtonXepCa
+                      Properties:
+                        BorderColor: =RGBA(109, 109, 109, 1)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(220, 220, 220, 1)
+                        DisabledFill: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Height: =34
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverFill: =RGBA(0, 0, 0, 0)
+                        Icon: =Icon.AddToCalendar
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedFill: =RGBA(0, 0, 0, 0)
+                        Width: =34
+                        X: =345
+                        Y: =398
+                  - Label17_2:
+                      Control: Label@2.5.1
+                      Group: ButtonXepCa
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(9, 33, 98, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =28
+                        Size: =14.5
+                        Text: ="Xếp ca nhân viên"
+                        Width: =249
+                        X: =333
+                        Y: =452
+                  - Label18_2:
+                      Control: Label@2.5.1
+                      Group: ButtonXepCa
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(100, 116, 139, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =34
+                        Size: =11.5
+                        Text: ="Xếp lịch trực mục tiêu"
+                        Width: =249
+                        X: =333
+                        Y: =480
+                  - Button7_5:
+                      Control: Classic/Button@2.2.0
+                      Group: ButtonXepCa
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(31, 31, 31, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        Fill: =RGBA(0, 0, 0, 0)
+                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                        Font: =Font.'Segoe UI'
+                        Height: =152
+                        HoverBorderColor: =RGBA(56, 0, 209, 0.25)
+                        HoverColor: =RGBA(31, 31, 31, 1)
+                        HoverFill: =RGBA(56, 0, 209, 0.04)
+                        PressedBorderColor: =RGBA(56, 0, 209, 0.45)
+                        PressedColor: =RGBA(31, 31, 31, 1)
+                        PressedFill: =RGBA(224, 224, 224, 0.45)
+                        RadiusBottomLeft: =22
+                        RadiusBottomRight: =22
+                        RadiusTopLeft: =22
+                        RadiusTopRight: =22
+                        Text: =""
+                        Width: =281
+                        X: =317
+                        Y: =372
                   - LabelTienIch:
                       Control: Label@2.5.1
                       Properties:
@@ -1790,24 +2266,24 @@ Screens:
                         Text: ="TIỆN ÍCH & NGHIỆP VỤ"
                         Width: =542
                         X: =18
-                        Y: =386
-                  - Btn_HomeGT_Bg:
+                        Y: =546
+                  - Button_COC_Bg:
                       Control: Classic/Button@2.2.0
-                      Group: Card_Home_GiaiTrinh
+                      Group: ButtonCOC
                       Properties:
-                        BorderColor: =RGBA(226, 232, 240, 1)
+                        BorderColor: =If(Value(Button_COC_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         BorderThickness: =1
                         Color: =RGBA(31, 31, 31, 1)
-                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledBorderColor: =If(Value(Button_COC_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         DisplayMode: =DisplayMode.View
                         Fill: =RGBA(255, 255, 255, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
                         Height: =84
-                        HoverBorderColor: =RGBA(226, 232, 240, 1)
+                        HoverBorderColor: =If(Value(Button_COC_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(255, 255, 255, 1)
-                        PressedBorderColor: =RGBA(226, 232, 240, 1)
+                        PressedBorderColor: =If(Value(Button_COC_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         PressedColor: =RGBA(31, 31, 31, 1)
                         PressedFill: =RGBA(255, 255, 255, 1)
                         RadiusBottomLeft: =18
@@ -1817,23 +2293,23 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =424
-                  - Btn_HomeGT_IconBg:
+                        Y: =584
+                  - Button_COC_IconBg:
                       Control: Classic/Button@2.2.0
-                      Group: Card_Home_GiaiTrinh
+                      Group: ButtonCOC
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         Color: =RGBA(255, 255, 255, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
-                        Fill: =RGBA(9, 33, 98, 1)
+                        Fill: =RGBA(56, 0, 209, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
                         Height: =56
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
-                        HoverFill: =RGBA(9, 33, 98, 1)
+                        HoverFill: =RGBA(56, 0, 209, 1)
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
-                        PressedFill: =RGBA(9, 33, 98, 1)
+                        PressedFill: =RGBA(56, 0, 209, 1)
                         RadiusBottomLeft: =14
                         RadiusBottomRight: =14
                         RadiusTopLeft: =14
@@ -1841,10 +2317,10 @@ Screens:
                         Text: =""
                         Width: =56
                         X: =32
-                        Y: =438
-                  - Icon_HomeGT:
+                        Y: =598
+                  - Icon_COC:
                       Control: Classic/Icon@2.5.0
-                      Group: Card_Home_GiaiTrinh
+                      Group: ButtonCOC
                       Properties:
                         BorderColor: =RGBA(109, 109, 109, 1)
                         Color: =RGBA(255, 255, 255, 1)
@@ -1856,15 +2332,15 @@ Screens:
                         Height: =32
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(0, 0, 0, 0)
-                        Icon: =Icon.LogJournal
+                        Icon: =Icon.DocumentPDF
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
                         PressedFill: =RGBA(0, 0, 0, 0)
                         Width: =32
                         X: =44
-                        Y: =450
-                  - Lbl_HomeGT_Title:
+                        Y: =610
+                  - Label_COC_Title:
                       Control: Label@2.5.1
-                      Group: Card_Home_GiaiTrinh
+                      Group: ButtonCOC
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
@@ -1877,31 +2353,115 @@ Screens:
                         FontWeight: =FontWeight.Bold
                         Height: =28
                         Size: =14
-                        Text: ="Giải trình công"
+                        Text: ="Quy tắc & Đào tạo"
                         Width: =440
                         X: =104
-                        Y: =438
-                  - Lbl_HomeGT_Sub:
+                        Y: =598
+                  - Label_COC_Subtitle:
                       Control: Label@2.5.1
-                      Group: Card_Home_GiaiTrinh
+                      Group: ButtonCOC
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(100, 116, 139, 1)
+                        Color: =If(Value(Button_COC_Badge.Text) > 0, RGBA(185, 28, 28, 1), RGBA(100, 116, 139, 1))
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
                         Height: =28
                         Size: =12
-                        Text: ="Xử lý sai lệch chấm công & xác nhận phân ca"
-                        Width: =440
+                        Text: =If(Value(Button_COC_Badge.Text) > 0, "Còn " & Button_COC_Badge.Text & " mục quy chế / bài kiểm tra chưa hoàn thành", "Đã hoàn thành cam kết COC & khảo sát")
+                        Width: =434
                         X: =104
-                        Y: =466
-                  - Btn_HomeGT_Overlay:
+                        Y: =626
+                  - Button_COC_Badge:
                       Control: Classic/Button@2.2.0
-                      Group: Card_Home_GiaiTrinh
+                      Group: ButtonCOC
+                      Properties:
+                        BorderColor: =RGBA(255, 255, 255, 1)
+                        BorderThickness: =2
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(255, 255, 255, 1)
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        DisabledFill: =RGBA(220, 38, 38, 1)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(220, 38, 38, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =32
+                        HoverBorderColor: =RGBA(255, 255, 255, 1)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(220, 38, 38, 1)
+                        PaddingBottom: =2
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =2
+                        PressedBorderColor: =RGBA(255, 255, 255, 1)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(220, 38, 38, 1)
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Size: =12
+                        Text: |-
+                          =With(
+                              {
+                                  _msnv: Trim(Coalesce(_userRecord.MSNV.Value, _userRecord.MSNV_Backup, ""))
+                              },
+                              If(
+                                  IsBlank(_msnv),
+                                  "0",
+                                  With(
+                                      {
+                                          _nqldDone: !IsBlank(
+                                              LookUp(
+                                                  'APP CHẤM CÔNG - NỘI QUY LAO ĐỘNG',
+                                                  MANHANVIEN = _msnv && PHIENBAN = "SZ-HR-NQLD-2024"
+                                              )
+                                          ),
+                                          _cocDone: !IsBlank(
+                                              LookUp(
+                                                  'APP CHẤM CÔNG - CAM KẾT TUÂN THỦ COC',
+                                                  ('MÃ NV' = _msnv || MANHANVIEN = _msnv) &&
+                                                  ('PHIÊN BẢN COC' = "SZ-GOV-COC-01" || PHIENBAN = "SZ-GOV-COC-01")
+                                              )
+                                          ),
+                                          _activeQ: Filter(
+                                              'APP CHẤM CÔNG - NGAN HANG CAU HOI',
+                                              TRANG_THAI.Value = "Hiện"
+                                          ),
+                                          _passedExam: Filter(
+                                              'APP CHẤM CÔNG - KET QUA KIEM TRA',
+                                              MANHANVIEN = _msnv && KETQUA = "ĐẠT"
+                                          )
+                                      },
+                                      With(
+                                          {
+                                              _activeTopics: Distinct(_activeQ, CHUDE)
+                                          },
+                                          Text(
+                                              If(!_nqldDone, 1, 0) +
+                                              If(!IsEmpty(Filter(_activeTopics, Value = "COC")) && !_cocDone, 1, 0) +
+                                              CountRows(
+                                                  Filter(
+                                                      _activeTopics,
+                                                      !IsBlank(Value) && !(Value in _passedExam.CHUDE)
+                                                  )
+                                              )
+                                          )
+                                      )
+                                  )
+                              )
+                          )
+                        Visible: =Value(Self.Text) > 0
+                        Width: =If(Value(Self.Text) > 99, 46, If(Value(Self.Text) > 9, 38, 32))
+                        X: =582 - Self.Width
+                        Y: =610
+                  - Button_COC_Overlay:
+                      Control: Classic/Button@2.2.0
+                      Group: ButtonCOC
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         Color: =RGBA(31, 31, 31, 1)
@@ -1913,7 +2473,7 @@ Screens:
                         HoverBorderColor: =RGBA(56, 0, 209, 0.25)
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(56, 0, 209, 0.04)
-                        OnSelect: =Navigate(GiaiTrinhChamCong, ScreenTransition.Cover)
+                        OnSelect: =Navigate(QuyTacUngXu_Hub)
                         PressedBorderColor: =RGBA(56, 0, 209, 0.45)
                         PressedColor: =RGBA(31, 31, 31, 1)
                         PressedFill: =RGBA(224, 224, 224, 0.45)
@@ -1924,24 +2484,24 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =424
+                        Y: =584
                   - Button7_8:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh
                       Properties:
-                        BorderColor: =RGBA(226, 232, 240, 1)
+                        BorderColor: =If(Value(Btn_PhanAnh_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         BorderThickness: =1
                         Color: =RGBA(31, 31, 31, 1)
-                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledBorderColor: =If(Value(Btn_PhanAnh_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         DisplayMode: =DisplayMode.View
                         Fill: =RGBA(255, 255, 255, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
                         Height: =84
-                        HoverBorderColor: =RGBA(226, 232, 240, 1)
+                        HoverBorderColor: =If(Value(Btn_PhanAnh_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(255, 255, 255, 1)
-                        PressedBorderColor: =RGBA(226, 232, 240, 1)
+                        PressedBorderColor: =If(Value(Btn_PhanAnh_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         PressedColor: =RGBA(31, 31, 31, 1)
                         PressedFill: =RGBA(255, 255, 255, 1)
                         RadiusBottomLeft: =18
@@ -1951,7 +2511,7 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =520
+                        Y: =680
                   - Button8_4:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh
@@ -1975,7 +2535,7 @@ Screens:
                         Text: =""
                         Width: =56
                         X: =32
-                        Y: =534
+                        Y: =694
                   - Icon7_1:
                       Control: Classic/Icon@2.5.0
                       Group: ButtonPhanAnh
@@ -1995,7 +2555,7 @@ Screens:
                         PressedFill: =RGBA(0, 0, 0, 0)
                         Width: =32
                         X: =44
-                        Y: =546
+                        Y: =706
                   - Label17_4:
                       Control: Label@2.5.1
                       Group: ButtonPhanAnh
@@ -2014,7 +2574,7 @@ Screens:
                         Text: ="Phản ánh / Phản hồi"
                         Width: =440
                         X: =104
-                        Y: =534
+                        Y: =694
                   - Label18_4:
                       Control: Label@2.5.1
                       Group: ButtonPhanAnh
@@ -2022,17 +2582,115 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(100, 116, 139, 1)
+                        Color: |-
+                          =If(
+                              "Bộ phận hỗ trợ" in _userRecord.AdminRoles.Value,
+                              If(Value(Btn_PhanAnh_Badge.Text) > 0, RGBA(185, 28, 28, 1), RGBA(100, 116, 139, 1)),
+                              If(
+                                  "đã được HR trả lời" in Self.Text,
+                                  RGBA(56, 0, 209, 1),
+                                  If("chờ HR phản hồi" in Self.Text, RGBA(180, 83, 9, 1), RGBA(100, 116, 139, 1))
+                              )
+                          )
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
                         Height: =28
                         Size: =12
-                        Text: ="Phản ánh lương, chế độ, công việc"
-                        Width: =440
+                        Text: |-
+                          =If(
+                              "Bộ phận hỗ trợ" in _userRecord.AdminRoles.Value,
+                              If(
+                                  Value(Btn_PhanAnh_Badge.Text) > 0,
+                                  "Còn " & Btn_PhanAnh_Badge.Text & " phản ánh đang chờ HR xử lý",
+                                  "Không có phản ánh tồn đọng • Nhấn để quản lý"
+                              ),
+                              With(
+                                  {
+                                      _msnv: Trim(Coalesce(_userRecord.MSNV.Value, _userRecord.MSNV_Backup, "")),
+                                      _cutoff: DateAdd(Today(), -7, TimeUnit.Days)
+                                  },
+                                  If(
+                                      IsBlank(_msnv),
+                                      "Phản ánh lương, chế độ, công việc",
+                                      With(
+                                          {
+                                              _myPA: Filter(
+                                                  Filter('APP CHẤM CÔNG - PHẢN ÁNH', 'MÃ NV' = _msnv),
+                                                  !Coalesce(AnDanh, false) && 'Họ và tên' <> "Ẩn danh"
+                                              )
+                                          },
+                                          With(
+                                              {
+                                                  _recentReplied: CountRows(Filter(_myPA, TrangThai.Value = "Approve" && Modified >= _cutoff)),
+                                                  _myPending: CountRows(Filter(_myPA, TrangThai.Value = "Pending" || TrangThai.Value = "Chờ xử lý"))
+                                              },
+                                              If(
+                                                  _recentReplied > 0,
+                                                  "Có " & _recentReplied & " phản ánh đã được HR trả lời",
+                                                  If(
+                                                      _myPending > 0,
+                                                      "Đang có " & _myPending & " phản ánh chờ HR phản hồi",
+                                                      "Phản ánh lương, chế độ, công việc"
+                                                  )
+                                              )
+                                          )
+                                      )
+                                  )
+                              )
+                          )
+                        Width: =434
                         X: =104
-                        Y: =562
+                        Y: =722
+                  - Btn_PhanAnh_Badge:
+                      Control: Classic/Button@2.2.0
+                      Group: ButtonPhanAnh
+                      Properties:
+                        BorderColor: =RGBA(255, 255, 255, 1)
+                        BorderThickness: =2
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(255, 255, 255, 1)
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        DisabledFill: =RGBA(220, 38, 38, 1)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(220, 38, 38, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =32
+                        HoverBorderColor: =RGBA(255, 255, 255, 1)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(220, 38, 38, 1)
+                        PaddingBottom: =2
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =2
+                        PressedBorderColor: =RGBA(255, 255, 255, 1)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(220, 38, 38, 1)
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Size: =12
+                        Text: |-
+                          =If(
+                              "Bộ phận hỗ trợ" in _userRecord.AdminRoles.Value,
+                              With(
+                                  {
+                                      _pendingRows: Filter(
+                                          'APP CHẤM CÔNG - PHẢN ÁNH',
+                                          TrangThai.Value = "Pending"
+                                      )
+                                  },
+                                  Text(CountRows(_pendingRows))
+                              ),
+                              "0"
+                          )
+                        Visible: ="Bộ phận hỗ trợ" in _userRecord.AdminRoles.Value && Value(Self.Text) > 0
+                        Width: =If(Value(Self.Text) > 99, 46, If(Value(Self.Text) > 9, 38, 32))
+                        X: =582 - Self.Width
+                        Y: =706
                   - Button7_9:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh
@@ -2063,292 +2721,24 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =520
-                  - Button7_14:
-                      Control: Classic/Button@2.2.0
-                      Group: ButtonPhanAnh_1
-                      Properties:
-                        BorderColor: =RGBA(226, 232, 240, 1)
-                        BorderThickness: =1
-                        Color: =RGBA(31, 31, 31, 1)
-                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
-                        DisplayMode: =DisplayMode.View
-                        Fill: =RGBA(255, 255, 255, 1)
-                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-                        Font: =Font.'Segoe UI'
-                        Height: =84
-                        HoverBorderColor: =RGBA(226, 232, 240, 1)
-                        HoverColor: =RGBA(31, 31, 31, 1)
-                        HoverFill: =RGBA(255, 255, 255, 1)
-                        PressedBorderColor: =RGBA(226, 232, 240, 1)
-                        PressedColor: =RGBA(31, 31, 31, 1)
-                        PressedFill: =RGBA(255, 255, 255, 1)
-                        RadiusBottomLeft: =18
-                        RadiusBottomRight: =18
-                        RadiusTopLeft: =18
-                        RadiusTopRight: =18
-                        Text: =""
-                        Width: =580
-                        X: =18
-                        Y: =616
-                  - Button8_7:
-                      Control: Classic/Button@2.2.0
-                      Group: ButtonPhanAnh_1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        Color: =RGBA(255, 255, 255, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisplayMode: =DisplayMode.View
-                        Fill: =RGBA(245, 158, 11, 1)
-                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-                        Font: =Font.'Segoe UI'
-                        Height: =56
-                        HoverBorderColor: =RGBA(0, 0, 0, 0)
-                        HoverFill: =RGBA(245, 158, 11, 1)
-                        PressedBorderColor: =RGBA(0, 0, 0, 0)
-                        PressedFill: =RGBA(245, 158, 11, 1)
-                        RadiusBottomLeft: =14
-                        RadiusBottomRight: =14
-                        RadiusTopLeft: =14
-                        RadiusTopRight: =14
-                        Text: =""
-                        Width: =56
-                        X: =32
-                        Y: =630
-                  - Icon7_3:
-                      Control: Classic/Icon@2.5.0
-                      Group: ButtonPhanAnh_1
-                      Properties:
-                        BorderColor: =RGBA(109, 109, 109, 1)
-                        Color: =RGBA(255, 255, 255, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(220, 220, 220, 1)
-                        DisabledFill: =RGBA(0, 0, 0, 0)
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Height: =32
-                        HoverBorderColor: =RGBA(0, 0, 0, 0)
-                        HoverFill: =RGBA(0, 0, 0, 0)
-                        Icon: =Icon.ForkKnife
-                        PressedBorderColor: =RGBA(0, 0, 0, 0)
-                        PressedFill: =RGBA(0, 0, 0, 0)
-                        Width: =32
-                        X: =44
-                        Y: =642
-                  - Label17_7:
-                      Control: Label@2.5.1
-                      Group: ButtonPhanAnh_1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(9, 33, 98, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: =28
-                        Size: =14
-                        Text: ="Cơm trưa văn phòng"
-                        Width: =440
-                        X: =104
-                        Y: =630
-                  - Label18_7:
-                      Control: Label@2.5.1
-                      Group: ButtonPhanAnh_1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(100, 116, 139, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =28
-                        Size: =12
-                        Text: ="Đăng ký ăn trưa tại văn phòng"
-                        Width: =440
-                        X: =104
-                        Y: =658
-                  - Button7_15:
-                      Control: Classic/Button@2.2.0
-                      Group: ButtonPhanAnh_1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        Color: =RGBA(31, 31, 31, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        Fill: =RGBA(0, 0, 0, 0)
-                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-                        Font: =Font.'Segoe UI'
-                        Height: =84
-                        HoverBorderColor: =RGBA(56, 0, 209, 0.25)
-                        HoverColor: =RGBA(31, 31, 31, 1)
-                        HoverFill: =RGBA(56, 0, 209, 0.04)
-                        OnSelect: =Navigate(DangKyCom_DangKyMoi_1)
-                        PressedBorderColor: =RGBA(56, 0, 209, 0.45)
-                        PressedColor: =RGBA(31, 31, 31, 1)
-                        PressedFill: =RGBA(224, 224, 224, 0.45)
-                        RadiusBottomLeft: =18
-                        RadiusBottomRight: =18
-                        RadiusTopLeft: =18
-                        RadiusTopRight: =18
-                        Text: =""
-                        Width: =580
-                        X: =18
-                        Y: =616
-                  - Button_COC_Bg:
-                      Control: Classic/Button@2.2.0
-                      Group: ButtonCOC
-                      Properties:
-                        BorderColor: =RGBA(226, 232, 240, 1)
-                        BorderThickness: =1
-                        Color: =RGBA(31, 31, 31, 1)
-                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
-                        DisplayMode: =DisplayMode.View
-                        Fill: =RGBA(255, 255, 255, 1)
-                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-                        Font: =Font.'Segoe UI'
-                        Height: =84
-                        HoverBorderColor: =RGBA(226, 232, 240, 1)
-                        HoverColor: =RGBA(31, 31, 31, 1)
-                        HoverFill: =RGBA(255, 255, 255, 1)
-                        PressedBorderColor: =RGBA(226, 232, 240, 1)
-                        PressedColor: =RGBA(31, 31, 31, 1)
-                        PressedFill: =RGBA(255, 255, 255, 1)
-                        RadiusBottomLeft: =18
-                        RadiusBottomRight: =18
-                        RadiusTopLeft: =18
-                        RadiusTopRight: =18
-                        Text: =""
-                        Width: =580
-                        X: =18
-                        Y: =712
-                  - Button_COC_IconBg:
-                      Control: Classic/Button@2.2.0
-                      Group: ButtonCOC
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        Color: =RGBA(255, 255, 255, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisplayMode: =DisplayMode.View
-                        Fill: =RGBA(56, 0, 209, 1)
-                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-                        Font: =Font.'Segoe UI'
-                        Height: =56
-                        HoverBorderColor: =RGBA(0, 0, 0, 0)
-                        HoverFill: =RGBA(56, 0, 209, 1)
-                        PressedBorderColor: =RGBA(0, 0, 0, 0)
-                        PressedFill: =RGBA(56, 0, 209, 1)
-                        RadiusBottomLeft: =14
-                        RadiusBottomRight: =14
-                        RadiusTopLeft: =14
-                        RadiusTopRight: =14
-                        Text: =""
-                        Width: =56
-                        X: =32
-                        Y: =726
-                  - Icon_COC:
-                      Control: Classic/Icon@2.5.0
-                      Group: ButtonCOC
-                      Properties:
-                        BorderColor: =RGBA(109, 109, 109, 1)
-                        Color: =RGBA(255, 255, 255, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(220, 220, 220, 1)
-                        DisabledFill: =RGBA(0, 0, 0, 0)
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Height: =32
-                        HoverBorderColor: =RGBA(0, 0, 0, 0)
-                        HoverFill: =RGBA(0, 0, 0, 0)
-                        Icon: =Icon.DocumentPDF
-                        PressedBorderColor: =RGBA(0, 0, 0, 0)
-                        PressedFill: =RGBA(0, 0, 0, 0)
-                        Width: =32
-                        X: =44
-                        Y: =738
-                  - Label_COC_Title:
-                      Control: Label@2.5.1
-                      Group: ButtonCOC
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(9, 33, 98, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: =28
-                        Size: =14
-                        Text: ="Quy tắc & Đào tạo"
-                        Width: =440
-                        X: =104
-                        Y: =726
-                  - Label_COC_Subtitle:
-                      Control: Label@2.5.1
-                      Group: ButtonCOC
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(100, 116, 139, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =28
-                        Size: =12
-                        Text: ="Cam kết COC & Khảo sát định kỳ"
-                        Width: =440
-                        X: =104
-                        Y: =754
-                  - Button_COC_Overlay:
-                      Control: Classic/Button@2.2.0
-                      Group: ButtonCOC
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        Color: =RGBA(31, 31, 31, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        Fill: =RGBA(0, 0, 0, 0)
-                        FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-                        Font: =Font.'Segoe UI'
-                        Height: =84
-                        HoverBorderColor: =RGBA(56, 0, 209, 0.25)
-                        HoverColor: =RGBA(31, 31, 31, 1)
-                        HoverFill: =RGBA(56, 0, 209, 0.04)
-                        OnSelect: =Navigate(QuyTacUngXu_Hub)
-                        PressedBorderColor: =RGBA(56, 0, 209, 0.45)
-                        PressedColor: =RGBA(31, 31, 31, 1)
-                        PressedFill: =RGBA(224, 224, 224, 0.45)
-                        RadiusBottomLeft: =18
-                        RadiusBottomRight: =18
-                        RadiusTopLeft: =18
-                        RadiusTopRight: =18
-                        Text: =""
-                        Width: =580
-                        X: =18
-                        Y: =712
+                        Y: =680
                   - Button_UngVien_Bg:
                       Control: Classic/Button@2.2.0
                       Group: ButtonUngVien
                       Properties:
-                        BorderColor: =RGBA(226, 232, 240, 1)
+                        BorderColor: =If(Value(Btn_UngVien_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         BorderThickness: =1
                         Color: =RGBA(31, 31, 31, 1)
-                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledBorderColor: =If(Value(Btn_UngVien_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         DisplayMode: =DisplayMode.View
                         Fill: =RGBA(255, 255, 255, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
                         Height: =84
-                        HoverBorderColor: =RGBA(226, 232, 240, 1)
+                        HoverBorderColor: =If(Value(Btn_UngVien_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(255, 255, 255, 1)
-                        PressedBorderColor: =RGBA(226, 232, 240, 1)
+                        PressedBorderColor: =If(Value(Btn_UngVien_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         PressedColor: =RGBA(31, 31, 31, 1)
                         PressedFill: =RGBA(255, 255, 255, 1)
                         RadiusBottomLeft: =18
@@ -2358,7 +2748,7 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =808
+                        Y: =776
                   - Button_UngVien_IconBg:
                       Control: Classic/Button@2.2.0
                       Group: ButtonUngVien
@@ -2382,7 +2772,7 @@ Screens:
                         Text: =""
                         Width: =56
                         X: =32
-                        Y: =822
+                        Y: =790
                   - Icon_UngVien:
                       Control: Classic/Icon@2.5.0
                       Group: ButtonUngVien
@@ -2402,7 +2792,7 @@ Screens:
                         PressedFill: =RGBA(0, 0, 0, 0)
                         Width: =32
                         X: =44
-                        Y: =834
+                        Y: =802
                   - Label_UngVien_Title:
                       Control: Label@2.5.1
                       Group: ButtonUngVien
@@ -2421,7 +2811,7 @@ Screens:
                         Text: ="Giới thiệu ứng viên"
                         Width: =440
                         X: =104
-                        Y: =822
+                        Y: =790
                   - Label_UngVien_Subtitle:
                       Control: Label@2.5.1
                       Group: ButtonUngVien
@@ -2429,17 +2819,82 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(100, 116, 139, 1)
+                        Color: =If(Value(Btn_UngVien_Badge.Text) > 0, RGBA(185, 28, 28, 1), RGBA(100, 116, 139, 1))
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
                         Height: =28
                         Size: =12
-                        Text: ="Đăng ký hồ sơ ứng viên mới"
-                        Width: =440
+                        Text: =If(Value(Btn_UngVien_Badge.Text) > 0, "Có " & Btn_UngVien_Badge.Text & " ứng viên đổi trạng thái trong 3 ngày", "Đăng ký hồ sơ ứng viên mới")
+                        Width: =434
                         X: =104
-                        Y: =850
+                        Y: =818
+                  - Btn_UngVien_Badge:
+                      Control: Classic/Button@2.2.0
+                      Group: ButtonUngVien
+                      Properties:
+                        BorderColor: =RGBA(255, 255, 255, 1)
+                        BorderThickness: =2
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(255, 255, 255, 1)
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        DisabledFill: =RGBA(220, 38, 38, 1)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(220, 38, 38, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =32
+                        HoverBorderColor: =RGBA(255, 255, 255, 1)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(220, 38, 38, 1)
+                        PaddingBottom: =2
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =2
+                        PressedBorderColor: =RGBA(255, 255, 255, 1)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(220, 38, 38, 1)
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Size: =12
+                        Text: |-
+                          =With(
+                              {
+                                  _msnv: Trim(Coalesce(_userRecord.MSNV.Value, _userRecord.MSNV_Backup, "")),
+                                  _cutoff: DateAdd(Now(), -72, TimeUnit.Hours)
+                              },
+                              If(
+                                  IsBlank(_msnv),
+                                  "0",
+                                  With(
+                                      {
+                                          _recentUV: Filter(
+                                              'CSDL DANH SÁCH ỨNG VIÊN',
+                                              Modified >= _cutoff
+                                          )
+                                      },
+                                      Text(
+                                          CountRows(
+                                              Filter(
+                                                  _recentUV,
+                                                  ("[" & _msnv & "]") in NVGioiThieu &&
+                                                  (
+                                                      Coalesce('Trạng Thái'.Value, TrangThai.Value, "") <> "Tiếp nhận ứng viên" ||
+                                                      DateDiff(Created, Modified, TimeUnit.Minutes) > 5
+                                                  )
+                                              )
+                                          )
+                                      )
+                                  )
+                              )
+                          )
+                        Visible: =Value(Self.Text) > 0
+                        Width: =If(Value(Self.Text) > 99, 46, If(Value(Self.Text) > 9, 38, 32))
+                        X: =582 - Self.Width
+                        Y: =802
                   - Button_UngVien_Overlay:
                       Control: Classic/Button@2.2.0
                       Group: ButtonUngVien
@@ -2465,24 +2920,24 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =808
-                  - Button7_4:
+                        Y: =776
+                  - Button7_14:
                       Control: Classic/Button@2.2.0
-                      Group: ButtonXepCa
+                      Group: ButtonPhanAnh_1
                       Properties:
-                        BorderColor: =RGBA(226, 232, 240, 1)
+                        BorderColor: =If(Value(Btn_ComTrua_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         BorderThickness: =1
                         Color: =RGBA(31, 31, 31, 1)
-                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledBorderColor: =If(Value(Btn_ComTrua_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         DisplayMode: =DisplayMode.View
                         Fill: =RGBA(255, 255, 255, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
                         Height: =84
-                        HoverBorderColor: =RGBA(226, 232, 240, 1)
+                        HoverBorderColor: =If(Value(Btn_ComTrua_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(255, 255, 255, 1)
-                        PressedBorderColor: =RGBA(226, 232, 240, 1)
+                        PressedBorderColor: =If(Value(Btn_ComTrua_Badge.Text) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
                         PressedColor: =RGBA(31, 31, 31, 1)
                         PressedFill: =RGBA(255, 255, 255, 1)
                         RadiusBottomLeft: =18
@@ -2492,23 +2947,23 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =904
-                  - Button8_2:
+                        Y: =872
+                  - Button8_7:
                       Control: Classic/Button@2.2.0
-                      Group: ButtonXepCa
+                      Group: ButtonPhanAnh_1
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         Color: =RGBA(255, 255, 255, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
-                        Fill: =RGBA(246, 88, 16, 1)
+                        Fill: =RGBA(245, 158, 11, 1)
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
                         Height: =56
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
-                        HoverFill: =RGBA(246, 88, 16, 1)
+                        HoverFill: =RGBA(245, 158, 11, 1)
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
-                        PressedFill: =RGBA(246, 88, 16, 1)
+                        PressedFill: =RGBA(245, 158, 11, 1)
                         RadiusBottomLeft: =14
                         RadiusBottomRight: =14
                         RadiusTopLeft: =14
@@ -2516,10 +2971,10 @@ Screens:
                         Text: =""
                         Width: =56
                         X: =32
-                        Y: =918
-                  - Icon7:
+                        Y: =886
+                  - Icon7_3:
                       Control: Classic/Icon@2.5.0
-                      Group: ButtonXepCa
+                      Group: ButtonPhanAnh_1
                       Properties:
                         BorderColor: =RGBA(109, 109, 109, 1)
                         Color: =RGBA(255, 255, 255, 1)
@@ -2531,15 +2986,15 @@ Screens:
                         Height: =32
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(0, 0, 0, 0)
-                        Icon: =Icon.AddToCalendar
+                        Icon: =Icon.ForkKnife
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
                         PressedFill: =RGBA(0, 0, 0, 0)
                         Width: =32
                         X: =44
-                        Y: =930
-                  - Label17_2:
+                        Y: =898
+                  - Label17_7:
                       Control: Label@2.5.1
-                      Group: ButtonXepCa
+                      Group: ButtonPhanAnh_1
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
@@ -2552,31 +3007,108 @@ Screens:
                         FontWeight: =FontWeight.Bold
                         Height: =28
                         Size: =14
-                        Text: ="Xếp ca nhân viên"
+                        Text: ="Cơm trưa văn phòng"
                         Width: =440
                         X: =104
-                        Y: =918
-                  - Label18_2:
+                        Y: =886
+                  - Label18_7:
                       Control: Label@2.5.1
-                      Group: ButtonXepCa
+                      Group: ButtonPhanAnh_1
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(100, 116, 139, 1)
+                        Color: =If(Value(Btn_ComTrua_Badge.Text) > 0, RGBA(185, 28, 28, 1), RGBA(100, 116, 139, 1))
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisplayMode: =DisplayMode.View
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
                         Height: =28
                         Size: =12
-                        Text: ="Xếp lịch trực mục tiêu"
-                        Width: =440
+                        Text: =If(Value(Btn_ComTrua_Badge.Text) > 0, "Chưa đăng ký cơm ngày mai (" & Text(DateAdd(Today(), 1, TimeUnit.Days), "dd/mm") & ")", "Đăng ký ăn trưa tại văn phòng")
+                        Width: =434
                         X: =104
-                        Y: =946
-                  - Button7_5:
+                        Y: =914
+                  - Btn_ComTrua_Badge:
                       Control: Classic/Button@2.2.0
-                      Group: ButtonXepCa
+                      Group: ButtonPhanAnh_1
+                      Properties:
+                        BorderColor: =RGBA(255, 255, 255, 1)
+                        BorderThickness: =2
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(255, 255, 255, 1)
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        DisabledFill: =RGBA(220, 38, 38, 1)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(220, 38, 38, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =32
+                        HoverBorderColor: =RGBA(255, 255, 255, 1)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(220, 38, 38, 1)
+                        PaddingBottom: =2
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =2
+                        PressedBorderColor: =RGBA(255, 255, 255, 1)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(220, 38, 38, 1)
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Size: =12
+                        Text: |-
+                          =With(
+                              {
+                                  _msnv: Trim(Coalesce(_userRecord.MSNV.Value, _userRecord.MSNV_Backup, "")),
+                                  _tomorrow: DateAdd(Today(), 1, TimeUnit.Days),
+                                  _dayAfter: DateAdd(Today(), 2, TimeUnit.Days)
+                              },
+                              With(
+                                  {
+                                      _isValidLunchDay:
+                                          Weekday(_tomorrow, StartOfWeek.MondayZero) <> 6 &&
+                                          !(
+                                              Weekday(_tomorrow, StartOfWeek.MondayZero) = 5 &&
+                                              Day(_tomorrow) > 7 &&
+                                              Month(DateAdd(_tomorrow, 7, TimeUnit.Days)) = Month(_tomorrow)
+                                          )
+                                  },
+                                  If(
+                                      IsBlank(_msnv) || !_isValidLunchDay,
+                                      "0",
+                                      With(
+                                          {
+                                              _tomorrowOrders: Filter(
+                                                  Canteen_Orders,
+                                                  Title = _msnv &&
+                                                  NgayAn >= _tomorrow &&
+                                                  NgayAn < _dayAfter
+                                              )
+                                          },
+                                          If(
+                                              IsEmpty(
+                                                  Filter(
+                                                      _tomorrowOrders,
+                                                      TrangThai.Value in ["Đã đăng ký", "Đã nhận", "Đã nhận cơm"]
+                                                  )
+                                              ),
+                                              "1",
+                                              "0"
+                                          )
+                                      )
+                                  )
+                              )
+                          )
+                        Visible: =Value(Self.Text) > 0
+                        Width: =If(Value(Self.Text) > 99, 46, If(Value(Self.Text) > 9, 38, 32))
+                        X: =582 - Self.Width
+                        Y: =898
+                  - Button7_15:
+                      Control: Classic/Button@2.2.0
+                      Group: ButtonPhanAnh_1
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         Color: =RGBA(31, 31, 31, 1)
@@ -2588,6 +3120,7 @@ Screens:
                         HoverBorderColor: =RGBA(56, 0, 209, 0.25)
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(56, 0, 209, 0.04)
+                        OnSelect: =Navigate(DangKyCom_DangKyMoi_1)
                         PressedBorderColor: =RGBA(56, 0, 209, 0.45)
                         PressedColor: =RGBA(31, 31, 31, 1)
                         PressedFill: =RGBA(224, 224, 224, 0.45)
@@ -2598,7 +3131,7 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =904
+                        Y: =872
       - BarWarning_NghiViec:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
@@ -4313,6 +4846,40 @@ Screens:
                   Width: =79
                   X: =438
                   Y: =209
+            - Btn_PopupPhanAnh_ManageBadge:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(255, 255, 255, 1)
+                  BorderThickness: =2
+                  Color: =RGBA(255, 255, 255, 1)
+                  DisabledBorderColor: =RGBA(255, 255, 255, 1)
+                  DisabledColor: =RGBA(255, 255, 255, 1)
+                  DisabledFill: =RGBA(220, 38, 38, 1)
+                  DisplayMode: =DisplayMode.View
+                  Fill: =RGBA(220, 38, 38, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =30
+                  HoverBorderColor: =RGBA(255, 255, 255, 1)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(220, 38, 38, 1)
+                  PaddingBottom: =2
+                  PaddingLeft: =4
+                  PaddingRight: =4
+                  PaddingTop: =2
+                  PressedBorderColor: =RGBA(255, 255, 255, 1)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(220, 38, 38, 1)
+                  RadiusBottomLeft: =15
+                  RadiusBottomRight: =15
+                  RadiusTopLeft: =15
+                  RadiusTopRight: =15
+                  Size: =11
+                  Text: =Btn_PhanAnh_Badge.Text
+                  Visible: ="Bộ phận hỗ trợ" in _userRecord.AdminRoles.Value && Value(Self.Text) > 0
+                  Width: =If(Value(Self.Text) > 99, 44, If(Value(Self.Text) > 9, 36, 30))
+                  X: =528 - Self.Width
+                  Y: =202
             - Button33_16:
                 Control: Classic/Button@2.2.0
                 Properties:

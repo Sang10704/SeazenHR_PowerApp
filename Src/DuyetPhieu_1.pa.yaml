@@ -12,7 +12,15 @@ Screens:
       Fill: =RGBA(255, 255, 255, 1)
       LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
       OnVisible: |-
-        =UpdateContext({
+        =If(
+            IsBlank(EmailUser) ||
+            EmailUser = "no-email-blocked@invalid.seazen.local" ||
+            _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"] ||
+            IsBlank(_userRecord.SecurityRole),
+            Notify("Bạn không có thẩm quyền truy cập màn hình Duyệt phiếu!", NotificationType.Error, 3000);
+            Back()
+        );
+        UpdateContext({
             varSelectedTab: "NGHỈ PHÉP",
             varShowPopupTuChoi: false,
             varShowPopupTuChoiNV: false,
@@ -441,31 +449,31 @@ Screens:
               =CountRows(
                   Filter(
                       Filter('APP CHẤM CÔNG - ĐĂNG KÝ NGHỈ PHÉP/NGHỈ OFF', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"),
-                      !varDangDuyetNP && (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      !varDangDuyetNP && (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
               ) +
               CountRows(
                   Filter(
                       Filter('APP CHẤM CÔNG - ĐĂNG KÍ NGHỈ VIỆC', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"),
-                      !varDangDuyetNV && (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      !varDangDuyetNV && (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
               ) +
               CountRows(
                   Filter(
                       Filter('APP CHẤM CÔNG - ĐĂNG KÝ TĂNG CA', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"),
-                      !varDangDuyetTC && (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      !varDangDuyetTC && (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
               ) +
               CountRows(
                   Filter(
                       Filter('APP CHẤM CÔNG - ĐĂNG KÝ CÔNG TÁC', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"),
-                      !varDangDuyetCT && (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      !varDangDuyetCT && (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
               ) +
               CountRows(
                   Filter(
                       Filter('APP CHẤM CÔNG - ĐĂNG KÝ VÀO TRỄ/RA SỚM', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"),
-                      !varDangDuyetVT && (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      !varDangDuyetVT && (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
               ) +
               CountRows(
@@ -475,13 +483,13 @@ Screens:
                           'THỜI GIAN' >= DateAdd(Today(), -30, TimeUnit.Days)
                       ),
                       'TRẠNG THÁI DUYỆT'.Value = "CHỜ DUYỆT" &&
-                      !varDangDuyetBD && (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      !varDangDuyetBD && (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
               ) +
               CountRows(
                   Filter(
                       Filter('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỀU CHUYỂN', TrangThai.Value = "CHỜ DUYỆT"),
-                      !varDangDuyetDC && (IsBlank(EmailUser) || EmailUser in NguoiDuyetTiepTheo)
+                      !varDangDuyetDC && (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in NguoiDuyetTiepTheo)
                   )
               )
             Visible: =Value(Self.Text) > 0
@@ -502,7 +510,7 @@ Screens:
                       drpTrangThai_1.Selected.Value = "CHỜ DUYỆT" &&
                       'TRẠNG THÁI'.Value = "CHỜ DUYỆT" &&
                       !varDangDuyetNP &&
-                      (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
                   Or
                   // 2. NẾU CHỌN "ĐÃ DUYỆT" (Đơn cấp của bạn đã duyệt)
@@ -965,7 +973,7 @@ Screens:
                       drpTrangThai_1.Selected.Value = "CHỜ DUYỆT" &&
                       'TRẠNG THÁI'.Value = "CHỜ DUYỆT" &&
                       !varDangDuyetNV &&
-                      (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
                   Or
                   // 2. ĐÃ DUYỆT
@@ -1578,7 +1586,7 @@ Screens:
                       drpTrangThai_1.Selected.Value = "CHỜ DUYỆT" &&
                       'TRẠNG THÁI'.Value = "CHỜ DUYỆT" &&
                       !varDangDuyetTC &&
-                      (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
                   Or
                   // 2. Nếu chọn ĐÃ DUYỆT -> Hiện những đơn mình đã bấm Duyệt
@@ -2096,7 +2104,7 @@ Screens:
                       drpTrangThai_1.Selected.Value = "CHỜ DUYỆT" &&
                       'TRẠNG THÁI'.Value = "CHỜ DUYỆT" &&
                       !varDangDuyetCT &&
-                      (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
                   Or
                   // 2. Nếu chọn ĐÃ DUYỆT -> Hiện những đơn mình đã bấm Duyệt
@@ -2688,7 +2696,7 @@ Screens:
                       drpTrangThai_1.Selected.Value = "CHỜ DUYỆT" &&
                       'TRẠNG THÁI'.Value = "CHỜ DUYỆT" &&
                       !varDangDuyetVT &&
-                      (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                      (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                   )
                   Or
                   // 2. Nếu chọn ĐÃ DUYỆT -> Hiện những đơn mình đã bấm Duyệt
@@ -3277,34 +3285,41 @@ Screens:
                       _danhSach: Filter(
                           'APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG',
                           'THỜI GIAN' >= DateAdd(Today(), -30, TimeUnit.Days)
-                      )
+                      ),
+                      _emailHopLe: !IsBlank(EmailUser) && Lower(Trim(EmailUser)) <> "no-email-blocked@invalid.seazen.local",
+                      _meToken: ";" & Substitute(Lower(Trim(Coalesce(EmailUser, ""))), "@seazen.com.vn", "@seazen.vn") & ";"
                   },
-                  // Bước 2: Lọc trạng thái và phân quyền duyệt chi tiết trong bộ nhớ RAM (hỗ trợ nhiều email)
+                  // Bước 2: Lọc trạng thái và phân quyền duyệt theo đúng từng email (chặn lỗi trùng chuỗi con như anh.nguyen vs manh.nguyen)
                   Filter(
                       _danhSach,
-                      // Nhánh 1: Chờ duyệt
+                      _emailHopLe &&
                       (
-                          drpTrangThai_1.Selected.Value = "CHỜ DUYỆT" &&
-                          'TRẠNG THÁI DUYỆT'.Value = "CHỜ DUYỆT" &&
-                          !varDangDuyetBD &&
-                          (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
-                      )
-                      ||
-                      // Nhánh 2: Đã duyệt (Kiểm tra đúng cấp mình đã bấm duyệt)
-                      (
-                          drpTrangThai_1.Selected.Value = "ĐÃ DUYỆT" &&
+                          // Nhánh 1: Chờ duyệt
                           (
-                              (EmailUser in 'NGƯỜI DUYỆT CẤP 1' && 'PHÊ DUYỆT CẤP 1'.Value = "ĐÃ DUYỆT") ||
-                              (EmailUser in 'NGƯỜI DUYỆT CẤP 2' && 'PHÊ DUYỆT CẤP 2'.Value = "ĐÃ DUYỆT")
+                              drpTrangThai_1.Selected.Value = "CHỜ DUYỆT" &&
+                              'TRẠNG THÁI DUYỆT'.Value = "CHỜ DUYỆT" &&
+                              !varDangDuyetBD &&
+                              _meToken in (
+                                  ";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT TIẾP THEO', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";"
+                              )
                           )
-                      )
-                      ||
-                      // Nhánh 3: Từ chối (Kiểm tra đúng cấp mình đã bấm từ chối)
-                      (
-                          drpTrangThai_1.Selected.Value = "TỪ CHỐI" &&
+                          ||
+                          // Nhánh 2: Đã duyệt (Kiểm tra đúng cấp mình đã bấm duyệt)
                           (
-                              (EmailUser in 'NGƯỜI DUYỆT CẤP 1' && 'PHÊ DUYỆT CẤP 1'.Value = "TỪ CHỐI") ||
-                              (EmailUser in 'NGƯỜI DUYỆT CẤP 2' && 'PHÊ DUYỆT CẤP 2'.Value = "TỪ CHỐI")
+                              drpTrangThai_1.Selected.Value = "ĐÃ DUYỆT" &&
+                              (
+                                  (_meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT CẤP 1', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";") && 'PHÊ DUYỆT CẤP 1'.Value = "ĐÃ DUYỆT") ||
+                                  (_meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT CẤP 2', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";") && 'PHÊ DUYỆT CẤP 2'.Value = "ĐÃ DUYỆT")
+                              )
+                          )
+                          ||
+                          // Nhánh 3: Từ chối (Kiểm tra đúng cấp mình đã bấm từ chối)
+                          (
+                              drpTrangThai_1.Selected.Value = "TỪ CHỐI" &&
+                              (
+                                  (_meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT CẤP 1', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";") && 'PHÊ DUYỆT CẤP 1'.Value = "TỪ CHỐI") ||
+                                  (_meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT CẤP 2', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";") && 'PHÊ DUYỆT CẤP 2'.Value = "TỪ CHỐI")
+                              )
                           )
                       )
                   )
@@ -3778,7 +3793,7 @@ Screens:
                       (
                           drpTrangThai_1.Selected.Value = "CHỜ DUYỆT" &&
                           !varDangDuyetDC &&
-                          (IsBlank(EmailUser) || EmailUser in NguoiDuyetTiepTheo)
+                          (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in NguoiDuyetTiepTheo)
                       )
                       ||
                       (
@@ -4078,7 +4093,10 @@ Screens:
             Size: =13
             Text: ="✅"&"DUYỆT TẤT CẢ PHIẾU "&Upper(varSelectedTab)
             Visible: |-
-              =drpTrangThai_1.Selected.Value = "CHỜ DUYỆT" && 
+              =!IsBlank(EmailUser) &&
+              EmailUser <> "no-email-blocked@invalid.seazen.local" &&
+              !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"]) &&
+              drpTrangThai_1.Selected.Value = "CHỜ DUYỆT" && 
               (
                   (varSelectedTab = "NGHỈ PHÉP" && CountRows(galNghiPhep_1.AllItems) > 0) ||
                   (varSelectedTab = "NGHỈ VIỆC" && CountRows(galNghiViec_1.AllItems) > 0) ||
@@ -4191,7 +4209,7 @@ Screens:
                       Count: CountRows(
                           Filter(
                               Filter('APP CHẤM CÔNG - ĐĂNG KÝ NGHỈ PHÉP/NGHỈ OFF', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"),
-                              IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO'
+                              !IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO'
                           )
                       )
                   },
@@ -4201,7 +4219,7 @@ Screens:
                       Count: CountRows(
                           Filter(
                               Filter('APP CHẤM CÔNG - ĐĂNG KÍ NGHỈ VIỆC', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"),
-                              IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO'
+                              !IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO'
                           )
                       )
                   },
@@ -4211,7 +4229,7 @@ Screens:
                       Count: CountRows(
                           Filter(
                               Filter('APP CHẤM CÔNG - ĐĂNG KÝ TĂNG CA', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"),
-                              IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO'
+                              !IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO'
                           )
                       )
                   },
@@ -4221,7 +4239,7 @@ Screens:
                       Count: CountRows(
                           Filter(
                               Filter('APP CHẤM CÔNG - ĐĂNG KÝ CÔNG TÁC', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"),
-                              IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO'
+                              !IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO'
                           )
                       )
                   },
@@ -4231,7 +4249,7 @@ Screens:
                       Count: CountRows(
                           Filter(
                               Filter('APP CHẤM CÔNG - ĐĂNG KÝ VÀO TRỄ/RA SỚM', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"),
-                              IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO'
+                              !IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO'
                           )
                       )
                   },
@@ -4245,7 +4263,7 @@ Screens:
                                   'THỜI GIAN' >= DateAdd(Today(), -30, TimeUnit.Days)
                               ),
                               'TRẠNG THÁI DUYỆT'.Value = "CHỜ DUYỆT" &&
-                              (IsBlank(EmailUser) || EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
+                              (!IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')
                           )
                       )
                   },
@@ -4255,7 +4273,7 @@ Screens:
                       Count: CountRows(
                           Filter(
                               Filter('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỀU CHUYỂN', TrangThai.Value = "CHỜ DUYỆT"),
-                              IsBlank(EmailUser) || EmailUser in NguoiDuyetTiepTheo
+                              !IsBlank(EmailUser) && EmailUser <> "no-email-blocked@invalid.seazen.local" && EmailUser in NguoiDuyetTiepTheo
                           )
                       )
                   }
@@ -5304,8 +5322,12 @@ Screens:
                   OnSelect: |-
                     =// Đóng popup ngay lập tức, KHÔNG bật varIsLoading để người duyệt thao tác tiếp mượt mà
                     UpdateContext({varShowPopupDuyetAll: false});
-
                     If(
+                        IsBlank(EmailUser) ||
+                        EmailUser = "no-email-blocked@invalid.seazen.local" ||
+                        _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"],
+                        Notify("Tài khoản không có thẩm quyền hoặc chưa có email duyệt!", NotificationType.Error, 3000);
+                        UpdateContext({varShowPopupDuyetAll: false}),
                         varLoaiDuyetAll = "THEO_LOAI",
                         // ============================================================
                         // TRƯỜNG HỢP A: DUYỆT NGẦM THEO LOẠI ĐƠN ĐANG CHỌN

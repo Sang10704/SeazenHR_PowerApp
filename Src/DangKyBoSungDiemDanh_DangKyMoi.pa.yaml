@@ -11,7 +11,9 @@ Screens:
     Properties:
       Fill: =RGBA(237, 237, 237, 1)
       LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
-      OnVisible: =SetFocus(Button20)
+      OnVisible: |-
+        =Set(varIsLoading, false);
+        SetFocus(Button20)
     Children:
       - CanvasB4_1:
           Control: FluidGrid@2.3.1
@@ -778,6 +780,9 @@ Screens:
             BorderColor: =RGBA(0, 0, 0, 0)
             Color: =RGBA(255, 255, 255, 1)
             DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(255, 255, 255, 1)
+            DisabledFill: =RGBA(148, 163, 184, 1)
+            DisplayMode: =If(varIsLoading, DisplayMode.Disabled, DisplayMode.Edit)
             Fill: =RGBA(9, 33, 98, 1)
             FocusedBorderColor: =ColorFade(Self.Fill, 75%)
             Font: =Font.Arial
@@ -786,8 +791,188 @@ Screens:
             HoverBorderColor: =RGBA(0, 0, 0, 0)
             HoverColor: =RGBA(210, 210, 210, 1)
             HoverFill: =RGBA(9, 33, 98, 1)
-            OnSelect: "=// ============================================\r\n// 1. KIỂM TRA ĐẦY ĐỦ THÔNG TIN BẮT BUỘC & TỆP ĐÍNH KÈM (VALIDATE)\r\n// ============================================\r\nIf(\r\n    // Kiểm tra các trường bắt buộc & bắt buộc phải có ảnh/tệp đính kèm\r\n    IsBlank(ComboBoxTenMucTieu.Selected) || \r\n    IsBlank(DatePicker_Ngay.SelectedDate) ||\r\n    (RadioLoaiDangKy.Selected.Value = \"VÀO CA\" && IsBlank(TextInputLyDoDangKyDiemDanh.Text)) ||\r\n    IsEmpty(DataCardValue4.Attachments), // \U0001F7E2 BẮT BUỘC PHẢI CÓ ĐÍNH KÈM\r\n    \r\n    Notify(\"Vui lòng điền đầy đủ các thông tin bắt buộc (*) và tải lên hình ảnh đính kèm minh chứng!\", NotificationType.Error),\r\n\r\n    // 2. GIỚI HẠN TỐI ĐA 3 LẦN BỔ SUNG / 1 THÁNG\r\n    CountIf(\r\n        'APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG',\r\n        'SỐ HIỆU' = _userRecord.MSNV.Value And\r\n        'THỜI GIAN' >= Date(Year(DatePicker_Ngay.SelectedDate), Month(DatePicker_Ngay.SelectedDate), 1) And // Từ ngày 1 của tháng\r\n        'THỜI GIAN' < Date(Year(DatePicker_Ngay.SelectedDate), Month(DatePicker_Ngay.SelectedDate) + 1, 1) And // Đến trước ngày 1 của tháng sau\r\n        'TRẠNG THÁI DUYỆT'.Value <> \"TỪ CHỐI\" And\r\n        'TRẠNG THÁI DUYỆT'.Value <> \"ĐÃ HỦY\"\r\n    ) >= 3,\r\n    \r\n    Notify(\"Lỗi: Bạn đã vượt quá số lần đăng ký bổ sung điểm danh (tối đa 3 lần/tháng). Không thể nộp thêm!\", NotificationType.Error),\r\n    \r\n    // ============================================\r\n    // 2. NẾU ĐỦ THÔNG TIN & ĐÍNH KÈM -> TIẾN HÀNH LƯU\r\n    // ============================================\r\n    Set(varIsLoading, true);\r\n    \r\n    // --- LƯU BƯỚC A: GHI NHẬN LOG ĐỂ NHÂN VIÊN TIẾP TỤC CHẤM CÔNG ---\r\n    UpdateContext({\r\n        varNewLog: Patch(\r\n            'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', \r\n            Defaults('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT'),\r\n            {\r\n                'ĐĂNG KÝ BỔ SUNG': { Value: \"CÁ NHÂN ĐĂNG KÝ\" }, \r\n                'TRẠNG THÁI': { \r\n                    Value: If(RadioLoaiDangKy.Selected.Value = \"VÀO CA\", \"CHECK-IN\", \"CHECK-OUT\") \r\n                },\r\n                'SỐ HIỆU': _userRecord.MSNV.Value,\r\n                'HỌ VÀ TÊN': _userRecord.'HỌ VÀ TÊN'.Value,\r\n                'TRONG BÁN KÍNH': \"0\",\r\n                'MỤC TIÊU': ComboBoxTenMucTieu.Selected.TenMucTieu,\r\n                'THỜI GIAN': DatePicker_Ngay.SelectedDate + Time(Value(Dropdown_Gio.Selected.Value), Value(Dropdown_Phut.Selected.Value), 0)\r\n            }\r\n        )\r\n    });\r\n\r\n    // --- LƯU BƯỚC B: TÍNH TOÁN CẤP DUYỆT THEO VAI TRÒ ---\r\n    UpdateContext({\r\n        // CẤP 1\r\n        varCap1: Switch(\r\n            _userRecord.SecurityRole,\r\n            \"NhanVien\", _userRecord.EmailCHD.Value,\r\n            \"NhanVienMTL\", _userRecord.EmailCHD.Value,\r\n            \"CaTruong\", _userRecord.EmailCHD.Value,\r\n            \r\n            \"DoiTruong\", _userRecord.EmailQLKV.Value,\r\n            \"DoiPho\", _userRecord.EmailQLKV.Value,\r\n            \r\n            \"QLKV\", If(IsBlank(_userRecord.EmailCHD.Value), \"toan.do@seazen.com.vn\", _userRecord.EmailCHD.Value),\r\n            \"VanPhong\", If(IsBlank(_userRecord.EmailCHD.Value), \"toan.do@seazen.com.vn\", _userRecord.EmailCHD.Value),\r\n            \r\n            \"TBP\", _userRecord.EmailQLKV.Value,\r\n            \r\n            _userRecord.EmailCHD.Value\r\n        ),\r\n        \r\n        // CẤP 2\r\n        varCap2: Switch(\r\n            _userRecord.SecurityRole,\r\n            \"NhanVien\", _userRecord.EmailQLKV.Value,\r\n            \"NhanVienMTL\", _userRecord.EmailQLKV.Value,\r\n            \"CaTruong\", _userRecord.EmailQLKV.Value,\r\n            \r\n            \"DoiTruong\", \"nguyen.dang@seazen.com.vn\",\r\n            \"DoiPho\", \"nguyen.dang@seazen.com.vn\",\r\n            \r\n            \"QLKV\", Blank(),\r\n            \"VanPhong\", Blank(),\r\n            \r\n            \"TBP\", \"toan.do@seazen.com.vn\",\r\n            \r\n            Blank()\r\n        )\r\n    });\r\n\r\n    // --- LƯU BƯỚC C: LƯU ĐƠN ĐĂNG KÝ BỔ SUNG ĐIỂM DANH ---\r\n    Patch(\r\n        'APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG', \r\n        Defaults('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG'),\r\n        {\r\n            'ĐĂNG KÝ BỔ SUNG': { Value: \"CÁ NHÂN ĐĂNG KÝ\" },\r\n            'TRẠNG THÁI': { \r\n                Value: If(RadioLoaiDangKy.Selected.Value = \"VÀO CA\", \"CHECK-IN\", \"CHECK-OUT\") \r\n            },\r\n            'SỐ HIỆU': _userRecord.MSNV.Value,\r\n            'HỌ VÀ TÊN': _userRecord.'HỌ VÀ TÊN'.Value,\r\n            'TRONG BÁN KÍNH': \"0\",\r\n            'MỤC TIÊU': ComboBoxTenMucTieu.Selected.TenMucTieu,\r\n            'THỜI GIAN': DatePicker_Ngay.SelectedDate + Time(Value(Dropdown_Gio.Selected.Value), Value(Dropdown_Phut.Selected.Value), 0),\r\n            'LÝ DO': TextInputLyDoDangKyDiemDanh.Text,\r\n            'GHI CHÚ': TextInput1_1.Text,\r\n            'EMAIL NHẬN THÔNG BÁO': TextInput1_2.Text,\r\n            \r\n            // LƯU LẠI LOG ID ĐỂ PHỤC VỤ VIỆC XÓA NẾU BỊ TỪ CHỐI\r\n            LOG_ID: Text(varNewLog.ID),\r\n            \r\n            // THIẾT LẬP CẤP DUYỆT\r\n            'NGƯỜI DUYỆT CẤP 1': varCap1,\r\n            'PHÊ DUYỆT CẤP 1': If(IsBlank(varCap1), Blank(), {Value: \"CHỜ DUYỆT\"}),\r\n            \r\n            'NGƯỜI DUYỆT CẤP 2': varCap2,\r\n            'PHÊ DUYỆT CẤP 2': If(IsBlank(varCap2), Blank(), {Value: \"CHỜ DUYỆT\"}),\r\n            \r\n            'NGƯỜI DUYỆT TIẾP THEO': If(!IsBlank(varCap1), varCap1, varCap2),\r\n            'TRẠNG THÁI DUYỆT': {Value: \"CHỜ DUYỆT\"}\r\n        },\r\n        Form1_5.Updates\r\n    ); \r\n    \r\n    /*\r\n    //======THÔNG BÁO HỆ THỐNG DÀNH CHO CÁ NHÂN NHÂN VIÊN CÓ ĐƠN NÀY=======\r\n    Patch(\r\n        'APP CHẤM CÔNG - THÔNG BÁO',\r\n        Defaults('APP CHẤM CÔNG - THÔNG BÁO'),\r\n        {\r\n            Title: \"Đơn đăng kí điểm danh bổ sung của bạn đang chờ duyệt\",\r\n            \r\n            // Sửa lại cách hành văn để nói chuyện trực tiếp với nhân viên:\r\n            NoiDung: \"Chào \" & _userRecord.'HỌ VÀ TÊN'.Value & \", đơn đăng kí điểm danh bổ sung của bạn đã được hệ thống tiếp nhận thành công và đang trong trạng thái chờ Quản lý phê duyệt.\",\r\n            \r\n            NguoiNhan: _userRecord.MSNV.Value,\r\n            LoaiThongBao: { Value: \"Cá nhân\" },\r\n            LoaiDon: { Value: \"Điểm danh bổ sung\" }\r\n        }\r\n    );*/\r\n\r\n    // ============================================\r\n    // 3. RESET CÁC CONTROL VÀ QUAY LẠI\r\n    // ============================================\r\n    Reset(RadioLoaiDangKy);\r\n    Reset(ComboBoxTenMucTieu);\r\n    Reset(DatePicker_Ngay);\r\n    Reset(Dropdown_Gio);\r\n    Reset(Dropdown_Phut);\r\n    Reset(TextInputLyDoDangKyDiemDanh);\r\n    Reset(TextInput1_1);\r\n    Reset(TextInput1_2);\r\n\r\n    Notify(\"Đã gửi đăng ký bổ sung điểm danh thành công!\", NotificationType.Success);\r\n    Set(varIsLoading, false);\r\n    Back()\r\n)"
-            PressedBorderColor: =
+            OnSelect: |-
+              =// ============================================
+              // 0. CHẶN DOUBLE-TAP (RE-ENTRY) & KIỂM TRA DỮ LIỆU ĐẦU VÀO TRƯỚC KHI TÍNH NGÀY GIỜ
+              // ============================================
+              If(
+                  !varIsLoading,
+                  If(
+                      // Kiểm tra các trường bắt buộc & bắt buộc phải có ảnh/tệp đính kèm
+                      IsBlank(ComboBoxTenMucTieu.Selected) ||
+                      IsBlank(DatePicker_Ngay.SelectedDate) ||
+                      (RadioLoaiDangKy.Selected.Value = "VÀO CA" && IsBlank(TextInputLyDoDangKyDiemDanh.Text)) ||
+                      IsEmpty(DataCardValue4.Attachments),
+                      Notify("Vui lòng điền đầy đủ các thông tin bắt buộc (*) và tải lên hình ảnh đính kèm minh chứng!", NotificationType.Error),
+
+                      UpdateContext({
+                          locRegDt: DatePicker_Ngay.SelectedDate + Time(Value(Dropdown_Gio.Selected.Value), Value(Dropdown_Phut.Selected.Value), 0),
+                          locRegType: If(RadioLoaiDangKy.Selected.Value = "VÀO CA", "CHECK-IN", "CHECK-OUT"),
+                          locRegMonthStart: Date(Year(DatePicker_Ngay.SelectedDate), Month(DatePicker_Ngay.SelectedDate), 1),
+                          locRegMonthEnd: DateAdd(Date(Year(DatePicker_Ngay.SelectedDate), Month(DatePicker_Ngay.SelectedDate), 1), 1, TimeUnit.Months)
+                      });
+                      UpdateContext({
+                          locRegDupFrom: DateAdd(locRegDt, -15, TimeUnit.Minutes),
+                          locRegDupTo: DateAdd(locRegDt, 15, TimeUnit.Minutes)
+                      });
+
+                      // ============================================
+                      // 1. CHẶN GIỜ TƯƠNG LAI, CHỐNG TRÙNG & GIỚI HẠN 3 LẦN/THÁNG (100% DELEGABLE)
+                      // ============================================
+                      If(
+                          // Chặn đăng ký bổ sung cho thời điểm trong tương lai (tránh bẫy log tương lai làm kẹt nút chấm công)
+                          locRegDt > DateAdd(Now(), 5, TimeUnit.Minutes),
+                          Notify("Không thể đăng ký bổ sung điểm danh cho thời điểm trong tương lai (" & Text(locRegDt, "HH:mm dd/mm/yyyy") & "). Vui lòng kiểm tra lại ngày và giờ!", NotificationType.Error),
+
+                          // Chặn nộp trùng nếu đã có lượt chấm cùng loại trong vòng ±15 phút
+                          !IsBlank(
+                              LookUp(
+                                  Filter(
+                                      'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',
+                                      'SỐ HIỆU' = _userRecord.MSNV.Value And
+                                      'THỜI GIAN' >= locRegDupFrom And
+                                      'THỜI GIAN' <= locRegDupTo
+                                  ),
+                                  'TRẠNG THÁI'.Value = locRegType
+                              )
+                          ),
+                          Notify("Đã tồn tại lượt " & locRegType & " quanh mốc " & Text(locRegDt, "HH:mm dd/mm/yyyy") & " (trong vòng ±15 phút). Không thể nộp trùng!", NotificationType.Warning),
+
+                          // GIỚI HẠN TỐI ĐA 3 LẦN BỔ SUNG / 1 THÁNG (100% delegable: lọc theo SỐ HIỆU + THỜI GIAN trước, lọc trạng thái trên RAM)
+                          With(
+                              {
+                                  _dsThang: Filter(
+                                      'APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG',
+                                      'SỐ HIỆU' = _userRecord.MSNV.Value And
+                                      'THỜI GIAN' >= locRegMonthStart And
+                                      'THỜI GIAN' < locRegMonthEnd
+                                  )
+                              },
+                              CountIf(
+                                  _dsThang,
+                                  'TRẠNG THÁI DUYỆT'.Value <> "TỪ CHỐI" And
+                                  'TRẠNG THÁI DUYỆT'.Value <> "ĐÃ HỦY"
+                              )
+                          ) >= 3,
+                          Notify("Lỗi: Bạn đã vượt quá số lần đăng ký bổ sung điểm danh (tối đa 3 lần/tháng). Không thể nộp thêm!", NotificationType.Error),
+
+                          // ============================================
+                          // 2. NẾU ĐỦ THÔNG TIN & ĐÍNH KÈM -> TIẾN HÀNH LƯU (CÓ KHÓA LOADING & ROLLBACK NẾU LỖI)
+                          // ============================================
+                          Set(varIsLoading, true);
+
+                          // --- LƯU BƯỚC A: GHI NHẬN LOG ĐỂ NHÂN VIÊN TIẾP TỤC CHẤM CÔNG ---
+                          UpdateContext({
+                              varNewLog: IfError(
+                                  Patch(
+                                      'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',
+                                      Defaults('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT'),
+                                      {
+                                          'ĐĂNG KÝ BỔ SUNG': { Value: "CÁ NHÂN ĐĂNG KÝ" },
+                                          'TRẠNG THÁI': { Value: locRegType },
+                                          'SỐ HIỆU': _userRecord.MSNV.Value,
+                                          'HỌ VÀ TÊN': _userRecord.'HỌ VÀ TÊN'.Value,
+                                          'TRONG BÁN KÍNH': "0",
+                                          'MỤC TIÊU': ComboBoxTenMucTieu.Selected.TenMucTieu,
+                                          'THỜI GIAN': locRegDt
+                                      }
+                                  ),
+                                  Blank()
+                              )
+                          });
+
+                          If(
+                              IsBlank(varNewLog) || IsBlank(varNewLog.ID),
+                              Set(varIsLoading, false);
+                              Notify("Mạng yếu chưa ghi được lượt chấm công bổ sung. Vui lòng thử lại!", NotificationType.Error),
+
+                              // --- LƯU BƯỚC B: TÍNH TOÁN CẤP DUYỆT THEO VAI TRÒ (GIỮ NGUYÊN 100%) ---
+                              UpdateContext({
+                                  varCap1: Switch(
+                                      _userRecord.SecurityRole,
+                                      "NhanVien", _userRecord.EmailCHD.Value,
+                                      "NhanVienMTL", _userRecord.EmailCHD.Value,
+                                      "CaTruong", _userRecord.EmailCHD.Value,
+                                      "DoiTruong", _userRecord.EmailQLKV.Value,
+                                      "DoiPho", _userRecord.EmailQLKV.Value,
+                                      "QLKV", If(IsBlank(_userRecord.EmailCHD.Value), "toan.do@seazen.com.vn", _userRecord.EmailCHD.Value),
+                                      "VanPhong", If(IsBlank(_userRecord.EmailCHD.Value), "toan.do@seazen.com.vn", _userRecord.EmailCHD.Value),
+                                      "TBP", _userRecord.EmailQLKV.Value,
+                                      _userRecord.EmailCHD.Value
+                                  ),
+                                  varCap2: Switch(
+                                      _userRecord.SecurityRole,
+                                      "NhanVien", _userRecord.EmailQLKV.Value,
+                                      "NhanVienMTL", _userRecord.EmailQLKV.Value,
+                                      "CaTruong", _userRecord.EmailQLKV.Value,
+                                      "DoiTruong", "nguyen.dang@seazen.com.vn",
+                                      "DoiPho", "nguyen.dang@seazen.com.vn",
+                                      "QLKV", Blank(),
+                                      "VanPhong", Blank(),
+                                      "TBP", "toan.do@seazen.com.vn",
+                                      Blank()
+                                  )
+                              });
+
+                              // --- LƯU BƯỚC C: LƯU ĐƠN ĐĂNG KÝ BỔ SUNG ĐIỂM DANH (NẾU LỖI TỰ XÓA LOG MỒ CÔI) ---
+                              UpdateContext({
+                                  varNewReq: IfError(
+                                      Patch(
+                                          'APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG',
+                                          Defaults('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG'),
+                                          {
+                                              'ĐĂNG KÝ BỔ SUNG': { Value: "CÁ NHÂN ĐĂNG KÝ" },
+                                              'TRẠNG THÁI': { Value: locRegType },
+                                              'SỐ HIỆU': _userRecord.MSNV.Value,
+                                              'HỌ VÀ TÊN': _userRecord.'HỌ VÀ TÊN'.Value,
+                                              'TRONG BÁN KÍNH': "0",
+                                              'MỤC TIÊU': ComboBoxTenMucTieu.Selected.TenMucTieu,
+                                              'THỜI GIAN': locRegDt,
+                                              'LÝ DO': TextInputLyDoDangKyDiemDanh.Text,
+                                              'GHI CHÚ': TextInput1_1.Text,
+                                              'EMAIL NHẬN THÔNG BÁO': TextInput1_2.Text,
+                                              LOG_ID: Text(varNewLog.ID),
+                                              'NGƯỜI DUYỆT CẤP 1': varCap1,
+                                              'PHÊ DUYỆT CẤP 1': If(IsBlank(varCap1), Blank(), { Value: "CHỜ DUYỆT" }),
+                                              'NGƯỜI DUYỆT CẤP 2': varCap2,
+                                              'PHÊ DUYỆT CẤP 2': If(IsBlank(varCap2), Blank(), { Value: "CHỜ DUYỆT" }),
+                                              'NGƯỜI DUYỆT TIẾP THEO': If(!IsBlank(varCap1), varCap1, varCap2),
+                                              'TRẠNG THÁI DUYỆT': { Value: "CHỜ DUYỆT" }
+                                          },
+                                          Form1_5.Updates
+                                      ),
+                                      Blank()
+                                  )
+                              });
+
+                              If(
+                                  IsBlank(varNewReq) || IsBlank(varNewReq.ID),
+                                  IfError(Remove('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', varNewLog), false);
+                                  Set(varIsLoading, false);
+                                  Notify("Không gửi được đơn đăng ký bổ sung do lỗi mạng. Hệ thống đã hoàn tác lượt chấm tạm, vui lòng thử lại!", NotificationType.Error),
+
+                                  // ============================================
+                                  // 3. RESET CÁC CONTROL VÀ QUAY LẠI
+                                  // ============================================
+                                  Reset(RadioLoaiDangKy);
+                                  Reset(ComboBoxTenMucTieu);
+                                  Reset(DatePicker_Ngay);
+                                  Reset(Dropdown_Gio);
+                                  Reset(Dropdown_Phut);
+                                  Reset(TextInputLyDoDangKyDiemDanh);
+                                  Reset(TextInput1_1);
+                                  Reset(TextInput1_2);
+                                  ResetForm(Form1_5);
+
+                                  Notify("Đã gửi đăng ký bổ sung điểm danh thành công!", NotificationType.Success);
+                                  Set(varIsLoading, false);
+                                  Back()
+                              )
+                          )
+                      )
+                  )
+              )
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
             PressedColor: =RGBA(121, 121, 121, 1)
             PressedFill: =RGBA(9, 33, 98, 1)
             RadiusBottomLeft: =30

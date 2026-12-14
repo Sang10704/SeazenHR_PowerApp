@@ -9,468 +9,607 @@
 Screens:
   DangKyPhanAnh_LichSu:
     Properties:
-      Fill: =RGBA(237, 237, 237, 1)
-      LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
+      Fill: =RGBA(241, 245, 249, 1)
+      LoadingSpinner: =LoadingSpinner.Data
+      LoadingSpinnerColor: =RGBA(9, 33, 98, 1)
+      OnVisible: |-
+        =UpdateContext({
+            locPAL_Filter: "ALL",
+            varPAL_ShowChat: false,
+            varPAL_ShowPhoto: false,
+            varPAL_ShowAddAtt: false,
+            varPAL_Selected: Blank(),
+            varPAL_AttachList: Blank(),
+            varPAL_ImgIdx: 1,
+            locPAL_Sending: false
+        });
+        Refresh('APP CHẤM CÔNG - PHẢN ÁNH')
     Children:
-      - Button14_9:
+      - PAL_TopPanelBg:
           Control: Classic/Button@2.2.0
           Properties:
+            Align: =Align.Center
             BorderColor: =RGBA(0, 0, 0, 0)
-            Color: =RGBA(31, 31, 31, 1)
+            BorderThickness: =0
+            Color: =RGBA(15, 23, 42, 1)
             DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(15, 23, 42, 1)
             DisabledFill: =RGBA(255, 255, 255, 1)
             DisplayMode: =DisplayMode.Disabled
             Fill: =RGBA(255, 255, 255, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
             Font: =Font.'Segoe UI'
-            Height: =152
+            FontWeight: =FontWeight.Bold
+            Height: =222
             HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =
-            PressedBorderColor: =
-            PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =
-            RadiusBottomLeft: =45
-            RadiusBottomRight: =45
-            RadiusTopLeft: =45
-            RadiusTopRight: =45
-            Text: =
+            HoverColor: =RGBA(15, 23, 42, 1)
+            HoverFill: =RGBA(255, 255, 255, 1)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(15, 23, 42, 1)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            RadiusBottomLeft: =24
+            RadiusBottomRight: =24
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =12
+            Text: =""
             Width: =640
-      - RectQuickActionBar1_19:
+            X: =0
+            Y: =0
+      - PAL_HeaderBg:
           Control: Rectangle@2.3.0
           Properties:
             BorderColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(56, 0, 209, 1)
+            DisplayMode: =DisplayMode.View
             Fill: =RGBA(56, 0, 209, 1)
+            FocusedBorderThickness: =0
             Height: =85
+            HoverFill: =RGBA(56, 0, 209, 1)
+            PressedFill: =RGBA(56, 0, 209, 1)
             Width: =Parent.Width
-      - Label4_63:
-          Control: Label@2.5.1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(202, 202, 202, 1)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Bold
-            Height: =61
-            HoverColor: =RGBA(202, 202, 202, 1)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            OnSelect: =Back()
-            PaddingLeft: =40
-            Text: ="ĐĂNG KÝ PHẢN ÁNH"
-            Width: =598
-            Y: =10
-      - Icon14_17:
+            X: =0
+            Y: =0
+      - PAL_HeaderBackIcon:
           Control: Classic/Icon@2.5.0
           Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            BorderThickness: =1
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
             Color: =RGBA(255, 255, 255, 1)
             DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledColor: =RGBA(255, 255, 255, 1)
             DisabledFill: =RGBA(0, 0, 0, 0)
             DisplayMode: =DisplayMode.View
             FocusedBorderThickness: =0
-            Height: =20
+            Height: =22
             HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverColor: =RGBA(255, 255, 255, 1)
             HoverFill: =RGBA(0, 0, 0, 0)
             Icon: =Icon.ChevronLeft
             PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedColor: =RGBA(255, 255, 255, 1)
             PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =20
-            X: =9
-            Y: =30
-      - Button17_29:
+            Width: =22
+            X: =12
+            Y: =31
+      - PAL_HeaderBackBtn:
           Control: Classic/Button@2.2.0
           Properties:
+            Align: =Align.Left
             BorderColor: =RGBA(0, 0, 0, 0)
-            Color: =RGBA(9, 33, 98, 1)
+            BorderThickness: =0
+            Color: =RGBA(255, 255, 255, 1)
             DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(202, 202, 202, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
             Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
-            Height: =67
+            Height: =85
             HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =
-            PressedBorderColor: =
-            PressedColor: =RGBA(9, 33, 98, 1)
-            PressedFill: =
+            HoverColor: =RGBA(220, 226, 255, 1)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Back()
+            PaddingLeft: =42
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(185, 196, 255, 1)
+            PressedFill: =RGBA(0, 0, 0, 0)
             RadiusBottomLeft: =0
             RadiusBottomRight: =0
             RadiusTopLeft: =0
             RadiusTopRight: =0
             Size: =20
-            Text: ="Lịch sử phản ánh của bạn"
-            Width: =640
-            Y: =81
-      - Icon18_32:
+            Text: ="PHẢN ÁNH & HỖ TRỢ"
+            Width: =540
+            X: =0
+            Y: =0
+      - PAL_HeaderRefreshIcon:
           Control: Classic/Icon@2.5.0
           Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            Color: =RGBA(9, 33, 98, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(9, 33, 98, 1)
-            DisabledFill: =RGBA(9, 33, 98, 1)
-            DisplayMode: =DisplayMode.Disabled
-            Fill: =RGBA(9, 33, 98, 1)
-            FocusedBorderThickness: =4
-            Height: =4
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            Icon: =Icon.HorizontalLine
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =305
-            X: =165
-            Y: =148
-      - Button18_33:
-          Control: Classic/Button@2.2.0
-          Properties:
             BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
             Color: =RGBA(255, 255, 255, 1)
             DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            Fill: =RGBA(9, 33, 98, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-            Font: =Font.Arial
-            FontWeight: =FontWeight.Bold
-            Height: =61
+            DisabledColor: =RGBA(255, 255, 255, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =DisplayMode.View
+            FocusedBorderThickness: =0
+            Height: =26
             HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(210, 210, 210, 1)
-            HoverFill: =RGBA(9, 33, 98, 1)
-            OnSelect: =Navigate(DangKyPhanAnh_DangKyMoi,ScreenTransition.Fade)
-            PressedBorderColor: =
-            PressedColor: =RGBA(165, 165, 165, 1)
-            PressedFill: =RGBA(9, 33, 98, 1)
-            RadiusBottomLeft: =30
-            RadiusBottomRight: =30
-            RadiusTopLeft: =30
-            RadiusTopRight: =30
-            Size: =18
-            Text: ="ĐĂNG KÝ MỚI"
-            Width: =500
-            X: =67
-            Y: =936
-      - Gallery2_9:
-          Control: Gallery@2.15.0
-          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Reload
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =26
+            X: =592
+            Y: =29
+      - PAL_HeaderRefreshBtn:
+          Control: Classic/Button@2.2.0
           Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            Height: =750
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Color: =RGBA(0, 0, 0, 0)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =85
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(255, 255, 255, 0.12)
+            OnSelect: =Refresh('APP CHẤM CÔNG - PHẢN ÁNH'); Notify("Đã làm mới danh sách phản ánh.", NotificationType.Success, 1500)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(255, 255, 255, 0.22)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =12
+            Text: =""
+            Width: =80
+            X: =560
+            Y: =0
+      - PAL_FltAll:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Center
+            BorderColor: =If(locPAL_Filter = "ALL", RGBA(9, 33, 98, 1), RGBA(203, 213, 225, 1))
+            BorderThickness: =1
+            Color: =If(locPAL_Filter = "ALL", RGBA(255, 255, 255, 1), RGBA(51, 65, 85, 1))
+            DisabledBorderColor: =RGBA(226, 232, 240, 1)
+            DisabledColor: =RGBA(148, 163, 184, 1)
+            DisabledFill: =RGBA(226, 232, 240, 1)
+            Fill: =If(locPAL_Filter = "ALL", RGBA(9, 33, 98, 1), RGBA(255, 255, 255, 1))
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =46
+            HoverBorderColor: =If(locPAL_Filter = "ALL", RGBA(9, 33, 98, 1), RGBA(148, 163, 184, 1))
+            HoverColor: =If(locPAL_Filter = "ALL", RGBA(255, 255, 255, 1), RGBA(15, 23, 42, 1))
+            HoverFill: =If(locPAL_Filter = "ALL", RGBA(15, 45, 122, 1), RGBA(241, 245, 249, 1))
+            OnSelect: |-
+              =UpdateContext({ locPAL_Filter: "ALL" })
+            PressedBorderColor: =If(locPAL_Filter = "ALL", RGBA(9, 33, 98, 1), RGBA(100, 116, 139, 1))
+            PressedColor: =If(locPAL_Filter = "ALL", RGBA(255, 255, 255, 1), RGBA(15, 23, 42, 1))
+            PressedFill: =If(locPAL_Filter = "ALL", RGBA(6, 22, 68, 1), RGBA(226, 232, 240, 1))
+            RadiusBottomLeft: =22
+            RadiusBottomRight: =22
+            RadiusTopLeft: =22
+            RadiusTopRight: =22
+            Size: =15
+            Text: ="Tất cả"
+            Width: =196
+            X: =16
+            Y: =100
+      - PAL_FltOpen:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Center
+            BorderColor: =If(locPAL_Filter = "OPEN", RGBA(9, 33, 98, 1), RGBA(203, 213, 225, 1))
+            BorderThickness: =1
+            Color: =If(locPAL_Filter = "OPEN", RGBA(255, 255, 255, 1), RGBA(51, 65, 85, 1))
+            DisabledBorderColor: =RGBA(226, 232, 240, 1)
+            DisabledColor: =RGBA(148, 163, 184, 1)
+            DisabledFill: =RGBA(226, 232, 240, 1)
+            Fill: =If(locPAL_Filter = "OPEN", RGBA(9, 33, 98, 1), RGBA(255, 255, 255, 1))
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =46
+            HoverBorderColor: =If(locPAL_Filter = "OPEN", RGBA(9, 33, 98, 1), RGBA(148, 163, 184, 1))
+            HoverColor: =If(locPAL_Filter = "OPEN", RGBA(255, 255, 255, 1), RGBA(15, 23, 42, 1))
+            HoverFill: =If(locPAL_Filter = "OPEN", RGBA(15, 45, 122, 1), RGBA(241, 245, 249, 1))
+            OnSelect: |-
+              =UpdateContext({ locPAL_Filter: "OPEN" })
+            PressedBorderColor: =If(locPAL_Filter = "OPEN", RGBA(9, 33, 98, 1), RGBA(100, 116, 139, 1))
+            PressedColor: =If(locPAL_Filter = "OPEN", RGBA(255, 255, 255, 1), RGBA(15, 23, 42, 1))
+            PressedFill: =If(locPAL_Filter = "OPEN", RGBA(6, 22, 68, 1), RGBA(226, 232, 240, 1))
+            RadiusBottomLeft: =22
+            RadiusBottomRight: =22
+            RadiusTopLeft: =22
+            RadiusTopRight: =22
+            Size: =15
+            Text: ="Đang mở"
+            Width: =196
+            X: =222
+            Y: =100
+      - PAL_FltDone:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Center
+            BorderColor: =If(locPAL_Filter = "DONE", RGBA(9, 33, 98, 1), RGBA(203, 213, 225, 1))
+            BorderThickness: =1
+            Color: =If(locPAL_Filter = "DONE", RGBA(255, 255, 255, 1), RGBA(51, 65, 85, 1))
+            DisabledBorderColor: =RGBA(226, 232, 240, 1)
+            DisabledColor: =RGBA(148, 163, 184, 1)
+            DisabledFill: =RGBA(226, 232, 240, 1)
+            Fill: =If(locPAL_Filter = "DONE", RGBA(9, 33, 98, 1), RGBA(255, 255, 255, 1))
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =46
+            HoverBorderColor: =If(locPAL_Filter = "DONE", RGBA(9, 33, 98, 1), RGBA(148, 163, 184, 1))
+            HoverColor: =If(locPAL_Filter = "DONE", RGBA(255, 255, 255, 1), RGBA(15, 23, 42, 1))
+            HoverFill: =If(locPAL_Filter = "DONE", RGBA(15, 45, 122, 1), RGBA(241, 245, 249, 1))
+            OnSelect: |-
+              =UpdateContext({ locPAL_Filter: "DONE" })
+            PressedBorderColor: =If(locPAL_Filter = "DONE", RGBA(9, 33, 98, 1), RGBA(100, 116, 139, 1))
+            PressedColor: =If(locPAL_Filter = "DONE", RGBA(255, 255, 255, 1), RGBA(15, 23, 42, 1))
+            PressedFill: =If(locPAL_Filter = "DONE", RGBA(6, 22, 68, 1), RGBA(226, 232, 240, 1))
+            RadiusBottomLeft: =22
+            RadiusBottomRight: =22
+            RadiusTopLeft: =22
+            RadiusTopRight: =22
+            Size: =15
+            Text: ="Đã xong"
+            Width: =196
+            X: =428
+            Y: =100
+      - PAL_LblCount:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(71, 85, 105, 1)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =48
+            Size: =15
+            Text: ="Lịch sử (" & CountRows(PAL_GalList.AllItems) & " phiếu)"
+            Width: =320
+            X: =20
+            Y: =160
+      - PAL_BtnNew:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(226, 232, 240, 1)
+            DisabledColor: =RGBA(148, 163, 184, 1)
+            DisabledFill: =RGBA(226, 232, 240, 1)
+            Fill: =RGBA(9, 33, 98, 1)
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =48
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(15, 45, 122, 1)
+            OnSelect: =Navigate(DangKyPhanAnh_DangKyMoi, ScreenTransition.Fade)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(6, 22, 68, 1)
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Size: =15
+            Text: ="+ GỬI PHẢN ÁNH MỚI"
+            Width: =260
+            X: =364
+            Y: =160
+      - PAL_LblEmpty:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(100, 116, 139, 1)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            Height: =80
+            Size: =16
+            Text: ="Chưa có phiếu phản ánh nào trong mục này."
+            Visible: =CountRows(PAL_GalList.AllItems) = 0
+            Width: =580
+            X: =30
+            Y: =340
+      - PAL_GalList:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Height: =800
             Items: |-
-              =SortByColumns(
-                  Filter(
-                      'APP CHẤM CÔNG - PHẢN ÁNH',
-                      'MÃ NV' = _userRecord.MSNV.Value,
-                      'Họ và tên' <> "Ẩn danh"   // Thêm dòng này để loại trừ các đơn ẩn danh
-                  ),
-                  "Created", 
-                  SortOrder.Descending
+              =With(
+                  {
+                      _myItems: Sort(Filter('APP CHẤM CÔNG - PHẢN ÁNH', 'MÃ NV' = _userRecord.MSNV.Value), ID, SortOrder.Descending)
+                  },
+                  Sort(
+                      Filter(
+                          _myItems,
+                          !Coalesce(AnDanh, false) &&
+                          'Họ và tên' <> "Ẩn danh" &&
+                          (
+                              locPAL_Filter = "ALL" ||
+                              (locPAL_Filter = "OPEN" && !(TrangThai.Value in ["Approve", "Reject"])) ||
+                              (locPAL_Filter = "DONE" && TrangThai.Value in ["Approve", "Reject"])
+                          )
+                      ),
+                      Modified,
+                      SortOrder.Descending
+                  )
               )
-            TemplateSize: =292
-            Width: =612
-            X: =18
-            Y: =164
+            TemplatePadding: =8
+            TemplateSize: =228
+            Width: =624
+            X: =8
+            Y: =232
           Children:
-            - Button24_12:
+            - PAL_CardBg:
                 Control: Classic/Button@2.2.0
                 Properties:
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  BorderThickness: =0
-                  Color: =RGBA(31, 31, 31, 1)
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  DisabledFill: =RGBA(226, 232, 240, 1)
-                  DisplayMode: =DisplayMode.Disabled
-                  Fill: =RGBA(226, 232, 240, 1)
-                  FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-                  Font: =Font.'Segoe UI'
-                  Height: =272
-                  HoverBorderColor: =RGBA(0, 0, 0, 0)
-                  HoverColor: =RGBA(31, 31, 31, 1)
-                  HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
-                  OnSelect: =Select(Parent)
-                  PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-                  PressedColor: =RGBA(31, 31, 31, 1)
-                  PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-                  RadiusBottomLeft: =20
-                  RadiusBottomRight: =20
-                  RadiusTopLeft: =20
-                  RadiusTopRight: =20
-                  Text: =
-                  Width: =592
-                  Y: =5
-            - Button24_13:
-                Control: Classic/Button@2.2.0
-                Properties:
-                  BorderColor: =RGBA(203, 213, 225, 1)
+                  Align: =Align.Center
+                  BorderColor: =RGBA(226, 232, 240, 1)
                   BorderThickness: =1
-                  Color: =RGBA(31, 31, 31, 1)
-                  DisabledBorderColor: =RGBA(203, 213, 225, 1)
+                  Color: =RGBA(15, 23, 42, 1)
+                  DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                  DisabledColor: =RGBA(15, 23, 42, 1)
                   DisabledFill: =RGBA(255, 255, 255, 1)
                   DisplayMode: =DisplayMode.Disabled
                   Fill: =RGBA(255, 255, 255, 1)
-                  FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                  FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
                   Font: =Font.'Segoe UI'
-                  Height: =270
-                  HoverBorderColor: =RGBA(0, 0, 0, 0)
-                  HoverColor: =RGBA(31, 31, 31, 1)
-                  HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
-                  OnSelect: =Select(Parent)
-                  PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-                  PressedColor: =RGBA(31, 31, 31, 1)
-                  PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-                  RadiusBottomLeft: =20
-                  RadiusBottomRight: =20
-                  RadiusTopLeft: =20
-                  RadiusTopRight: =20
-                  Text: =
-                  Width: =592
-            - Label4_70:
-                Control: Label@2.5.1
+                  FontWeight: =FontWeight.Bold
+                  Height: =216
+                  HoverBorderColor: =RGBA(226, 232, 240, 1)
+                  HoverColor: =RGBA(15, 23, 42, 1)
+                  HoverFill: =RGBA(255, 255, 255, 1)
+                  PressedBorderColor: =RGBA(226, 232, 240, 1)
+                  PressedColor: =RGBA(15, 23, 42, 1)
+                  PressedFill: =RGBA(255, 255, 255, 1)
+                  RadiusBottomLeft: =16
+                  RadiusBottomRight: =16
+                  RadiusTopLeft: =16
+                  RadiusTopRight: =16
+                  Size: =14
+                  Text: =""
+                  Width: =608
+                  X: =0
+                  Y: =0
+            - PAL_CardHtml:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =214
+                  HtmlText: |-
+                    =With(
+                        {
+                            _st: Coalesce(ThisItem.TrangThai.Value, "Pending"),
+                            _rawChat: Trim(Coalesce(ThisItem.LichSuChat, "")),
+                            _noiDung: Trim(Coalesce(ThisItem.NoiDung, "")),
+                            _phanHoi: Trim(Coalesce(ThisItem.PhanHoiHR, "")),
+                            _loai: Coalesce(ThisItem.LoaiPhanAnh.Value, "Phản ánh"),
+                            _timeTxt: If(!IsBlank(ThisItem.Modified), Text(ThisItem.Modified, "dd/mm/yyyy HH:mm"), Text(ThisItem.Created, "dd/mm/yyyy HH:mm")),
+                            _hasAtt: Coalesce(ThisItem.'Has attachments', false)
+                        },
+                        With(
+                            {
+                                _stLabel: Switch(_st, "Approve", "Đã xong", "Đang hỗ trợ", "Đang hỗ trợ", "Reject", "Đã đóng", "Chờ hỗ trợ"),
+                                _stBg: Switch(_st, "Approve", "#DCFCE7", "Đang hỗ trợ", "#DBEAFE", "Reject", "#F1F5F9", "#FEF3C7"),
+                                _stFg: Switch(_st, "Approve", "#15803D", "Đang hỗ trợ", "#1D4ED8", "Reject", "#475569", "#B45309"),
+                                _msgCount: If(!IsBlank(_rawChat), CountRows(Filter(Split(_rawChat, "<<<MSG>>>"), !IsBlank(Trim(Value)))), If(!IsBlank(_phanHoi), 2, 1)),
+                                _lastRaw: If(
+                                    !IsBlank(_rawChat),
+                                    Last(Filter(Split(_rawChat, "<<<MSG>>>"), !IsBlank(Trim(Value)))).Value,
+                                    If(!IsBlank(_phanHoi), "HR||Hỗ trợ|" & _phanHoi, "NV||Bạn|" & _noiDung)
+                                )
+                            },
+                            With(
+                                { _lp: Split(Trim(_lastRaw), "|") },
+                                With(
+                                    {
+                                        _lastRole: Upper(Trim(First(_lp).Value)),
+                                        _lastBody: If(CountRows(_lp) >= 4, Concat(LastN(_lp, CountRows(_lp) - 3), Value, "|"), Trim(_lastRaw))
+                                    },
+                                    With(
+                                        {
+                                            _preview: Substitute(Substitute(If(Len(Trim(_lastBody)) > 95, Left(Trim(_lastBody), 95) & "...", Trim(_lastBody)), "<", "&lt;"), ">", "&gt;"),
+                                            _who: If(_lastRole = "HR", "Hỗ trợ: ", "Bạn: ")
+                                        },
+                                        "<div style='font-family:Segoe UI,sans-serif;padding:16px 18px;'>" &
+                                            "<table style='width:100%;border-collapse:collapse;margin-bottom:10px;'><tr>" &
+                                                "<td style='vertical-align:middle;'>" &
+                                                    "<span style='display:inline-block;background:#EEF2FF;color:#092162;font-weight:700;font-size:18px;padding:4px 12px;border-radius:6px;'>" & _loai & "</span>" &
+                                                    "<span style='color:#64748B;font-size:18px;font-weight:600;margin-left:8px;'>#" & ThisItem.ID & "</span>" &
+                                                "</td>" &
+                                                "<td style='text-align:right;vertical-align:middle;'>" &
+                                                    "<span style='display:inline-block;background:" & _stBg & ";color:" & _stFg & ";font-weight:700;font-size:17.5px;padding:4px 12px;border-radius:999px;'>" & _stLabel & "</span>" &
+                                                "</td>" &
+                                            "</tr></table>" &
+                                            "<div style='font-size:21.5px;color:#0F172A;line-height:1.45;min-height:60px;margin-bottom:10px;'>" &
+                                                "<b style='color:" & If(_lastRole = "HR", "#1D4ED8", "#334155") & ";'>" & _who & "</b>" & _preview &
+                                            "</div>" &
+                                            "<table style='width:100%;border-collapse:collapse;border-top:1px solid #F1F5F9;'><tr>" &
+                                                "<td style='font-size:17.5px;color:#64748B;padding-top:10px;'>" & _timeTxt & " · " & _msgCount & " tin nhắn" & If(_hasAtt, " · Có ảnh", "") & "</td>" &
+                                                "<td style='text-align:right;font-size:18px;font-weight:700;color:#092162;padding-top:10px;'>Mở hội thoại &rsaquo;</td>" &
+                                            "</tr></table>" &
+                                        "</div>"
+                                    )
+                                )
+                            )
+                        )
+                    )
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Width: =608
+                  X: =0
+                  Y: =0
+            - PAL_CardHit:
+                Control: Classic/Button@2.2.0
                 Properties:
                   Align: =Align.Center
                   BorderColor: =RGBA(0, 0, 0, 0)
-                  BorderStyle: =BorderStyle.None
-                  BorderThickness: =2
-                  Color: =RGBA(15, 23, 42, 1)
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  FocusedBorderThickness: =4
-                  Font: =Font.'Segoe UI'
-                  FontWeight: =FontWeight.Bold
-                  Height: =32
-                  PaddingBottom: =0
-                  PaddingLeft: =4
-                  PaddingRight: =4
-                  PaddingTop: =0
-                  Size: =14
-                  Text: =ThisItem.Title
-                  Wrap: =false
-                  X: =16
-                  Y: =10
-            - Icon27_6:
-                Control: Classic/Icon@2.5.0
-                Properties:
-                  BorderColor: =RGBA(109, 109, 109, 1)
-                  Color: =RGBA(149, 149, 149, 1)
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  DisabledColor: =RGBA(220, 220, 220, 1)
-                  DisabledFill: =RGBA(0, 0, 0, 0)
-                  Fill: =RGBA(149, 149, 149, 1)
-                  FocusedBorderThickness: =4
-                  Height: =1
-                  HoverBorderColor: =RGBA(0, 0, 0, 0)
-                  HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-                  HoverFill: =RGBA(0, 0, 0, 0)
-                  Icon: =Icon.HorizontalLine
-                  OnSelect: =Select(Parent)
-                  PressedBorderColor: =RGBA(0, 0, 0, 0)
-                  PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-                  PressedFill: =RGBA(0, 0, 0, 0)
-                  Width: =592
-                  Y: =46
-            - Label15_55:
-                Control: Label@2.5.1
-                Properties:
-                  BorderColor: =RGBA(203, 213, 225, 1)
                   BorderThickness: =1
-                  Color: =RGBA(30, 41, 59, 1)
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  Fill: =RGBA(248, 250, 252, 1)
-                  FocusedBorderThickness: =4
-                  Font: =Font.'Segoe UI'
-                  Height: =72
-                  OnSelect: =Select(Parent)
-                  PaddingBottom: =6
-                  PaddingLeft: =10
-                  PaddingRight: =10
-                  PaddingTop: =6
-                  Size: =12
-                  Text: |-
-                    ="Nội dung: " & ThisItem.NoiDung
-                  VerticalAlign: =VerticalAlign.Top
-                  X: =16
-                  Y: =88
-            - Label15_60:
-                Control: Label@2.5.1
-                Properties:
-                  BorderColor: =RGBA(0, 0, 0, 1)
-                  BorderStyle: =BorderStyle.None
-                  Color: =RGBA(15, 23, 42, 1)
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  FocusedBorderThickness: =4
-                  Font: =Font.'Segoe UI'
-                  FontWeight: =FontWeight.Bold
-                  Height: =28
-                  OnSelect: =Select(Parent)
-                  PaddingBottom: =0
-                  PaddingLeft: =4
-                  PaddingRight: =4
-                  PaddingTop: =0
-                  Size: =12
-                  Text: |-
-                    ="Trạng Thái: " & ThisItem.TrangThai.Value
-                  Width: =280
-                  Wrap: =false
-                  X: =16
-                  Y: =52
-            - Label15_64:
-                Control: Label@2.5.1
-                Properties:
-                  Align: =Align.Right
-                  BorderColor: =RGBA(0, 0, 0, 1)
-                  BorderStyle: =BorderStyle.None
-                  Color: =RGBA(15, 23, 42, 1)
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  DisplayMode: =DisplayMode.Disabled
-                  FocusedBorderThickness: =4
-                  Font: =Font.'Segoe UI'
-                  Height: =28
-                  OnSelect: =Select(Parent)
-                  PaddingBottom: =0
-                  PaddingLeft: =4
-                  PaddingRight: =4
-                  PaddingTop: =0
-                  Size: =11
-                  Text: |-
-                    ="Ngày gửi: " & Text(ThisItem.Created, "dd/mm/yyyy HH:mm")
-                  Width: =276
-                  Wrap: =false
-                  X: =300
-                  Y: =52
-            - Label15_65:
-                Control: Label@2.5.1
-                Properties:
-                  BorderColor: =RGBA(203, 213, 225, 1)
-                  BorderThickness: =1
-                  Color: =RGBA(30, 41, 59, 1)
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  Fill: =RGBA(248, 250, 252, 1)
-                  FocusedBorderThickness: =4
-                  Font: =Font.'Segoe UI'
-                  Height: =72
-                  OnSelect: =Select(Parent)
-                  PaddingBottom: =6
-                  PaddingLeft: =10
-                  PaddingRight: =10
-                  PaddingTop: =6
-                  Size: =12
-                  Text: |-
-                    ="Phản hồi từ HR: " & ThisItem.PhanHoiHR
-                  VerticalAlign: =VerticalAlign.Top
-                  X: =16
-                  Y: =176
-            - Button24_16:
-                Control: Classic/Button@2.2.0
-                Properties:
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Color: =RGBA(31, 31, 31, 1)
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  DisabledFill: =RGBA(255, 255, 255, 1)
+                  Color: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(226, 232, 240, 1)
                   Fill: =RGBA(0, 0, 0, 0)
-                  FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+                  FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
                   Font: =Font.'Segoe UI'
-                  Height: =270
-                  HoverBorderColor: =RGBA(0, 0, 0, 0)
-                  HoverColor: =RGBA(31, 31, 31, 1)
-                  HoverFill: =
+                  FontWeight: =FontWeight.Bold
+                  Height: =216
+                  HoverBorderColor: =RGBA(148, 163, 184, 0.6)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(9, 33, 98, 0.04)
                   OnSelect: |-
-                    =Select(Parent);
-                    UpdateContext({ varShowDetailPopup: true })
-                  PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-                  PressedColor: =RGBA(31, 31, 31, 1)
-                  PressedFill: =
-                  RadiusBottomLeft: =30
-                  RadiusBottomRight: =30
-                  RadiusTopLeft: =30
-                  RadiusTopRight: =30
-                  Text: =
-                  Width: =592
-      - Rectangle12_27:
+                    =UpdateContext({
+                        varPAL_Selected: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = ThisItem.ID),
+                        varPAL_AttachList: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = ThisItem.ID).Attachments,
+                        varPAL_ImgIdx: 1,
+                        varPAL_ShowChat: true,
+                        varPAL_ShowAddAtt: false
+                    });
+                    Reset(PAL_TxtReply)
+                  PressedBorderColor: =RGBA(9, 33, 98, 0.4)
+                  PressedColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(9, 33, 98, 0.09)
+                  RadiusBottomLeft: =16
+                  RadiusBottomRight: =16
+                  RadiusTopLeft: =16
+                  RadiusTopRight: =16
+                  Size: =12
+                  Text: =""
+                  Width: =608
+                  X: =0
+                  Y: =0
+      - PAL_FootBg:
           Control: Rectangle@2.3.0
-          Group: Group19_27
           Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(166, 166, 166, 1)
-            Fill: =RGBA(255, 255, 255, 1)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(255, 200, 61, 1)
-            PressedFill: =RGBA(255, 200, 61, 1)
-            Width: =640
-            Y: =1036
-      - Rectangle5_66:
-          Control: Rectangle@2.3.0
-          Group: Group19_27
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(166, 166, 166, 1)
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderStyle: =BorderStyle.Solid
+            BorderThickness: =1
+            DisabledFill: =RGBA(255, 255, 255, 1)
             DisplayMode: =DisplayMode.View
             Fill: =RGBA(255, 255, 255, 1)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(0, 0, 0, 0)
-            PressedFill: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Height: =100
+            HoverFill: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(255, 255, 255, 1)
             Width: =640
+            X: =0
             Y: =1036
-      - Icon1_66:
-          Control: Classic/Icon@2.5.0
-          Group: Group19_27
+      - PAL_FootActiveTab:
+          Control: Rectangle@2.3.0
           Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderStyle: =BorderStyle.None
+            BorderThickness: =0
+            DisabledFill: =RGBA(237, 237, 237, 0.55)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(237, 237, 237, 0.55)
+            FocusedBorderThickness: =0
+            Height: =100
+            HoverFill: =RGBA(237, 237, 237, 0.55)
+            PressedFill: =RGBA(237, 237, 237, 0.55)
+            Width: =128
+            X: =384
+            Y: =1036
+      - PAL_FootHomeIcon:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
             Color: =RGBA(0, 134, 208, 1)
             DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
+            DisabledColor: =RGBA(0, 134, 208, 1)
             DisabledFill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
+            DisplayMode: =DisplayMode.View
+            FocusedBorderThickness: =0
             Height: =45
             HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            HoverColor: =RGBA(0, 134, 208, 1)
             HoverFill: =RGBA(0, 0, 0, 0)
             Icon: =Icon.Home
-            OnSelect: =Navigate(Login)
             PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
+            PressedColor: =RGBA(0, 134, 208, 1)
             PressedFill: =RGBA(0, 0, 0, 0)
             Width: =45
             X: =43
             Y: =1049
-      - Label10_331:
+      - PAL_FootHomeLbl:
           Control: Label@2.5.1
-          Group: Group19_27
           Properties:
             Align: =Align.Center
             BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
+            Color: =RGBA(15, 23, 42, 1)
+            FocusedBorderThickness: =0
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
             Size: =10
             Text: ="TRANG CHỦ"
             Width: =128
+            X: =0
             Y: =1095
-      - Label10_332:
+      - PAL_FootCalIcon:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(0, 134, 208, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =DisplayMode.View
+            FocusedBorderThickness: =0
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 134, 208, 1)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.CalendarBlank
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 134, 208, 1)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =169
+            Y: =1050
+      - PAL_FootCalLbl:
           Control: Label@2.5.1
-          Group: Group19_27
           Properties:
             Align: =Align.Center
             BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
+            Color: =RGBA(15, 23, 42, 1)
+            FocusedBorderThickness: =0
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
@@ -479,479 +618,1480 @@ Screens:
             Width: =128
             X: =128
             Y: =1095
-      - Label10_333:
+      - PAL_FootProfIcon:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(0, 134, 208, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =DisplayMode.View
+            FocusedBorderThickness: =0
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 134, 208, 1)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Person
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 134, 208, 1)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =297
+            Y: =1050
+      - PAL_FootProfLbl:
           Control: Label@2.5.1
-          Group: Group19_27
           Properties:
             Align: =Align.Center
             BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
+            Color: =RGBA(15, 23, 42, 1)
+            FocusedBorderThickness: =0
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
-            OnSelect: =Navigate(HoSo)
             Size: =10
             Text: ="HỒ SƠ"
             Width: =128
             X: =256
             Y: =1095
-      - Label10_334:
+      - PAL_FootFeedbackIcon:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(0, 134, 208, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =DisplayMode.View
+            FocusedBorderThickness: =0
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 134, 208, 1)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Document
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 134, 208, 1)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =425
+            Y: =1049
+      - PAL_FootFeedbackLbl:
           Control: Label@2.5.1
-          Group: Group19_27
           Properties:
             Align: =Align.Center
             BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
+            Color: =RGBA(15, 23, 42, 1)
+            FocusedBorderThickness: =0
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
-            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
             Size: =10
             Text: ="PHẢN ÁNH"
             Width: =128
             X: =384
             Y: =1095
-      - Label10_335:
+      - PAL_FootBellIcon:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: =RGBA(0, 134, 208, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(0, 134, 208, 1)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            DisplayMode: =DisplayMode.View
+            FocusedBorderThickness: =0
+            Height: =45
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 134, 208, 1)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            Icon: =Icon.Bell
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 134, 208, 1)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            Width: =45
+            X: =553
+            Y: =1049
+      - PAL_FootBellLbl:
           Control: Label@2.5.1
-          Group: Group19_27
           Properties:
             Align: =Align.Center
             BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
+            Color: =RGBA(15, 23, 42, 1)
+            FocusedBorderThickness: =0
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
-            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
             Size: =10
             Text: ="THÔNG BÁO"
             Width: =128
             X: =512
             Y: =1095
-      - Icon10_66:
-          Control: Classic/Icon@2.5.0
-          Group: Group19_27
+      - PAL_FootHomeBtn:
+          Control: Classic/Button@2.2.0
           Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            Color: =RGBA(0, 134, 208, 1)
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Color: =RGBA(0, 0, 0, 0)
             DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Height: =45
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            Icon: =Icon.CalendarBlank
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =45
-            X: =169
-            Y: =1050
-      - Icon11_67:
-          Control: Classic/Icon@2.5.0
-          Group: Group19_27
-          Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            Color: =RGBA(0, 134, 208, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Height: =45
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            Icon: =Icon.Person
-            OnSelect: =Navigate(HoSo)
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =45
-            X: =297
-            Y: =1050
-      - Icon12_66:
-          Control: Classic/Icon@2.5.0
-          Group: Group19_27
-          Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            Color: =RGBA(0, 134, 208, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Height: =45
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            Icon: =Icon.Document
-            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =45
-            X: =425
-            Y: =1049
-      - Icon13_66:
-          Control: Classic/Icon@2.5.0
-          Group: Group19_27
-          Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            Color: =RGBA(0, 134, 208, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Height: =45
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            Icon: =Icon.Bell
-            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =45
-            X: =553
-            Y: =1049
-      - Rectangle6_324:
-          Control: Rectangle@2.3.0
-          Group: Group19_27
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
+            DisabledColor: =RGBA(0, 0, 0, 0)
             DisabledFill: =RGBA(0, 0, 0, 0)
             Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(224, 224, 224, 0.3)
-            OnSelect: =Navigate(CaTrucCaNhan)
-            PressedFill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =100
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Navigate(TrangChu, ScreenTransition.Fade)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =""
+            Width: =128
+            X: =0
+            Y: =1036
+      - PAL_FootCalBtn:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Color: =RGBA(0, 0, 0, 0)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(0, 0, 0, 0)
+            DisabledFill: =RGBA(0, 0, 0, 0)
+            Fill: =RGBA(0, 0, 0, 0)
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =100
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Navigate(CaTrucCaNhan, ScreenTransition.Fade)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =""
             Width: =128
             X: =128
             Y: =1036
-      - Rectangle6_325:
-          Control: Rectangle@2.3.0
-          Group: Group19_27
+      - PAL_FootProfBtn:
+          Control: Classic/Button@2.2.0
           Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Color: =RGBA(0, 0, 0, 0)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(0, 0, 0, 0)
             DisabledFill: =RGBA(0, 0, 0, 0)
             Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(102, 102, 102, 0.07)
-            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
-            PressedFill: =RGBA(255, 255, 255, 1)
-            Width: =128
-            X: =512
-            Y: =1036
-      - Rectangle6_326:
-          Control: Rectangle@2.3.0
-          Group: Group19_27
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(224, 224, 224, 0.3)
-            OnSelect: =Navigate(DangKyPhanAnh_LichSu,ScreenTransition.Cover)
-            PressedFill: =RGBA(255, 255, 255, 1)
-            Width: =128
-            X: =384
-            Y: =1036
-      - Rectangle6_327:
-          Control: Rectangle@2.3.0
-          Group: Group19_27
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(224, 224, 224, 0.3)
-            OnSelect: =Navigate(HoSo)
-            PressedFill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =100
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Navigate(HoSo, ScreenTransition.Fade)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =""
             Width: =128
             X: =256
             Y: =1036
-      - Rectangle6_328:
-          Control: Rectangle@2.3.0
-          Group: Group19_27
+      - PAL_FootBellBtn:
+          Control: Classic/Button@2.2.0
           Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Color: =RGBA(0, 0, 0, 0)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(0, 0, 0, 0)
             DisabledFill: =RGBA(0, 0, 0, 0)
             Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(224, 224, 224, 0.3)
-            OnSelect: =Navigate(TrangChu)
-            PressedFill: =RGBA(255, 255, 255, 1)
+            FocusedBorderColor: =RGBA(0, 0, 0, 0)
+            FocusedBorderThickness: =0
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =100
+            HoverBorderColor: =RGBA(0, 0, 0, 0)
+            HoverColor: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Navigate(ThongBao_LichSu, ScreenTransition.Cover)
+            PressedBorderColor: =RGBA(0, 0, 0, 0)
+            PressedColor: =RGBA(0, 0, 0, 0)
+            PressedFill: =RGBA(0, 0, 0, 0)
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Size: =10
+            Text: =""
             Width: =128
-            X: =1
+            X: =512
             Y: =1036
-      - Active_28:
-          Control: Rectangle@2.3.0
-          Group: Group19_27
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(224, 224, 224, 0.4)
-            DisplayMode: =DisplayMode.View
-            Fill: =RGBA(224, 224, 224, 0.4)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(224, 224, 224, 0.4)
-            PressedFill: =RGBA(224, 224, 224, 0.4)
-            Width: =128
-            X: =384
-            Y: =1036
-      - Rectangle_Backdrop_PA:
-          Control: Rectangle@2.3.0
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            Fill: =RGBA(0, 0, 0, 0.45)
-            Height: =1136
-            OnSelect: |-
-              =UpdateContext({varShowDetailPopup: false})
-            Visible: =varShowDetailPopup
-            Width: =640
-      - Container_Detail_PA:
+      - PAL_SheetChatOverlay:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
           Properties:
-            BorderColor: =RGBA(226, 232, 240, 1)
-            BorderThickness: =1
-            DropShadow: =DropShadow.Bold
-            Fill: =RGBA(255, 255, 255, 1)
-            Height: =724
-            RadiusBottomLeft: =24
-            RadiusBottomRight: =24
-            RadiusTopLeft: =24
-            RadiusTopRight: =24
-            Visible: =varShowDetailPopup
-            Width: =580
-            X: =30
-            Y: =198
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =Parent.Height
+            Visible: =varPAL_ShowChat
+            Width: =Parent.Width
+            X: =0
+            Y: =0
           Children:
-            - RectHeader_Modal_PA:
-                Control: Rectangle@2.3.0
-                Properties:
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Fill: =RGBA(9, 33, 98, 1)
-                  Height: =65
-                  Width: =582
-            - LblTitle_Modal_PA:
-                Control: Label@2.5.1
-                Properties:
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Color: =RGBA(255, 255, 255, 1)
-                  Font: =Font.'Segoe UI'
-                  FontWeight: =FontWeight.Bold
-                  Height: =30
-                  PaddingLeft: =20
-                  Size: =16
-                  Text: ="CHI TIẾT PHẢN ÁNH"
-                  Width: =450
-                  Y: =18
-            - IconClose_Modal_PA:
-                Control: Classic/Icon@2.5.0
-                Properties:
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Color: =RGBA(255, 255, 255, 1)
-                  Height: =28
-                  Icon: =Icon.Cancel
-                  OnSelect: |-
-                    =UpdateContext({varShowDetailPopup: false})
-                  Width: =28
-                  X: =532
-                  Y: =18
-            - BadgeLoaiPhanAnh_PA:
-                Control: Label@2.5.1
-                Properties:
-                  Align: =Align.Center
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Color: =RGBA(9, 33, 98, 1)
-                  Fill: =RGBA(238, 242, 255, 1)
-                  Font: =Font.'Segoe UI'
-                  FontWeight: =FontWeight.Bold
-                  Height: =30
-                  Size: =12
-                  Text: =Coalesce(Gallery2_9.Selected.LoaiPhanAnh.Value, "Phản ánh")
-                  Width: =160
-                  X: =20
-                  Y: =96
-            - LblDetailTime_PA:
-                Control: Label@2.5.1
-                Properties:
-                  Align: =Align.Right
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Color: =RGBA(100, 116, 139, 1)
-                  Font: =Font.'Segoe UI'
-                  FontWeight: =FontWeight.Semibold
-                  Height: =30
-                  PaddingRight: =20
-                  Size: =14
-                  Text: =Text(DateTimeValue(Text(Gallery2_9.Selected.Created)), "dd/mm/yyyy hh:mm")
-                  Width: =240
-                  X: =320
-                  Y: =96
-            - LblDetailStatus_PA:
-                Control: Label@2.5.1
-                Properties:
-                  Align: =Align.Center
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Color: |-
-                    =If(
-                        IsBlank(Gallery2_9.Selected.TrangThai.Value) || Gallery2_9.Selected.TrangThai.Value in ["Pending", "Chờ xử lý"], 
-                        RGBA(180, 83, 9, 1), 
-                        RGBA(22, 101, 52, 1)
-                    )
-                  Fill: |-
-                    =If(
-                        IsBlank(Gallery2_9.Selected.TrangThai.Value) || Gallery2_9.Selected.TrangThai.Value in ["Pending", "Chờ xử lý"], 
-                        RGBA(254, 243, 199, 1), 
-                        RGBA(220, 252, 231, 1)
-                    )
-                  Font: =Font.'Segoe UI'
-                  FontWeight: =FontWeight.Bold
-                  Height: =32
-                  Size: =12
-                  Text: |-
-                    =If(
-                        IsBlank(Gallery2_9.Selected.TrangThai.Value) || Gallery2_9.Selected.TrangThai.Value in ["Pending", "Chờ xử lý"], 
-                        "⏳ Đang chờ phản hồi", 
-                        "✅ Đã có phản hồi"
-                    )
-                  Width: =180
-                  X: =190
-                  Y: =96
-            - LblDetailTitle_PA:
-                Control: Label@2.5.1
-                Properties:
-                  Align: =Align.Center
-                  AutoHeight: =true
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Color: =RGBA(15, 23, 42, 1)
-                  Font: =Font.'Segoe UI'
-                  FontWeight: =FontWeight.Bold
-                  Height: =45
-                  PaddingLeft: =20
-                  Size: =15
-                  Text: |-
-                    ="Tiêu đề: " & Gallery2_9.Selected.Title
-                  VerticalAlign: =VerticalAlign.Top
-                  Width: =540
-                  X: =20
-                  Y: =145
-            - Divider_Modal_PA:
-                Control: Rectangle@2.3.0
-                Properties:
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Fill: =RGBA(226, 232, 240, 1)
-                  Height: =1
-                  Width: =540
-                  X: =20
-                  Y: =205
-            - LblTitle_NoiDung_PA:
-                Control: Label@2.5.1
-                Properties:
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Color: =RGBA(9, 33, 98, 1)
-                  Font: =Font.'Segoe UI'
-                  FontWeight: =FontWeight.Bold
-                  Height: =25
-                  PaddingLeft: =20
-                  Size: =13
-                  Text: ="Nội dung bạn đã phản ánh:"
-                  Width: =540
-                  Y: =223
-            - Txt_NoiDung_View_PA:
-                Control: Classic/TextInput@2.3.2
-                Properties:
-                  BorderColor: =RGBA(203, 213, 225, 1)
-                  BorderThickness: =1
-                  Color: =RGBA(30, 41, 59, 1)
-                  Default: =Gallery2_9.Selected.NoiDung
-                  DisplayMode: =DisplayMode.View
-                  Fill: =RGBA(248, 250, 252, 1)
-                  Font: =Font.'Segoe UI'
-                  Height: =160
-                  Mode: =TextMode.MultiLine
-                  PaddingTop: =10
-                  RadiusBottomLeft: =10
-                  RadiusBottomRight: =10
-                  RadiusTopLeft: =10
-                  RadiusTopRight: =10
-                  Size: =13
-                  Width: =540
-                  X: =20
-                  Y: =258
-            - LblTitle_HR_PA:
-                Control: Label@2.5.1
-                Properties:
-                  BorderColor: =RGBA(0, 0, 0, 0)
-                  Color: =RGBA(9, 33, 98, 1)
-                  Font: =Font.'Segoe UI'
-                  FontWeight: =FontWeight.Bold
-                  Height: =25
-                  PaddingLeft: =20
-                  Size: =13
-                  Text: ="Phản hồi từ Ban Quản lý & Nhân sự (HR):"
-                  Width: =540
-                  Y: =438
-            - Txt_HR_View_PA:
-                Control: Classic/TextInput@2.3.2
-                Properties:
-                  BorderColor: =If(!IsBlank(Gallery2_9.Selected.PhanHoiHR), RGBA(134, 239, 172, 1), RGBA(253, 230, 138, 1))
-                  BorderThickness: =1
-                  Color: =If(!IsBlank(Gallery2_9.Selected.PhanHoiHR), RGBA(20, 83, 45, 1), RGBA(146, 64, 14, 1))
-                  Default: =Coalesce(Gallery2_9.Selected.PhanHoiHR, "⏳ Đơn phản ánh đang được tiếp nhận, Ban Quản lý / Bộ phận Nhân sự sẽ sớm phản hồi câu trả lời tại đây.")
-                  DisplayMode: =DisplayMode.View
-                  Fill: =If(!IsBlank(Gallery2_9.Selected.PhanHoiHR), RGBA(240, 253, 244, 1), RGBA(255, 251, 235, 1))
-                  Font: =Font.'Segoe UI'
-                  Height: =150
-                  Mode: =TextMode.MultiLine
-                  PaddingTop: =10
-                  RadiusBottomLeft: =10
-                  RadiusBottomRight: =10
-                  RadiusTopLeft: =10
-                  RadiusTopRight: =10
-                  Size: =13
-                  Width: =540
-                  X: =20
-                  Y: =473
-            - BtnClose_Modal_PA:
+            - PAL_SheetBackdrop:
                 Control: Classic/Button@2.2.0
                 Properties:
+                  Align: =Align.Center
                   BorderColor: =RGBA(0, 0, 0, 0)
-                  Color: =RGBA(255, 255, 255, 1)
-                  Fill: =RGBA(9, 33, 98, 1)
+                  BorderThickness: =0
+                  Color: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
+                  DisabledFill: =RGBA(15, 23, 42, 0.58)
+                  Fill: =RGBA(15, 23, 42, 0.58)
+                  FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Bold
-                  Height: =48
-                  HoverFill: =RGBA(20, 50, 130, 1)
+                  Height: =Parent.Height
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(15, 23, 42, 0.58)
                   OnSelect: |-
-                    =UpdateContext({varShowDetailPopup: false})
-                  RadiusBottomLeft: =24
-                  RadiusBottomRight: =24
+                    =UpdateContext({ varPAL_ShowChat: false, varPAL_ShowAddAtt: false })
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(15, 23, 42, 0.65)
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Size: =12
+                  Text: =""
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =0
+            - PAL_SheetPanel:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(226, 232, 240, 1)
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(248, 250, 252, 1)
+                  Height: =1072
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
                   RadiusTopLeft: =24
                   RadiusTopRight: =24
-                  Size: =14
+                  Width: =640
+                  X: =0
+                  Y: =64
+                Children:
+                  - PAL_SheetHdrBg:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =RGBA(226, 232, 240, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderThickness: =0
+                        Height: =92
+                        HoverFill: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(255, 255, 255, 1)
+                        Width: =640
+                        X: =0
+                        Y: =0
+                  - PAL_SheetTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        FocusedBorderThickness: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =34
+                        Size: =18.5
+                        Text: |-
+                          =Coalesce(varPAL_Selected.LoaiPhanAnh.Value, "Phản ánh") & " #" & varPAL_Selected.ID
+                        Width: =460
+                        X: =20
+                        Y: =14
+                  - PAL_SheetSub:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(71, 85, 105, 1)
+                        FocusedBorderThickness: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        Size: =14
+                        Text: |-
+                          =Switch(Coalesce(varPAL_Selected.TrangThai.Value, "Pending"), "Approve", "Đã xong", "Đang hỗ trợ", "Đang hỗ trợ", "Reject", "Đã đóng", "Chờ hỗ trợ") &
+                          " · Gửi lúc " & If(!IsBlank(varPAL_Selected.Created), Text(varPAL_Selected.Created, "dd/mm/yyyy HH:mm"), "--")
+                        Width: =490
+                        X: =20
+                        Y: =52
+                  - PAL_SheetRefreshBtn:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderThickness: =0
+                        Color: =RGBA(9, 33, 98, 1)
+                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(226, 232, 240, 1)
+                        Fill: =RGBA(241, 245, 249, 1)
+                        FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =44
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(9, 33, 98, 1)
+                        HoverFill: =RGBA(226, 232, 240, 1)
+                        OnSelect: |-
+                          =Refresh('APP CHẤM CÔNG - PHẢN ÁNH');
+                          UpdateContext({
+                              varPAL_Selected: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = varPAL_Selected.ID),
+                              varPAL_AttachList: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = varPAL_Selected.ID).Attachments
+                          });
+                          Notify("Đã cập nhật tin nhắn mới nhất.", NotificationType.Success, 1500)
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedColor: =RGBA(9, 33, 98, 1)
+                        PressedFill: =RGBA(203, 213, 225, 1)
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Size: =13.5
+                        Text: ="Tải"
+                        Width: =52
+                        X: =514
+                        Y: =24
+                  - PAL_SheetCloseBtn:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderThickness: =0
+                        Color: =RGBA(71, 85, 105, 1)
+                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(226, 232, 240, 1)
+                        Fill: =RGBA(241, 245, 249, 1)
+                        FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =44
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(15, 23, 42, 1)
+                        HoverFill: =RGBA(226, 232, 240, 1)
+                        OnSelect: |-
+                          =UpdateContext({ varPAL_ShowChat: false, varPAL_ShowAddAtt: false })
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedColor: =RGBA(15, 23, 42, 1)
+                        PressedFill: =RGBA(203, 213, 225, 1)
+                        RadiusBottomLeft: =22
+                        RadiusBottomRight: =22
+                        RadiusTopLeft: =22
+                        RadiusTopRight: =22
+                        Size: =15.5
+                        Text: ="X"
+                        Width: =44
+                        X: =576
+                        Y: =24
+                  - PAL_CnvChatBody:
+                      Control: FluidGrid@2.3.1
+                      Properties:
+                        BorderThickness: =0
+                        Fill: =RGBA(248, 250, 252, 1)
+                        Height: =756
+                        Width: =640
+                        X: =0
+                        Y: =94
+                      Children:
+                        - PAL_DC_Attach:
+                            Control: DataCard@1.0.2
+                            Variant: BlankCard
+                            Properties:
+                              Fill: =RGBA(248, 250, 252, 1)
+                              Height: =If(CountRows(varPAL_AttachList) > 0, 248, 66)
+                              Width: =640
+                              X: =0
+                              Y: =0
+                            Children:
+                              - PAL_AttBarBg:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =RGBA(226, 232, 240, 1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(15, 23, 42, 1)
+                                    DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                                    DisabledColor: =RGBA(15, 23, 42, 1)
+                                    DisabledFill: =RGBA(255, 255, 255, 1)
+                                    DisplayMode: =DisplayMode.Disabled
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderThickness: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =If(CountRows(varPAL_AttachList) > 0, 232, 50)
+                                    HoverBorderColor: =RGBA(226, 232, 240, 1)
+                                    HoverColor: =RGBA(15, 23, 42, 1)
+                                    HoverFill: =RGBA(255, 255, 255, 1)
+                                    PressedBorderColor: =RGBA(226, 232, 240, 1)
+                                    PressedColor: =RGBA(15, 23, 42, 1)
+                                    PressedFill: =RGBA(255, 255, 255, 1)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Size: =12
+                                    Text: =""
+                                    Width: =612
+                                    X: =14
+                                    Y: =8
+                              - PAL_AttBarLbl:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    Color: =RGBA(51, 65, 85, 1)
+                                    FocusedBorderThickness: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =36
+                                    Size: =14.5
+                                    Text: =If(CountRows(varPAL_AttachList) > 0, "Ảnh đính kèm (" & varPAL_ImgIdx & "/" & CountRows(varPAL_AttachList) & ") — Chạm ảnh để xem lớn", "Chưa có ảnh đính kèm")
+                                    Width: =440
+                                    X: =28
+                                    Y: =15
+                              - PAL_BtnAddAtt:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =RGBA(199, 210, 254, 1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(9, 33, 98, 1)
+                                    DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                                    DisabledColor: =RGBA(148, 163, 184, 1)
+                                    DisabledFill: =RGBA(226, 232, 240, 1)
+                                    Fill: =RGBA(238, 242, 255, 1)
+                                    FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderThickness: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =36
+                                    HoverBorderColor: =RGBA(199, 210, 254, 1)
+                                    HoverColor: =RGBA(9, 33, 98, 1)
+                                    HoverFill: =RGBA(224, 231, 255, 1)
+                                    OnSelect: |-
+                                      =UpdateContext({
+                                          varPAL_Selected: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = varPAL_Selected.ID),
+                                          varPAL_ShowAddAtt: true
+                                      });
+                                      ResetForm(PAL_FormAddAtt)
+                                    PressedBorderColor: =RGBA(199, 210, 254, 1)
+                                    PressedColor: =RGBA(9, 33, 98, 1)
+                                    PressedFill: =RGBA(199, 210, 254, 1)
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Size: =13.5
+                                    Text: ="+ Thêm ảnh"
+                                    Width: =136
+                                    X: =478
+                                    Y: =15
+                              - PAL_AttPreviewImg:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    BorderColor: =RGBA(226, 232, 240, 1)
+                                    BorderStyle: =BorderStyle.Solid
+                                    BorderThickness: =1
+                                    DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                                    DisabledFill: =RGBA(241, 245, 249, 1)
+                                    Fill: =RGBA(241, 245, 249, 1)
+                                    FocusedBorderThickness: =0
+                                    Height: =170
+                                    HoverBorderColor: =RGBA(9, 33, 98, 1)
+                                    HoverFill: =RGBA(241, 245, 249, 1)
+                                    Image: |-
+                                      =If(
+                                          !IsEmpty(varPAL_AttachList),
+                                          With(
+                                              { _cur: Last(FirstN(varPAL_AttachList, Max(1, Min(varPAL_ImgIdx, CountRows(varPAL_AttachList))))) },
+                                              Coalesce(_cur.Value, _cur.AbsoluteUri)
+                                          )
+                                      )
+                                    ImagePosition: =ImagePosition.Fit
+                                    OnSelect: |-
+                                      =UpdateContext({ varPAL_ShowPhoto: true })
+                                    PressedBorderColor: =RGBA(9, 33, 98, 1)
+                                    PressedFill: =RGBA(226, 232, 240, 1)
+                                    RadiusBottomLeft: =10
+                                    RadiusBottomRight: =10
+                                    RadiusTopLeft: =10
+                                    RadiusTopRight: =10
+                                    Visible: =CountRows(varPAL_AttachList) > 0
+                                    Width: =If(CountRows(varPAL_AttachList) > 1, 476, 584)
+                                    X: =If(CountRows(varPAL_AttachList) > 1, 82, 28)
+                                    Y: =58
+                              - PAL_AttPrevBtn:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =RGBA(203, 213, 225, 1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(15, 23, 42, 1)
+                                    DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                                    DisabledColor: =RGBA(148, 163, 184, 1)
+                                    DisabledFill: =RGBA(226, 232, 240, 1)
+                                    DisplayMode: =If(varPAL_ImgIdx > 1, DisplayMode.Edit, DisplayMode.Disabled)
+                                    Fill: =RGBA(241, 245, 249, 1)
+                                    FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderThickness: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =50
+                                    HoverBorderColor: =RGBA(203, 213, 225, 1)
+                                    HoverColor: =RGBA(9, 33, 98, 1)
+                                    HoverFill: =RGBA(226, 232, 240, 1)
+                                    OnSelect: |-
+                                      =UpdateContext({ varPAL_ImgIdx: Max(1, varPAL_ImgIdx - 1) })
+                                    PressedBorderColor: =RGBA(203, 213, 225, 1)
+                                    PressedColor: =RGBA(9, 33, 98, 1)
+                                    PressedFill: =RGBA(203, 213, 225, 1)
+                                    RadiusBottomLeft: =10
+                                    RadiusBottomRight: =10
+                                    RadiusTopLeft: =10
+                                    RadiusTopRight: =10
+                                    Size: =18
+                                    Text: ="<"
+                                    Visible: =CountRows(varPAL_AttachList) > 1
+                                    Width: =44
+                                    X: =28
+                                    Y: =118
+                              - PAL_AttNextBtn:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =RGBA(203, 213, 225, 1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(15, 23, 42, 1)
+                                    DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                                    DisabledColor: =RGBA(148, 163, 184, 1)
+                                    DisabledFill: =RGBA(226, 232, 240, 1)
+                                    DisplayMode: =If(varPAL_ImgIdx < CountRows(varPAL_AttachList), DisplayMode.Edit, DisplayMode.Disabled)
+                                    Fill: =RGBA(241, 245, 249, 1)
+                                    FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderThickness: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =50
+                                    HoverBorderColor: =RGBA(203, 213, 225, 1)
+                                    HoverColor: =RGBA(9, 33, 98, 1)
+                                    HoverFill: =RGBA(226, 232, 240, 1)
+                                    OnSelect: |-
+                                      =UpdateContext({ varPAL_ImgIdx: Min(CountRows(varPAL_AttachList), varPAL_ImgIdx + 1) })
+                                    PressedBorderColor: =RGBA(203, 213, 225, 1)
+                                    PressedColor: =RGBA(9, 33, 98, 1)
+                                    PressedFill: =RGBA(203, 213, 225, 1)
+                                    RadiusBottomLeft: =10
+                                    RadiusBottomRight: =10
+                                    RadiusTopLeft: =10
+                                    RadiusTopRight: =10
+                                    Size: =18
+                                    Text: =">"
+                                    Visible: =CountRows(varPAL_AttachList) > 1
+                                    Width: =44
+                                    X: =568
+                                    Y: =118
+                        - PAL_DC_ChatHtml:
+                            Control: DataCard@1.0.2
+                            Variant: BlankCard
+                            Properties:
+                              Fill: =RGBA(248, 250, 252, 1)
+                              Height: =Max(PAL_HtmlChat.Height + 24, 380)
+                              Width: =640
+                              X: =0
+                              Y: =1
+                            Children:
+                              - PAL_HtmlChat:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    AutoHeight: =true
+                                    Height: =360
+                                    HtmlText: |-
+                                      =With(
+                                          {
+                                              _rawChat: Trim(Coalesce(varPAL_Selected.LichSuChat, "")),
+                                              _legacyNoiDung: Trim(Coalesce(varPAL_Selected.NoiDung, "")),
+                                              _legacyHR: Trim(Coalesce(varPAL_Selected.PhanHoiHR, "")),
+                                              _senderDef: If(Coalesce(varPAL_Selected.AnDanh, false), "Ẩn danh", Coalesce(varPAL_Selected.'Họ và tên', "Nhân viên")),
+                                              _createdTxt: If(!IsBlank(varPAL_Selected.Created), Text(varPAL_Selected.Created, "dd/mm/yyyy HH:mm"), ""),
+                                              _modifiedTxt: If(!IsBlank(varPAL_Selected.Modified), Text(varPAL_Selected.Modified, "dd/mm/yyyy HH:mm"), "")
+                                          },
+                                          With(
+                                              {
+                                                  _effectiveChat: If(
+                                                      !IsBlank(_rawChat),
+                                                      _rawChat & If(
+                                                          !IsBlank(_legacyHR) && !(_legacyHR in _rawChat),
+                                                          Char(10) & "<<<MSG>>>" & Char(10) & "HR|" & _modifiedTxt & "|Bộ phận hỗ trợ|" & Substitute(Substitute(_legacyHR, "<<<MSG>>>", ""), "|", "/"),
+                                                          ""
+                                                      ),
+                                                      "NV|" & _createdTxt & "|" & _senderDef & "|" & Substitute(Substitute(_legacyNoiDung, "<<<MSG>>>", ""), "|", "/") &
+                                                      If(
+                                                          !IsBlank(_legacyHR),
+                                                          Char(10) & "<<<MSG>>>" & Char(10) & "HR|" & _modifiedTxt & "|Bộ phận hỗ trợ|" & Substitute(Substitute(_legacyHR, "<<<MSG>>>", ""), "|", "/"),
+                                                          ""
+                                                      )
+                                                  )
+                                              },
+                                              "<div style='font-family:Segoe UI,sans-serif;padding:4px 2px 16px 2px;'>" &
+                                              Concat(
+                                                  Filter(Split(_effectiveChat, "<<<MSG>>>"), !IsBlank(Trim(Value))),
+                                                  With(
+                                                      { _parts: Split(Trim(Value), "|") },
+                                                      With(
+                                                          {
+                                                              _role: Upper(Trim(First(_parts).Value)),
+                                                              _time: If(CountRows(_parts) >= 2, Trim(Last(FirstN(_parts, 2)).Value), ""),
+                                                              _sender: If(CountRows(_parts) >= 3, Trim(Last(FirstN(_parts, 3)).Value), ""),
+                                                              _rawBody: If(
+                                                                  CountRows(_parts) >= 4,
+                                                                  Concat(LastN(_parts, CountRows(_parts) - 3), Value, "|"),
+                                                                  Trim(Value)
+                                                              )
+                                                          },
+                                                          With(
+                                                              {
+                                                                  _isMine: _role = "NV",
+                                                                  _safeBody: Substitute(Substitute(Substitute(Trim(_rawBody), "<", "&lt;"), ">", "&gt;"), Char(10), "<br/>"),
+                                                                  _safeSender: Substitute(Substitute(Coalesce(_sender, If(_role = "HR", "Bộ phận hỗ trợ", "Nhân viên")), "<", "&lt;"), ">", "&gt;"),
+                                                                  _roleTag: If(_role = "HR", "Hỗ trợ", "Nhân viên")
+                                                              },
+                                                              If(
+                                                                  _isMine,
+                                                                  "<div style='margin:0 0 14px 52px;text-align:right;'>" &
+                                                                      "<div style='font-size:14.5px;color:#64748B;margin-bottom:4px;font-weight:600;'>" & _safeSender & " · " & _time & "</div>" &
+                                                                      "<div style='display:inline-block;text-align:left;background:#092162;color:#FFFFFF;padding:12px 16px;border-radius:16px 16px 4px 16px;font-size:18px;line-height:1.45;word-break:break-word;'>" & _safeBody & "</div>" &
+                                                                  "</div>",
+                                                                  "<div style='margin:0 52px 14px 0;text-align:left;'>" &
+                                                                      "<div style='font-size:14.5px;color:#475569;margin-bottom:4px;font-weight:600;'>" & _safeSender & " <span style='color:#092162;'>(" & _roleTag & ")</span> · " & _time & "</div>" &
+                                                                      "<div style='display:inline-block;text-align:left;background:#FFFFFF;color:#0F172A;border:1px solid #CBD5E1;padding:12px 16px;border-radius:16px 16px 16px 4px;font-size:18px;line-height:1.45;word-break:break-word;'>" & _safeBody & "</div>" &
+                                                                  "</div>"
+                                                              )
+                                                          )
+                                                      )
+                                                  )
+                                              ) &
+                                              If(
+                                                  IsBlank(_rawChat) && IsBlank(_legacyHR),
+                                                  "<div style='margin:10px 0 4px 0;padding:12px 14px;background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;font-size:15.5px;color:#64748B;text-align:center;'>Phiếu đang chờ bộ phận hỗ trợ tiếp nhận và phản hồi.</div>",
+                                                  ""
+                                              ) &
+                                              "</div>"
+                                          )
+                                      )
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =612
+                                    X: =14
+                                    Y: =10
+                  - PAL_CompBg:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =RGBA(226, 232, 240, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderThickness: =0
+                        Height: =220
+                        HoverFill: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(255, 255, 255, 1)
+                        Width: =640
+                        X: =0
+                        Y: =852
+                  - PAL_TxtReply:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(15, 23, 42, 1)
+                        Default: =""
+                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(248, 250, 252, 1)
+                        Fill: =RGBA(248, 250, 252, 1)
+                        FocusedBorderColor: =RGBA(9, 33, 98, 1)
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =112
+                        HintText: ="Nhập nội dung trao đổi thêm với bộ phận hỗ trợ..."
+                        HoverBorderColor: =RGBA(148, 163, 184, 1)
+                        HoverColor: =RGBA(15, 23, 42, 1)
+                        HoverFill: =RGBA(255, 255, 255, 1)
+                        LineHeight: =1.4
+                        Mode: =TextMode.MultiLine
+                        PaddingBottom: =8
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PaddingTop: =8
+                        PressedBorderColor: =RGBA(9, 33, 98, 1)
+                        PressedColor: =RGBA(15, 23, 42, 1)
+                        PressedFill: =RGBA(255, 255, 255, 1)
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =16
+                        Width: =608
+                        X: =16
+                        Y: =866
+                  - PAL_BtnMarkDone:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(134, 239, 172, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(21, 128, 61, 1)
+                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(241, 245, 249, 1)
+                        DisplayMode: =If(locPAL_Sending || varPAL_Selected.TrangThai.Value = "Approve", DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =RGBA(240, 253, 244, 1)
+                        FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =56
+                        HoverBorderColor: =RGBA(21, 128, 61, 1)
+                        HoverColor: =RGBA(22, 101, 52, 1)
+                        HoverFill: =RGBA(220, 252, 231, 1)
+                        OnSelect: |-
+                          =If(
+                              !locPAL_Sending && !IsBlank(varPAL_Selected),
+                              UpdateContext({ locPAL_Sending: true });
+                              With(
+                                  {
+                                      _fresh: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = varPAL_Selected.ID),
+                                      _senderName: Coalesce(_userRecord.'HỌ VÀ TÊN'.Value, "Nhân viên")
+                                  },
+                                  With(
+                                      {
+                                          _curChat: Trim(Coalesce(_fresh.LichSuChat, "")),
+                                          _legacyND: Substitute(Substitute(Trim(Coalesce(_fresh.NoiDung, "")), "<<<MSG>>>", ""), "|", "/"),
+                                          _legacyHR: Substitute(Substitute(Trim(Coalesce(_fresh.PhanHoiHR, "")), "<<<MSG>>>", ""), "|", "/"),
+                                          _doneEntry: "NV|" & Text(Now(), "dd/mm/yyyy HH:mm") & "|" & _senderName & "|Đã xác nhận hoàn tất hỗ trợ."
+                                      },
+                                      With(
+                                          {
+                                              _baseChat: If(
+                                                  !IsBlank(_curChat),
+                                                  _curChat,
+                                                  "NV|" & Text(_fresh.Created, "dd/mm/yyyy HH:mm") & "|" & _senderName & "|" & _legacyND &
+                                                  If(!IsBlank(_legacyHR), Char(10) & "<<<MSG>>>" & Char(10) & "HR|" & Text(_fresh.Modified, "dd/mm/yyyy HH:mm") & "|Bộ phận hỗ trợ|" & _legacyHR, "")
+                                              )
+                                          },
+                                          Patch(
+                                              'APP CHẤM CÔNG - PHẢN ÁNH',
+                                              _fresh,
+                                              {
+                                                  LichSuChat: If(IsBlank(_baseChat), _doneEntry, _baseChat & Char(10) & "<<<MSG>>>" & Char(10) & _doneEntry),
+                                                  TrangThai: { Value: "Approve" }
+                                              }
+                                          );
+                                          Refresh('APP CHẤM CÔNG - PHẢN ÁNH');
+                                          UpdateContext({
+                                              varPAL_Selected: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = _fresh.ID),
+                                              locPAL_Sending: false
+                                          });
+                                          Notify("Đã đánh dấu hoàn tất phiếu phản ánh.", NotificationType.Success, 2000)
+                                      )
+                                  )
+                              )
+                          )
+                        PressedBorderColor: =RGBA(22, 101, 52, 1)
+                        PressedColor: =RGBA(20, 83, 45, 1)
+                        PressedFill: =RGBA(187, 247, 208, 1)
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =15
+                        Text: =If(varPAL_Selected.TrangThai.Value = "Approve", "ĐÃ HOÀN TẤT", "ĐÃ XONG")
+                        Width: =204
+                        X: =16
+                        Y: =992
+                  - PAL_BtnSendMsg:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderThickness: =0
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(148, 163, 184, 1)
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        DisabledFill: =RGBA(148, 163, 184, 1)
+                        DisplayMode: =If(locPAL_Sending, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =RGBA(9, 33, 98, 1)
+                        FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =56
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(15, 45, 122, 1)
+                        OnSelect: |-
+                          =If(
+                              !locPAL_Sending && !IsBlank(varPAL_Selected),
+                              If(
+                                  IsBlank(Trim(PAL_TxtReply.Text)),
+                                  Notify("Vui lòng nhập nội dung tin nhắn trước khi gửi.", NotificationType.Error, 2000),
+                                  UpdateContext({ locPAL_Sending: true });
+                                  With(
+                                      {
+                                          _fresh: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = varPAL_Selected.ID),
+                                          _cleanReply: Substitute(Substitute(Trim(PAL_TxtReply.Text), "<<<MSG>>>", ""), "|", "/"),
+                                          _senderName: Coalesce(_userRecord.'HỌ VÀ TÊN'.Value, "Nhân viên")
+                                      },
+                                      With(
+                                          {
+                                              _curChat: Trim(Coalesce(_fresh.LichSuChat, "")),
+                                              _legacyND: Substitute(Substitute(Trim(Coalesce(_fresh.NoiDung, "")), "<<<MSG>>>", ""), "|", "/"),
+                                              _legacyHR: Substitute(Substitute(Trim(Coalesce(_fresh.PhanHoiHR, "")), "<<<MSG>>>", ""), "|", "/"),
+                                              _newEntry: "NV|" & Text(Now(), "dd/mm/yyyy HH:mm") & "|" & _senderName & "|" & _cleanReply
+                                          },
+                                          With(
+                                              {
+                                                  _baseChat: If(
+                                                      !IsBlank(_curChat),
+                                                      _curChat,
+                                                      "NV|" & Text(_fresh.Created, "dd/mm/yyyy HH:mm") & "|" & _senderName & "|" & _legacyND &
+                                                      If(!IsBlank(_legacyHR), Char(10) & "<<<MSG>>>" & Char(10) & "HR|" & Text(_fresh.Modified, "dd/mm/yyyy HH:mm") & "|Bộ phận hỗ trợ|" & _legacyHR, "")
+                                                  )
+                                              },
+                                              Patch(
+                                                  'APP CHẤM CÔNG - PHẢN ÁNH',
+                                                  _fresh,
+                                                  {
+                                                      LichSuChat: If(IsBlank(_baseChat), _newEntry, _baseChat & Char(10) & "<<<MSG>>>" & Char(10) & _newEntry),
+                                                      TrangThai: { Value: "Pending" }
+                                                  }
+                                              )
+                                          )
+                                      )
+                                  );
+                                  Refresh('APP CHẤM CÔNG - PHẢN ÁNH');
+                                  UpdateContext({
+                                      varPAL_Selected: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = varPAL_Selected.ID),
+                                      varPAL_AttachList: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = varPAL_Selected.ID).Attachments,
+                                      locPAL_Sending: false
+                                  });
+                                  Reset(PAL_TxtReply);
+                                  Notify("Đã gửi tin nhắn tới bộ phận hỗ trợ.", NotificationType.Success, 2000)
+                              )
+                          )
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(6, 22, 68, 1)
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =16
+                        Text: =If(locPAL_Sending, "ĐANG GỬI...", "GỬI TIN NHẮN")
+                        Width: =392
+                        X: =232
+                        Y: =992
+      - PAL_AddAttOverlay:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =Parent.Height
+            Visible: =varPAL_ShowAddAtt
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+          Children:
+            - PAL_AddAttBackdrop:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
+                  DisabledFill: =RGBA(15, 23, 42, 0.58)
+                  Fill: =RGBA(15, 23, 42, 0.58)
+                  FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =Parent.Height
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(15, 23, 42, 0.58)
+                  OnSelect: |-
+                    =UpdateContext({ varPAL_ShowAddAtt: false })
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(15, 23, 42, 0.65)
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Size: =12
+                  Text: =""
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =0
+            - PAL_AddAttSheet:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(226, 232, 240, 1)
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =560
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =24
+                  RadiusTopRight: =24
+                  Width: =640
+                  X: =0
+                  Y: =576
+                Children:
+                  - PAL_AddAttTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(9, 33, 98, 1)
+                        FocusedBorderThickness: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =38
+                        Size: =18
+                        Text: ="CẬP NHẬT ẢNH / TỆP ĐÍNH KÈM"
+                        Width: =520
+                        X: =24
+                        Y: =20
+                  - PAL_AddAttClose:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderThickness: =0
+                        Color: =RGBA(71, 85, 105, 1)
+                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(226, 232, 240, 1)
+                        Fill: =RGBA(241, 245, 249, 1)
+                        FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =42
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(15, 23, 42, 1)
+                        HoverFill: =RGBA(226, 232, 240, 1)
+                        OnSelect: |-
+                          =ResetForm(PAL_FormAddAtt); UpdateContext({ varPAL_ShowAddAtt: false })
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedColor: =RGBA(15, 23, 42, 1)
+                        PressedFill: =RGBA(203, 213, 225, 1)
+                        RadiusBottomLeft: =21
+                        RadiusBottomRight: =21
+                        RadiusTopLeft: =21
+                        RadiusTopRight: =21
+                        Size: =15
+                        Text: ="X"
+                        Width: =42
+                        X: =576
+                        Y: =18
+                  - PAL_AddAttDiv:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(226, 232, 240, 1)
+                        FocusedBorderThickness: =0
+                        Height: =1
+                        HoverFill: =RGBA(226, 232, 240, 1)
+                        PressedFill: =RGBA(226, 232, 240, 1)
+                        Width: =640
+                        X: =0
+                        Y: =72
+                  - PAL_FormAddAtt:
+                      Control: Form@2.4.4
+                      Variant: Classic
+                      Layout: Vertical
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        DataSource: ='APP CHẤM CÔNG - PHẢN ÁNH'
+                        DefaultMode: =FormMode.Edit
+                        Height: =368
+                        Item: =varPAL_Selected
+                        OnFailure: =Notify("Không thể lưu tệp đính kèm. Vui lòng thử lại.", NotificationType.Error, 2500)
+                        OnSuccess: |-
+                          =Refresh('APP CHẤM CÔNG - PHẢN ÁNH');
+                          UpdateContext({
+                              varPAL_Selected: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = varPAL_Selected.ID),
+                              varPAL_AttachList: LookUp('APP CHẤM CÔNG - PHẢN ÁNH', ID = varPAL_Selected.ID).Attachments,
+                              varPAL_ImgIdx: 1,
+                              varPAL_ShowAddAtt: false
+                          });
+                          Notify("Đã lưu tệp đính kèm thành công!", NotificationType.Success, 2000)
+                        Width: =608
+                        X: =16
+                        Y: =84
+                      Children:
+                        - PAL_AddAttCard:
+                            Control: TypedDataCard@1.0.7
+                            Variant: ClassicAttachmentsEdit
+                            IsLocked: true
+                            Properties:
+                              BorderColor: =RGBA(226, 232, 240, 1)
+                              DataField: ="{Attachments}"
+                              Default: =ThisItem.Attachments
+                              DisplayName: =DataSourceInfo([@'APP CHẤM CÔNG - PHẢN ÁNH'],DataSourceInfo.DisplayName,Attachments)
+                              Fill: =RGBA(255, 255, 255, 1)
+                              Height: =368
+                              Required: =false
+                              Update: =PAL_AddAttVal.Attachments
+                              Width: =608
+                              X: =0
+                              Y: =0
+                            Children:
+                              - PAL_AddAttKey:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    BorderStyle: =BorderStyle.None
+                                    Color: =RGBA(71, 85, 105, 1)
+                                    FocusedBorderThickness: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =34
+                                    PaddingLeft: =0
+                                    Size: =14.5
+                                    Text: ="Chọn một hoặc nhiều ảnh/tệp từ thiết bị:"
+                                    Width: =Parent.Width - 32
+                                    Wrap: =false
+                                    X: =16
+                                    Y: =8
+                              - PAL_AddAttVal:
+                                  Control: Attachments@2.3.0
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    BorderColor: =If(IsBlank(Parent.Error), RGBA(203, 213, 225, 1), RGBA(220, 38, 38, 1))
+                                    BorderStyle: =BorderStyle.Solid
+                                    BorderThickness: =1
+                                    Color: =RGBA(9, 33, 98, 1)
+                                    DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                                    DisplayMode: =Parent.DisplayMode
+                                    Fill: =RGBA(248, 250, 252, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =292
+                                    HoverBorderColor: =RGBA(9, 33, 98, 1)
+                                    HoverColor: =RGBA(9, 33, 98, 1)
+                                    HoverFill: =RGBA(238, 242, 255, 1)
+                                    ItemColor: =RGBA(15, 23, 42, 1)
+                                    ItemFill: =RGBA(226, 232, 240, 1)
+                                    ItemHoverColor: =RGBA(9, 33, 98, 1)
+                                    ItemHoverFill: =RGBA(203, 213, 225, 1)
+                                    ItemSpacing: =10
+                                    Items: =Parent.Default
+                                    NoAttachmentsColor: =RGBA(100, 116, 139, 1)
+                                    NoAttachmentsText: ="Chưa có tệp nào được chọn"
+                                    PaddingBottom: =8
+                                    PaddingLeft: =10
+                                    PaddingRight: =10
+                                    PaddingTop: =8
+                                    PressedBorderColor: =RGBA(9, 33, 98, 1)
+                                    PressedColor: =RGBA(9, 33, 98, 1)
+                                    PressedFill: =RGBA(224, 231, 255, 1)
+                                    Size: =14.5
+                                    Tooltip: =Parent.DisplayName
+                                    Width: =Parent.Width - 32
+                                    X: =16
+                                    Y: =48
+                              - PAL_AddAttErr:
+                                  Control: Label@2.5.1
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    Color: =RGBA(220, 38, 38, 1)
+                                    DisabledColor: =RGBA(220, 38, 38, 1)
+                                    FocusedBorderThickness: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =20
+                                    Live: =Live.Assertive
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =13
+                                    Text: =Parent.Error
+                                    Visible: =Parent.DisplayMode = DisplayMode.Edit && !IsBlank(Parent.Error)
+                                    Width: =Parent.Width - 32
+                                    X: =16
+                                    Y: =PAL_AddAttVal.Y + PAL_AddAttVal.Height + 4
+                              - PAL_AddAttStar:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    Color: =RGBA(220, 38, 38, 1)
+                                    FocusedBorderThickness: =0
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =PAL_AddAttKey.Height
+                                    PaddingLeft: =0
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode = DisplayMode.Edit)
+                                    Width: =20
+                                    Wrap: =false
+                                    X: =0
+                                    Y: =PAL_AddAttKey.Y
+                  - PAL_AddAttCancel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(203, 213, 225, 1)
+                        BorderThickness: =1
+                        Color: =RGBA(51, 65, 85, 1)
+                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledColor: =RGBA(148, 163, 184, 1)
+                        DisabledFill: =RGBA(226, 232, 240, 1)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =56
+                        HoverBorderColor: =RGBA(148, 163, 184, 1)
+                        HoverColor: =RGBA(15, 23, 42, 1)
+                        HoverFill: =RGBA(241, 245, 249, 1)
+                        OnSelect: |-
+                          =ResetForm(PAL_FormAddAtt); UpdateContext({ varPAL_ShowAddAtt: false })
+                        PressedBorderColor: =RGBA(100, 116, 139, 1)
+                        PressedColor: =RGBA(15, 23, 42, 1)
+                        PressedFill: =RGBA(226, 232, 240, 1)
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =15.5
+                        Text: ="HỦY"
+                        Width: =200
+                        X: =20
+                        Y: =476
+                  - PAL_AddAttSave:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderThickness: =0
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(226, 232, 240, 1)
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        DisabledFill: =RGBA(148, 163, 184, 1)
+                        Fill: =RGBA(9, 33, 98, 1)
+                        FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =0
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =56
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(15, 45, 122, 1)
+                        OnSelect: =SubmitForm(PAL_FormAddAtt)
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(6, 22, 68, 1)
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =15.5
+                        Text: ="LƯU TỆP ĐÍNH KÈM"
+                        Width: =384
+                        X: =236
+                        Y: =476
+      - PAL_PhotoOverlay:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =Parent.Height
+            Visible: =varPAL_ShowPhoto
+            Width: =Parent.Width
+            X: =0
+            Y: =0
+          Children:
+            - PAL_PhotoBackdrop:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: =RGBA(0, 0, 0, 0)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisabledColor: =RGBA(0, 0, 0, 0)
+                  DisabledFill: =RGBA(2, 6, 23, 0.92)
+                  Fill: =RGBA(2, 6, 23, 0.92)
+                  FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =Parent.Height
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =RGBA(2, 6, 23, 0.92)
+                  OnSelect: |-
+                    =UpdateContext({ varPAL_ShowPhoto: false })
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =RGBA(2, 6, 23, 0.95)
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Size: =12
+                  Text: =""
+                  Width: =Parent.Width
+                  X: =0
+                  Y: =0
+            - PAL_PhotoTitle:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  Color: =RGBA(248, 250, 252, 1)
+                  FocusedBorderThickness: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =44
+                  Size: =16
+                  Text: ="Ảnh đính kèm (" & varPAL_ImgIdx & "/" & Max(CountRows(varPAL_AttachList), 1) & ")"
+                  Width: =520
+                  X: =20
+                  Y: =24
+            - PAL_PhotoCloseTop:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(148, 163, 184, 0.4)
+                  BorderThickness: =1
+                  Color: =RGBA(255, 255, 255, 1)
+                  DisabledBorderColor: =RGBA(148, 163, 184, 0.2)
+                  DisabledColor: =RGBA(148, 163, 184, 1)
+                  DisabledFill: =RGBA(30, 41, 59, 1)
+                  Fill: =RGBA(30, 41, 59, 1)
+                  FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =44
+                  HoverBorderColor: =RGBA(239, 68, 68, 1)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(220, 38, 38, 1)
+                  OnSelect: |-
+                    =UpdateContext({ varPAL_ShowPhoto: false })
+                  PressedBorderColor: =RGBA(220, 38, 38, 1)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(185, 28, 28, 1)
+                  RadiusBottomLeft: =22
+                  RadiusBottomRight: =22
+                  RadiusTopLeft: =22
+                  RadiusTopRight: =22
+                  Size: =16
+                  Text: ="X"
+                  Width: =44
+                  X: =576
+                  Y: =24
+            - PAL_PhotoLarge:
+                Control: Image@2.2.3
+                Properties:
+                  BorderColor: =RGBA(51, 65, 85, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  DisabledBorderColor: =RGBA(51, 65, 85, 1)
+                  DisabledFill: =RGBA(2, 6, 23, 1)
+                  Fill: =RGBA(2, 6, 23, 1)
+                  FocusedBorderThickness: =0
+                  Height: =928
+                  HoverBorderColor: =RGBA(51, 65, 85, 1)
+                  HoverFill: =RGBA(2, 6, 23, 1)
+                  Image: |-
+                    =If(
+                        !IsEmpty(varPAL_AttachList),
+                        With(
+                            { _cur: Last(FirstN(varPAL_AttachList, Max(1, Min(varPAL_ImgIdx, CountRows(varPAL_AttachList))))) },
+                            Coalesce(_cur.Value, _cur.AbsoluteUri)
+                        )
+                    )
+                  ImagePosition: =ImagePosition.Fit
+                  OnSelect: |-
+                    =UpdateContext({ varPAL_ShowPhoto: false })
+                  PressedBorderColor: =RGBA(51, 65, 85, 1)
+                  PressedFill: =RGBA(2, 6, 23, 1)
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Width: =608
+                  X: =16
+                  Y: =86
+            - PAL_PhotoPrev:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(71, 85, 105, 1)
+                  BorderThickness: =1
+                  Color: =RGBA(248, 250, 252, 1)
+                  DisabledBorderColor: =RGBA(51, 65, 85, 1)
+                  DisabledColor: =RGBA(100, 116, 139, 1)
+                  DisabledFill: =RGBA(15, 23, 42, 1)
+                  DisplayMode: =If(varPAL_ImgIdx > 1, DisplayMode.Edit, DisplayMode.Disabled)
+                  Fill: =RGBA(30, 41, 59, 1)
+                  FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =54
+                  HoverBorderColor: =RGBA(148, 163, 184, 1)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(51, 65, 85, 1)
+                  OnSelect: |-
+                    =UpdateContext({ varPAL_ImgIdx: Max(1, varPAL_ImgIdx - 1) })
+                  PressedBorderColor: =RGBA(148, 163, 184, 1)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(15, 23, 42, 1)
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Size: =15
+                  Text: ="Ảnh trước"
+                  Visible: =CountRows(varPAL_AttachList) > 1
+                  Width: =192
+                  X: =16
+                  Y: =1042
+            - PAL_PhotoCloseBottom:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(71, 85, 105, 1)
+                  BorderThickness: =1
+                  Color: =RGBA(248, 250, 252, 1)
+                  DisabledBorderColor: =RGBA(51, 65, 85, 1)
+                  DisabledColor: =RGBA(100, 116, 139, 1)
+                  DisabledFill: =RGBA(15, 23, 42, 1)
+                  Fill: =RGBA(30, 41, 59, 1)
+                  FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =54
+                  HoverBorderColor: =RGBA(148, 163, 184, 1)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(51, 65, 85, 1)
+                  OnSelect: |-
+                    =UpdateContext({ varPAL_ShowPhoto: false })
+                  PressedBorderColor: =RGBA(148, 163, 184, 1)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(15, 23, 42, 1)
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Size: =15.5
                   Text: ="ĐÓNG"
-                  Width: =200
-                  X: =190
-                  Y: =642
+                  Width: =If(CountRows(varPAL_AttachList) > 1, 192, 608)
+                  X: =If(CountRows(varPAL_AttachList) > 1, 224, 16)
+                  Y: =1042
+            - PAL_PhotoNext:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(71, 85, 105, 1)
+                  BorderThickness: =1
+                  Color: =RGBA(248, 250, 252, 1)
+                  DisabledBorderColor: =RGBA(51, 65, 85, 1)
+                  DisabledColor: =RGBA(100, 116, 139, 1)
+                  DisabledFill: =RGBA(15, 23, 42, 1)
+                  DisplayMode: =If(varPAL_ImgIdx < CountRows(varPAL_AttachList), DisplayMode.Edit, DisplayMode.Disabled)
+                  Fill: =RGBA(30, 41, 59, 1)
+                  FocusedBorderColor: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =0
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =54
+                  HoverBorderColor: =RGBA(148, 163, 184, 1)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =RGBA(51, 65, 85, 1)
+                  OnSelect: |-
+                    =UpdateContext({ varPAL_ImgIdx: Min(CountRows(varPAL_AttachList), varPAL_ImgIdx + 1) })
+                  PressedBorderColor: =RGBA(148, 163, 184, 1)
+                  PressedColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =RGBA(15, 23, 42, 1)
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Size: =15
+                  Text: ="Ảnh sau"
+                  Visible: =CountRows(varPAL_AttachList) > 1
+                  Width: =192
+                  X: =432
+                  Y: =1042

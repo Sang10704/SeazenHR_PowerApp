@@ -17,9 +17,138 @@ Screens:
             varTrangThaiNhanVienDuocChon: "",
             varLastLogNhanVien: Blank(),
             varGioVaoNhanVien: Blank(),
-            varGioRaNhanVien: Blank()
+            varGioRaNhanVien: Blank(),
+            locProxySelMaNV: "",
+            locProxyNowCutoff: DateAdd(Now(), 5, TimeUnit.Minutes),
+            locProxyShiftStart: DateAdd(Today(), -1, TimeUnit.Days),
+            locProxyShiftEnd: DateAdd(Today(), 1, TimeUnit.Days),
+            locProxyMeMSNV: With(
+                { _raw: Upper(Trim(Coalesce(_userRecord.MSNV.Value, _userRecord.MSNV_Backup, ""))) },
+                If(IsNumeric(_raw), Text(Value(_raw)), _raw)
+            ),
+            locProxyAllScope: With(
+                {
+                    _role: Trim(Coalesce(_userRecord.SecurityRole, "")),
+                    _rolesText: Concat(_userRecord.AdminRoles, Value, ",")
+                },
+                _role in ["Dev", "Dev App", "GiamDoc", "GĐ", "BGĐ", "BGD", "TGĐ", "PGĐ", "Admin", "Super Admin", "SuperAdmin"] ||
+                "Dev App" in _rolesText ||
+                "Xem lịch trực toàn bộ" in _rolesText
+            ),
+            locProxyIsQlkv: With(
+                {
+                    _role: Trim(Coalesce(_userRecord.SecurityRole, "")),
+                    _rolesText: Concat(_userRecord.AdminRoles, Value, ",")
+                },
+                ("Xem lịch trực khu vực" in _rolesText) || (_role in ["QLKV", "TBP"])
+            ),
+            locProxyMyEmail: With(
+                { _e0: Substitute(Lower(Trim(Coalesce(_userRecord.EmailCaNhan, If(IsBlank(_userRecord), EmailUser, ""), ""))), "@seazen.com.vn", "@seazen.vn") },
+                If(
+                    IsBlank(_e0) || _e0 in ["a", "x", "0", "xxx", "blank", "none", "null", "n/a", "-", "no-email-blocked@invalid.seazen.local"] || !("@" in _e0),
+                    "",
+                    If(";" in _e0, Trim(Left(_e0, Find(";", _e0) - 1)), "," in _e0, Trim(Left(_e0, Find(",", _e0) - 1)), _e0)
+                )
+            )
         });
-        Refresh('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT');
+        Concurrent(
+            Refresh('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT'),
+            ClearCollect(
+                colProxyActiveStaff,
+                Filter(Master_NhanVien, 'Trạng Thái Làm Việc'.Value = "Đang làm")
+            ),
+            ClearCollect(
+                colProxyAllActiveLocs,
+                Filter(MASTERLOCATION, 'Trạng thái hoạt động'.Value = "Đang triển khai")
+            )
+        );
+        ClearCollect(
+            colProxyAllowedTargets,
+            ForAll(
+                If(
+                    locProxyAllScope,
+                    colProxyAllActiveLocs,
+                    IsBlank(locProxyMyEmail),
+                    Filter(colProxyAllActiveLocs, false),
+                    locProxyIsQlkv,
+                    Filter(
+                        colProxyAllActiveLocs,
+                        ("," & locProxyMyEmail & ",") in ("," & Substitute(Substitute(Substitute(Substitute(Substitute(Lower(Trim(Coalesce('Email QLKV/Trưởng BP', ""))), "@seazen.com.vn", "@seazen.vn"), ";", ","), Char(10), ","), Char(13), ","), " ", ",") & ",") ||
+                        ("," & locProxyMyEmail & ",") in ("," & Substitute(Substitute(Substitute(Substitute(Substitute(Lower(Trim(Coalesce('Email CHD/Quản lí trực tiếp', ""))), "@seazen.com.vn", "@seazen.vn"), ";", ","), Char(10), ","), Char(13), ","), " ", ",") & ",")
+                    ),
+                    Filter(
+                        colProxyAllActiveLocs,
+                        ("," & locProxyMyEmail & ",") in ("," & Substitute(Substitute(Substitute(Substitute(Substitute(Lower(Trim(Coalesce('Email CHD/Quản lí trực tiếp', ""))), "@seazen.com.vn", "@seazen.vn"), ";", ","), Char(10), ","), Char(13), ","), " ", ",") & ",")
+                    )
+                ),
+                { LowerMt: Lower(Trim(Coalesce(TenMucTieu, ""))) }
+            )
+        );
+        // Ca trưởng / Đội phó được hỗ trợ nhân sự ngay tại mục tiêu đang công tác của chính mình
+        If(
+            !locProxyAllScope && !IsBlank(locProxyMeMSNV),
+            With(
+                {
+                    _role: Trim(Coalesce(_userRecord.SecurityRole, "")),
+                    _myStaff: LookUp(
+                        colProxyActiveStaff,
+                        If(IsNumeric(Trim(Coalesce('MÃ NV', ""))), Text(Value(Trim(Coalesce('MÃ NV', "")))), Upper(Trim(Coalesce('MÃ NV', "")))) = locProxyMeMSNV
+                    )
+                },
+                If(
+                    !IsBlank(_myStaff) && !IsBlank(Trim(Coalesce(_myStaff.'MỤC TIÊU', ""))) && (
+                        _role in ["CaTruong", "DoiPho", "DoiTruong", "CHD", "CHĐ"] ||
+                        "CA TRƯỞNG" in Upper(Coalesce(_myStaff.'Chức Vụ', "")) ||
+                        "ĐỘI PHÓ" in Upper(Coalesce(_myStaff.'Chức Vụ', "")) ||
+                        "ĐỘI TRƯỞNG" in Upper(Coalesce(_myStaff.'Chức Vụ', "")) ||
+                        "CHỈ HUY" in Upper(Coalesce(_myStaff.'Chức Vụ', ""))
+                    ),
+                    Collect(colProxyAllowedTargets, { LowerMt: Lower(Trim(_myStaff.'MỤC TIÊU')) })
+                )
+            )
+        );
+        ClearCollect(
+            colProxyStaffOptions,
+            Sort(
+                ForAll(
+                    Filter(
+                        colProxyActiveStaff,
+                        (
+                            (locProxyAllScope && IsBlank(locProxyMeMSNV)) ||
+                            (
+                                !IsBlank(locProxyMeMSNV) &&
+                                If(IsNumeric(Trim(Coalesce('MÃ NV', ""))), Text(Value(Trim(Coalesce('MÃ NV', "")))), Upper(Trim(Coalesce('MÃ NV', "")))) <> locProxyMeMSNV
+                            )
+                        ) &&
+                        (
+                            locProxyAllScope ||
+                            (
+                                !IsBlank(Trim(Coalesce('MỤC TIÊU', ""))) &&
+                                Lower(Trim(Coalesce('MỤC TIÊU', ""))) in colProxyAllowedTargets.LowerMt
+                            ) ||
+                            (
+                                !IsBlank(locProxyMyEmail) &&
+                                (
+                                    ("," & locProxyMyEmail & ",") in ("," & Substitute(Substitute(Substitute(Substitute(Substitute(Lower(Trim(Coalesce(EmailCHD, ""))), "@seazen.com.vn", "@seazen.vn"), ";", ","), Char(10), ","), Char(13), ","), " ", ",") & ",") ||
+                                    (locProxyIsQlkv && ("," & locProxyMyEmail & ",") in ("," & Substitute(Substitute(Substitute(Substitute(Substitute(Lower(Trim(Coalesce(EmailQLKV, ""))), "@seazen.com.vn", "@seazen.vn"), ";", ","), Char(10), ","), Char(13), ","), " ", ",") & ","))
+                                )
+                            )
+                        )
+                    ) As _stf,
+                    {
+                        DisplayText: Trim(Coalesce(_stf.'HỌ VÀ TÊN', "")) & " (" & Trim(Coalesce(_stf.'MÃ NV', "")) & ")",
+                        MaNV: Trim(Coalesce(_stf.'MÃ NV', "")),
+                        HoTen: Trim(Coalesce(_stf.'HỌ VÀ TÊN', "")),
+                        ChucVu: Coalesce(Trim(Coalesce(_stf.'Chức Vụ', "")), "Nhân viên"),
+                        MucTieu: Trim(Coalesce(_stf.'MỤC TIÊU', ""))
+                    }
+                ),
+                HoTen,
+                SortOrder.Ascending
+            )
+        );
+        Clear(colProxyEmpLogs);
+        Clear(colProxyEmpShifts);
         Reset(cmbChonNhanVien);
     Children:
       - CardCaTruc_Bg_1:
@@ -27,6 +156,7 @@ Screens:
           Properties:
             BorderColor: =RGBA(226, 232, 240, 1)
             BorderThickness: =1
+            DisabledBorderColor: =RGBA(226, 232, 240, 1)
             DisabledFill: =RGBA(255, 255, 255, 1)
             DisplayMode: =DisplayMode.Disabled
             Fill: =RGBA(255, 255, 255, 1)
@@ -80,11 +210,10 @@ Screens:
             FontWeight: =FontWeight.Bold
             Height: =24
             Size: =13
-            Text: |-
-              ="👤 CHỌN NHÂN VIÊN ĐIỂM DANH:"
+            Text: ="CHỌN NHÂN VIÊN ĐIỂM DANH"
             Width: =350
-            X: =24
-            Y: =108
+            X: =30
+            Y: =104
       - cmbChonNhanVien:
           Control: Classic/ComboBox@2.4.0
           Properties:
@@ -92,19 +221,185 @@ Screens:
             BorderThickness: =1
             ChevronBackground: =RGBA(9, 33, 98, 1)
             ChevronFill: =RGBA(255, 255, 255, 1)
-            Color: =RGBA(9, 33, 98, 1)
-            DisplayFields: =["field_2","field_3"]
+            Color: =RGBA(15, 23, 42, 1)
+            DisplayFields: =["DisplayText"]
+            Fill: =RGBA(255, 255, 255, 1)
             Font: =Font.'Segoe UI'
             Height: =46
-            InputTextPlaceholder: |-
-              ="🔍 Gõ tên hoặc nhập mã số nhân viên..."
-            Items: |-
-              =Filter(
-                  Master_NhanVien,
-                  ('Trạng Thái Làm Việc'.Value = "Đang làm")
+            HoverColor: =RGBA(15, 23, 42, 1)
+            HoverFill: =RGBA(238, 242, 255, 1)
+            InputTextPlaceholder: ="Gõ tên hoặc nhập mã số nhân viên..."
+            IsSearchable: =true
+            Items: =colProxyStaffOptions
+            OnChange: |-
+              =If(
+                  IsBlank(cmbChonNhanVien.Selected),
+                  UpdateContext({
+                      varTrangThaiNhanVienDuocChon: "",
+                      varGioVaoNhanVien: Blank(),
+                      varGioRaNhanVien: Blank(),
+                      locProxySelMaNV: ""
+                  });
+                  Clear(colProxyEmpLogs);
+                  Clear(colProxyEmpShifts),
+                  UpdateContext({
+                      locProxySelMaNV: Text(cmbChonNhanVien.Selected.MaNV),
+                      locProxyNowCutoff: DateAdd(Now(), 5, TimeUnit.Minutes),
+                      locProxyShiftStart: DateAdd(Today(), -1, TimeUnit.Days),
+                      locProxyShiftEnd: DateAdd(Today(), 1, TimeUnit.Days)
+                  });
+                  Concurrent(
+                      IfError(
+                          ClearCollect(
+                              colProxyEmpLogs,
+                              FirstN(
+                                  Sort(
+                                      Filter('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', 'SỐ HIỆU' = locProxySelMaNV && 'THỜI GIAN' <= locProxyNowCutoff),
+                                      'THỜI GIAN',
+                                      SortOrder.Descending
+                                  ),
+                                  15
+                              )
+                          ),
+                          Clear(colProxyEmpLogs)
+                      ),
+                      IfError(
+                          ClearCollect(
+                              colProxyEmpShifts,
+                              Filter(
+                                  'APP CHẤM CÔNG - PHÂN CA TRỰC',
+                                  MaNV = locProxySelMaNV &&
+                                  NgayPhanCa >= locProxyShiftStart &&
+                                  NgayPhanCa < locProxyShiftEnd
+                              )
+                          ),
+                          Clear(colProxyEmpShifts)
+                      )
+                  );
+                  With(
+                      {
+                          _logTuyetDoi: First(colProxyEmpLogs),
+                          _validShiftsProxy: ForAll(
+                              Filter(
+                                  colProxyEmpShifts,
+                                  !IsBlank(Trim(Coalesce(GioVao, ""))) &&
+                                  !IsBlank(Trim(Coalesce(GioRa, ""))) &&
+                                  ":" in Coalesce(GioVao, "") &&
+                                  ":" in Coalesce(GioRa, "") &&
+                                  !(Upper(Trim(Coalesce(CaLam, ""))) in ["OFF", "CUTOFF", "CUT OFF"]) &&
+                                  !(Upper(Trim(Coalesce(MaNV, ""))) in ["CUTOFF", "CUT OFF", "OFF"])
+                              ) As _sp,
+                              With(
+                                  {
+                                      _d: Date(Year(_sp.NgayPhanCa), Month(_sp.NgayPhanCa), Day(_sp.NgayPhanCa)),
+                                      _ci: Find(":", _sp.GioVao),
+                                      _co: Find(":", _sp.GioRa)
+                                  },
+                                  With(
+                                      {
+                                          _mIn: Value(Left(_sp.GioVao, _ci - 1)) * 60 + Value(Mid(_sp.GioVao, _ci + 1, 2)),
+                                          _mOut: Value(Left(_sp.GioRa, _co - 1)) * 60 + Value(Mid(_sp.GioRa, _co + 1, 2)),
+                                          _caNorm: Upper(Trim(Coalesce(_sp.CaLam, "")))
+                                      },
+                                      With(
+                                          {
+                                              _isPostMidNight: _caNorm in ["C", "CA C", "B'C", "BC", "BC'", "CA ĐÊM", "ĐÊM", "CA DEM", "DEM"] && _mIn >= 0 && _mIn < 480 && _mOut > _mIn && _mOut <= 540
+                                          },
+                                          {
+                                              ID: _sp.ID,
+                                              ShiftDay: _d,
+                                              MucTieu: _sp.MucTieu,
+                                              StartDt: DateAdd(_d, If(_isPostMidNight, _mIn + 1440, _mIn), TimeUnit.Minutes),
+                                              EndDt: DateAdd(_d, If(_isPostMidNight, _mOut + 1440, If(_mOut <= _mIn, _mOut + 1440, _mOut)), TimeUnit.Minutes)
+                                          }
+                                      )
+                                  )
+                              )
+                          )
+                      },
+                      With(
+                          {
+                              // Bảo vệ ca 24/24 & nối ca xuyên ngày khỏi luật reset 07:15 (đồng bộ 100% TrangChu B3)
+                              _hasOngoingPrevProxy: !IsBlank(_logTuyetDoi) &&
+                                  _logTuyetDoi.'TRẠNG THÁI'.Value = "CHECK-IN" &&
+                                  !IsEmpty(
+                                      Filter(
+                                          _validShiftsProxy As _cp,
+                                          (
+                                              _cp.ShiftDay = DateAdd(Today(), -1, TimeUnit.Days) &&
+                                              DateAdd(_cp.EndDt, 120, TimeUnit.Minutes) >= Now()
+                                          ) || (
+                                              _cp.ShiftDay = Today() &&
+                                              DateAdd(_cp.EndDt, 120, TimeUnit.Minutes) >= Now() &&
+                                              !IsBlank(
+                                                  LookUp(
+                                                      _validShiftsProxy,
+                                                      ID <> _cp.ID &&
+                                                      ShiftDay = DateAdd(Today(), -1, TimeUnit.Days) &&
+                                                      (Lower(Trim(MucTieu)) = Lower(Trim(_cp.MucTieu)) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_cp.MucTieu))) &&
+                                                      DateDiff(EndDt, _cp.StartDt, TimeUnit.Minutes) >= -5 &&
+                                                      DateDiff(EndDt, _cp.StartDt, TimeUnit.Minutes) <= 30
+                                                  )
+                                              )
+                                          )
+                                      )
+                                  )
+                          },
+                          With(
+                              {
+                                  _logMoiNhat: If(
+                                      IsBlank(_logTuyetDoi),
+                                      Blank(),
+                                      _logTuyetDoi.'TRẠNG THÁI'.Value = "CHECK-IN",
+                                      If(
+                                          Date(Year(_logTuyetDoi.'THỜI GIAN'), Month(_logTuyetDoi.'THỜI GIAN'), Day(_logTuyetDoi.'THỜI GIAN')) < Today() And
+                                          If(
+                                              _hasOngoingPrevProxy,
+                                              DateDiff(_logTuyetDoi.'THỜI GIAN', Now(), TimeUnit.Hours) >= 36,
+                                              DateDiff(_logTuyetDoi.'THỜI GIAN', Now(), TimeUnit.Hours) >= 24 Or
+                                              Hour(Now()) > 7 Or
+                                              (Hour(Now()) = 7 And Minute(Now()) >= 15)
+                                          ),
+                                          Blank(),
+                                          _logTuyetDoi
+                                      ),
+                                      _logTuyetDoi.'TRẠNG THÁI'.Value = "CHECK-OUT",
+                                      If(
+                                          Date(Year(_logTuyetDoi.'THỜI GIAN'), Month(_logTuyetDoi.'THỜI GIAN'), Day(_logTuyetDoi.'THỜI GIAN')) = Today(),
+                                          _logTuyetDoi,
+                                          Blank()
+                                      ),
+                                      Blank()
+                                  )
+                              },
+                              UpdateContext({
+                                  varTrangThaiNhanVienDuocChon: If(!IsBlank(_logMoiNhat), _logMoiNhat.'TRẠNG THÁI'.Value, "CHECK-OUT"),
+                                  varGioVaoNhanVien: If(
+                                      _logMoiNhat.'TRẠNG THÁI'.Value = "CHECK-IN",
+                                      _logMoiNhat,
+                                      If(
+                                          IsBlank(_logMoiNhat),
+                                          Blank(),
+                                          LookUp(
+                                              colProxyEmpLogs,
+                                              'TRẠNG THÁI'.Value = "CHECK-IN" &&
+                                              'THỜI GIAN' <= _logMoiNhat.'THỜI GIAN'
+                                          )
+                                      )
+                                  ),
+                                  varGioRaNhanVien: If(
+                                      _logMoiNhat.'TRẠNG THÁI'.Value = "CHECK-OUT",
+                                      _logMoiNhat,
+                                      Blank()
+                                  )
+                              })
+                          )
+                      )
+                  )
               )
-            OnChange: "=With(\n    {\n        _maNV: Text(cmbChonNhanVien.Selected.'MÃ NV')\n    },\n    With(\n        {\n            // B7.1: Tìm đúng 1 bản ghi MỚI NHẤT của nhân viên được chọn\n            _logTuyetDoi: First(\n                Sort(\n                    Filter('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', 'SỐ HIỆU' = _maNV), \n                    'THỜI GIAN', \n                    SortOrder.Descending\n                )\n            )\n        },\n        With(\n            {\n                // Áp dụng đúng 100% luật reset thông minh từ TrangChu\n                _logMoiNhat: If(\n                    IsBlank(_logTuyetDoi), \n                    Blank(),\n                    \n                    // LUẬT 1: Nếu trạng thái gần nhất là CHECK-IN\n                    _logTuyetDoi.'TRẠNG THÁI'.Value = \"CHECK-IN\",\n                    If(\n                        // Kiểm tra xem lượt Check-in này có phải từ ngày hôm trước trở đi không\n                        DateValue(Text(_logTuyetDoi.'THỜI GIAN')) < Today() And \n                        (\n                            // Điều kiện A: Đã qua 24 tiếng kể từ lúc Check-in\n                            DateDiff(_logTuyetDoi.'THỜI GIAN', Now(), TimeUnit.Hours) >= 24 Or \n                            \n                            // Điều kiện B: Đã qua mốc 7h15p sáng ngày hôm nay\n                            Hour(Now()) > 7 Or \n                            (Hour(Now()) = 7 And Minute(Now()) >= 15)\n                        ),\n                        // Nếu thỏa mãn -> Reset trạng thái về Blank (cho phép vào ca ngày mới)\n                        Blank(),\n                        // Nếu chưa thỏa mãn (vẫn trong ca đêm qua) -> Giữ lại log Check-in để tiếp tục cho phép Check-out\n                        _logTuyetDoi\n                    ),\n                    \n                    // LUẬT 2: Nếu trạng thái gần nhất là CHECK-OUT\n                    _logTuyetDoi.'TRẠNG THÁI'.Value = \"CHECK-OUT\",\n                    If(\n                        // Chỉ giữ lại trạng thái CHECK-OUT nếu nó diễn ra trong NGÀY HÔM NAY\n                        DateValue(Text(_logTuyetDoi.'THỜI GIAN')) = Today(),\n                        _logTuyetDoi,\n                        \n                        // Nếu Check-out từ ngày hôm trước -> Reset về Blank ngay khi sang ngày mới (từ 00h00 trở đi)\n                        Blank()\n                    ),\n                    \n                    Blank()\n                )\n            },\n            UpdateContext({\n                // Gán trạng thái chuẩn giống hệt varTrangThaiHienTai của cá nhân\n                varTrangThaiNhanVienDuocChon: If(!IsBlank(_logMoiNhat), _logMoiNhat.'TRẠNG THÁI'.Value, \"CHECK-OUT\"),\n\n                // Ghép cặp Giờ Vào / Giờ Ra\n                varGioVaoNhanVien: If(\n                    _logMoiNhat.'TRẠNG THÁI'.Value = \"CHECK-IN\",\n                    _logMoiNhat,\n                    First(\n                        Sort(\n                            Filter('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', \n                                'SỐ HIỆU' = _maNV && \n                                'TRẠNG THÁI'.Value = \"CHECK-IN\" && \n                                'THỜI GIAN' <= _logMoiNhat.'THỜI GIAN'\n                            ), \n                            'THỜI GIAN', \n                            SortOrder.Descending\n                        )\n                    )\n                ),\n                varGioRaNhanVien: If(\n                    _logMoiNhat.'TRẠNG THÁI'.Value = \"CHECK-OUT\",\n                    _logMoiNhat,\n                    Blank()\n                )\n            })\n        )\n    )\n)"
-            SearchFields: =["field_2","field_3"]
+            SearchFields: =["DisplayText","MaNV","HoTen","MucTieu"]
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            SelectionFill: =RGBA(56, 0, 209, 1)
             SelectMultiple: =false
             Size: =13
             Width: =580
@@ -138,12 +433,12 @@ Screens:
               =With(
                   {
                       // 1. Lấy họ tên nhân viên đang chọn
-                      _hoTen: Trim(cmbChonNhanVien.Selected.'HỌ VÀ TÊN'),
+                      _hoTen: Trim(cmbChonNhanVien.Selected.HoTen),
 
-                      // 2. Tìm ảnh từ list UserLogin theo MSNV
+                      // 2. Tìm ảnh từ list UserLogin theo MSNV_Backup (100% delegable)
                       _anhNV: LookUp(
-                          UserLogin, 
-                          MSNV.Value = cmbChonNhanVien.Selected.'MÃ NV' || MSNV.Value = cmbChonNhanVien.Selected.'MÃ NV'
+                          UserLogin,
+                          MSNV_Backup = Text(cmbChonNhanVien.Selected.MaNV)
                       ).'Hinh ảnh NV'.Full
                   },
                   // Nếu có ảnh thật thì hiện ảnh, nếu không có ảnh thì tự vẽ avatar chữ cái đầu + cuối
@@ -182,7 +477,7 @@ Screens:
             FontWeight: =FontWeight.Bold
             Height: =30
             Size: =14
-            Text: =cmbChonNhanVien.Selected.'HỌ VÀ TÊN'
+            Text: =cmbChonNhanVien.Selected.HoTen
             Visible: =!IsBlank(cmbChonNhanVien.Selected)
             Width: =320
             X: =120
@@ -190,20 +485,21 @@ Screens:
       - LblNV_MSNV:
           Control: Label@2.5.1
           Properties:
-            AutoHeight: =true
+            AutoHeight: =false
             BorderColor: =RGBA(0, 0, 0, 0)
             Color: =RGBA(100, 116, 139, 1)
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Semibold
-            Height: =45
-            Size: =9
+            Height: =32
+            Size: =11
             Text: |-
-              ="Mã NV: " & cmbChonNhanVien.Selected.'MÃ NV' & "  •  " & Coalesce(cmbChonNhanVien.Selected.'Chức Vụ', "Nhân viên")
+              ="Mã NV: " & cmbChonNhanVien.Selected.MaNV & " · " & Coalesce(cmbChonNhanVien.Selected.ChucVu, "Nhân viên")
             VerticalAlign: =VerticalAlign.Top
             Visible: =!IsBlank(cmbChonNhanVien.Selected)
-            Width: =360
+            Width: =336
+            Wrap: =false
             X: =120
-            Y: =239
+            Y: =240
       - BadgeNV_TrangThai:
           Control: Classic/Button@2.2.0
           Properties:
@@ -214,7 +510,7 @@ Screens:
               =If(
                   varTrangThaiNhanVienDuocChon = "CHECK-IN",
                   RGBA(22, 101, 52, 1), // Xanh lá đậm
-                  !IsBlank(varGioRaNhanVien) && DateValue(Text(varGioRaNhanVien.'THỜI GIAN')) = Today(),
+                  !IsBlank(varGioRaNhanVien) && Date(Year(varGioRaNhanVien.'THỜI GIAN'), Month(varGioRaNhanVien.'THỜI GIAN'), Day(varGioRaNhanVien.'THỜI GIAN')) = Today(),
                   RGBA(185, 28, 28, 1), // Đỏ đậm
                   RGBA(100, 116, 139, 1) // Xám đậm
               )
@@ -227,9 +523,13 @@ Screens:
             RadiusBottomRight: =18
             RadiusTopLeft: =18
             RadiusTopRight: =18
-            Size: =11
+            Size: =11.5
             Text: |-
-              =If(varTrangThaiNhanVienDuocChon = "CHECK-IN", "🟢 Đang trong ca", "⚪ Chưa vào ca")
+              =If(
+                  varTrangThaiNhanVienDuocChon = "CHECK-IN", "Đang trong ca",
+                  !IsBlank(varGioRaNhanVien) && Date(Year(varGioRaNhanVien.'THỜI GIAN'), Month(varGioRaNhanVien.'THỜI GIAN'), Day(varGioRaNhanVien.'THỜI GIAN')) = Today(), "Đã ra ca",
+                  "Chưa vào ca"
+              )
             Visible: =!IsBlank(cmbChonNhanVien.Selected)
             Width: =135
             X: =465
@@ -276,6 +576,7 @@ Screens:
           Properties:
             BorderColor: =RGBA(226, 232, 240, 1)
             BorderThickness: =1
+            DisabledBorderColor: =RGBA(226, 232, 240, 1)
             DisabledFill: =RGBA(255, 255, 255, 1)
             DisplayMode: =DisplayMode.Disabled
             Fill: =RGBA(255, 255, 255, 1)
@@ -380,18 +681,22 @@ Screens:
       - ButtonVaoca_DiemDanh:
           Control: Classic/Button@2.2.0
           Properties:
-            BorderColor: =RGBA(232, 244, 217, 1)
+            BorderColor: =RGBA(209, 250, 229, 1)
             BorderThickness: =16
             Color: =RGBA(255, 255, 255, 1)
-            Fill: =RGBA(141, 198, 63, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+            Fill: =RGBA(5, 150, 105, 1)
+            FocusedBorderColor: =RGBA(4, 120, 87, 1)
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =190
-            HoverBorderColor: =RGBA(255, 244, 216, 1)
-            HoverFill: =RGBA(255, 222, 139, 1)
+            HoverBorderColor: =RGBA(167, 243, 208, 1)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(4, 120, 87, 1)
             OnSelect: |-
               =If(
+                  !IsBlank(locProxyMeMSNV) && If(IsNumeric(Trim(Text(cmbChonNhanVien.Selected.MaNV))), Text(Value(Trim(Text(cmbChonNhanVien.Selected.MaNV)))), Upper(Trim(Text(cmbChonNhanVien.Selected.MaNV)))) = locProxyMeMSNV,
+                  Notify("Không thể chấm công hộ cho chính mình! Vui lòng tự chấm công tại màn hình chính.", NotificationType.Error, 4500),
+
                   IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu),
                   Notify("Bạn chưa ở trong mục tiêu làm việc nào để vào ca!", NotificationType.Error, 4000),
 
@@ -399,22 +704,21 @@ Screens:
                   Set(rahayvao, "Vao ca");
                   Set(Chamho, 0);
                   Set(varEmployeeToCheckIn, {
-                      MSNV: Text(cmbChonNhanVien.Selected.'MÃ NV'),
-                      HoTen: cmbChonNhanVien.Selected.'HỌ VÀ TÊN',
+                      MSNV: Text(cmbChonNhanVien.Selected.MaNV),
+                      HoTen: cmbChonNhanVien.Selected.HoTen,
                       NguoiChamCongHo: _userRecord.'HỌ VÀ TÊN'.Value & " (" & _userRecord.MSNV.Value & ")"
                   });
                   Navigate('ChupHinhVaoCa/RaCa')
               )
-            PressedBorderColor: =RGBA(187, 221, 140, 1)
-            PressedFill: =RGBA(141, 198, 63, 1)
+            PressedBorderColor: =RGBA(167, 243, 208, 1)
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(6, 95, 70, 1)
             RadiusBottomLeft: =95
             RadiusBottomRight: =95
             RadiusTopLeft: =95
             RadiusTopRight: =95
-            Size: =20
-            Text: |-
-              ="🟩
-              VÀO CA"
+            Size: =22
+            Text: ="VÀO CA"
             Visible: =!IsBlank(cmbChonNhanVien.Selected) && varTrangThaiNhanVienDuocChon = "CHECK-OUT"
             Width: =190
             X: =225
@@ -422,27 +726,61 @@ Screens:
       - ButtonRaca_DiemDanh:
           Control: Classic/Button@2.2.0
           Properties:
-            BorderColor: =RGBA(255, 133, 133, 1)
+            BorderColor: =RGBA(254, 202, 202, 1)
             BorderThickness: =16
             Color: =RGBA(255, 255, 255, 1)
-            Fill: =RGBA(255, 51, 51, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
+            Fill: =RGBA(220, 38, 38, 1)
+            FocusedBorderColor: =RGBA(185, 28, 28, 1)
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =190
-            HoverBorderColor: =RGBA(255, 222, 139, 1)
-            HoverFill: =RGBA(255, 200, 61, 1)
-            OnSelect: "=If(\n    // 1. Kiểm tra vị trí mục tiêu của Quản lý\n    IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu),\n    Notify(\"Bạn đang ở ngoài vùng chấm công! Vui lòng di chuyển vào mục tiêu để thực hiện.\", NotificationType.Error, 4000),\n\n    // 2. Đối chiếu mục tiêu với bản ghi Check-in mới nhất (Đã bỏ lọc cứng 7h15)\n    With(\n        {\n            _lastCheckIn: LookUp(\n                Sort('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', 'THỜI GIAN', SortOrder.Descending),\n                'SỐ HIỆU' = Text(cmbChonNhanVien.Selected.'MÃ NV') && \n                'TRẠNG THÁI'.Value = \"CHECK-IN\"\n            )\n        },\n        If(\n            !IsBlank(_lastCheckIn) && DropdownmMucTieuChamCong.Selected.TenMucTieu <> _lastCheckIn.'MỤC TIÊU',\n            \n            // Báo lỗi nếu khác mục tiêu\n            Notify(\n                \"Sai mục tiêu! Bạn đang ở: \" & Proper(DropdownmMucTieuChamCong.Selected.TenMucTieu) & \n                \". Nhân viên này cần Ra ca tại: \" & Proper(_lastCheckIn.'MỤC TIÊU'),\n                NotificationType.Error,\n                5000\n            ),\n            \n            // Hợp lệ -> Ra ca\n            Set(rahayvao, \"Ra ca\");\n            Set(Chamho, 0);\n            Set(varEmployeeToCheckIn, {\n                MSNV: Text(cmbChonNhanVien.Selected.'MÃ NV'),\n                HoTen: cmbChonNhanVien.Selected.'HỌ VÀ TÊN',\n                NguoiChamCongHo: _userRecord.'HỌ VÀ TÊN'.Value & \" (\" & _userRecord.MSNV.Value & \")\"\n            });\n            Navigate('ChupHinhVaoCa/RaCa')\n        )\n    )\n)"
-            PressedBorderColor: =RGBA(255, 133, 133, 1)
-            PressedFill: =RGBA(255, 51, 51, 1)
+            HoverBorderColor: =RGBA(252, 165, 165, 1)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(185, 28, 28, 1)
+            OnSelect: |-
+              =If(
+                  !IsBlank(locProxyMeMSNV) && If(IsNumeric(Trim(Text(cmbChonNhanVien.Selected.MaNV))), Text(Value(Trim(Text(cmbChonNhanVien.Selected.MaNV)))), Upper(Trim(Text(cmbChonNhanVien.Selected.MaNV)))) = locProxyMeMSNV,
+                  Notify("Không thể chấm công hộ cho chính mình! Vui lòng tự chấm công tại màn hình chính.", NotificationType.Error, 4500),
+
+                  // 1. Kiểm tra vị trí mục tiêu của Quản lý
+                  IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu),
+                  Notify("Bạn đang ở ngoài vùng chấm công! Vui lòng di chuyển vào mục tiêu để thực hiện.", NotificationType.Error, 4000),
+
+                  // 2. Đối chiếu mục tiêu với bản ghi Check-in mới nhất từ bộ nhớ delegable (miễn chéo cụm BIDV đồng bộ Vaoca_Raca)
+                  With(
+                      {
+                          _lastCheckIn: LookUp(colProxyEmpLogs, 'TRẠNG THÁI'.Value = "CHECK-IN")
+                      },
+                      If(
+                          !IsBlank(_lastCheckIn) &&
+                          Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) <> Lower(Trim(_lastCheckIn.'MỤC TIÊU')) &&
+                          !("bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu) && "bidv" in Lower(_lastCheckIn.'MỤC TIÊU')),
+                          Notify(
+                              "Sai mục tiêu! Bạn đang ở: " & Proper(DropdownmMucTieuChamCong.Selected.TenMucTieu) &
+                              ". Nhân viên này cần Ra ca tại: " & Proper(_lastCheckIn.'MỤC TIÊU'),
+                              NotificationType.Error,
+                              5000
+                          ),
+                          Set(rahayvao, "Ra ca");
+                          Set(Chamho, 0);
+                          Set(varEmployeeToCheckIn, {
+                              MSNV: Text(cmbChonNhanVien.Selected.MaNV),
+                              HoTen: cmbChonNhanVien.Selected.HoTen,
+                              NguoiChamCongHo: _userRecord.'HỌ VÀ TÊN'.Value & " (" & _userRecord.MSNV.Value & ")"
+                          });
+                          Navigate('ChupHinhVaoCa/RaCa')
+                      )
+                  )
+              )
+            PressedBorderColor: =RGBA(252, 165, 165, 1)
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(153, 27, 27, 1)
             RadiusBottomLeft: =95
             RadiusBottomRight: =95
             RadiusTopLeft: =95
             RadiusTopRight: =95
-            Size: =20
-            Text: |-
-              ="🟨
-              RA CA"
+            Size: =22
+            Text: ="RA CA"
             Visible: =!IsBlank(cmbChonNhanVien.Selected) && varTrangThaiNhanVienDuocChon = "CHECK-IN"
             Width: =190
             X: =225
@@ -471,7 +809,7 @@ Screens:
             FontWeight: =FontWeight.Bold
             Height: =26
             Size: =14
-            Text: ="Lịch sử 7 ngày gần nhất của nhân viên:"
+            Text: ="Lịch sử chấm công gần nhất của nhân viên:"
             Width: =450
             X: =45
             Y: =710
@@ -531,20 +869,7 @@ Screens:
             BorderThickness: =1
             Fill: =RGBA(255, 255, 255, 0)
             Height: =239
-            Items: |-
-              =If(
-                  !IsBlank(cmbChonNhanVien.Selected),
-                  Sort(
-                      Filter(
-                          'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',
-                          'SỐ HIỆU' = Text(cmbChonNhanVien.Selected.'MÃ NV') && 
-                          'THỜI GIAN' >= DateAdd(Today(), -7, TimeUnit.Days)
-                      ),
-                      'THỜI GIAN',
-                      SortOrder.Descending
-                  ),
-                  Blank()
-              )
+            Items: =If(!IsBlank(cmbChonNhanVien.Selected), colProxyEmpLogs, Blank())
             TemplatePadding: =0
             TemplateSize: =38
             Width: =550
@@ -620,7 +945,7 @@ Screens:
             HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
             HoverFill: =RGBA(0, 0, 0, 0)
             Icon: =Icon.Home
-            OnSelect: =Navigate(Login)
+            OnSelect: =Navigate(TrangChu)
             PressedBorderColor: =RGBA(0, 0, 0, 0)
             PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
             PressedFill: =RGBA(0, 0, 0, 0)
@@ -831,7 +1156,7 @@ Screens:
             FocusedBorderThickness: =4
             HoverFill: =RGBA(224, 224, 224, 0.3)
             OnSelect: =Navigate(CaTrucCaNhan)
-            PressedFill: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(224, 224, 224, 0.55)
             Width: =128
             X: =128
             Y: =1036
@@ -847,7 +1172,7 @@ Screens:
             FocusedBorderThickness: =4
             HoverFill: =RGBA(224, 224, 224, 0.3)
             OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
-            PressedFill: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(224, 224, 224, 0.55)
             Width: =128
             X: =512
             Y: =1036
@@ -863,7 +1188,7 @@ Screens:
             FocusedBorderThickness: =4
             HoverFill: =RGBA(224, 224, 224, 0.3)
             OnSelect: =Navigate(DangKyPhanAnh_LichSu)
-            PressedFill: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(224, 224, 224, 0.55)
             Width: =128
             X: =384
             Y: =1036
@@ -879,7 +1204,7 @@ Screens:
             FocusedBorderThickness: =4
             HoverFill: =RGBA(224, 224, 224, 0.3)
             OnSelect: =Navigate(HoSo)
-            PressedFill: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(224, 224, 224, 0.55)
             Width: =128
             X: =256
             Y: =1036
@@ -890,7 +1215,7 @@ Screens:
             Fill: =RGBA(56, 0, 209, 1)
             Height: =85
             Width: =Parent.Width
-            Y: =20
+            Y: =0
       - Label4_45:
           Control: Label@2.5.1
           Properties:
@@ -910,7 +1235,7 @@ Screens:
             PaddingLeft: =40
             Text: ="HỖ TRỢ CHẤM CÔNG"
             Width: =398
-            Y: =29
+            Y: =12
       - Icon14_37:
           Control: Classic/Icon@2.5.0
           Properties:
@@ -932,7 +1257,7 @@ Screens:
             PressedFill: =RGBA(0, 0, 0, 0)
             Width: =20
             X: =9
-            Y: =50
+            Y: =33
       - AlertNgoaiMucTieu_1:
           Control: Label@2.5.1
           Properties:

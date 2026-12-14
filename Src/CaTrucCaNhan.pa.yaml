@@ -11,7 +11,72 @@ Screens:
     Properties:
       Fill: =RGBA(245, 245, 245, 1)
       LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
-      OnVisible: "=UpdateContext({ \r\n    // 0. Thiết lập Mode mặc định (Luôn chỉ hiện ca hôm nay trên Gallery)\r\n    locNgayDuocChon: Today(),\r\n    locXem: \"Day\",\r\n\r\n    // 1. Kéo ca hôm nay (Dùng cho thẻ To bự ở trên cùng)\r\n    locCaHomNay: LookUp(\r\n        'APP CHẤM CÔNG - PHÂN CA TRỰC', \r\n        MaNV = Value(_userRecord.MSNV.Value) && NgayPhanCa = Today()\r\n    ),\r\n    \r\n    // 2. Đếm tổng ca Sếp đã phân trong THÁNG NÀY\r\n    locTongCaDangKy: CountRows(\r\n        Filter(\r\n            'APP CHẤM CÔNG - PHÂN CA TRỰC', \r\n            MaNV = Value(_userRecord.MSNV.Value) && \r\n            NgayPhanCa >= Date(Year(Today()), Month(Today()), 1) && \r\n            NgayPhanCa < DateAdd(Date(Year(Today()), Month(Today()), 1), 1, TimeUnit.Months)\r\n        )\r\n    ),\r\n    \r\n    // 3. Đếm tổng ca thực tế đã đi làm trong THÁNG NÀY\r\n    locTongCaThucTe: CountRows(\r\n        Filter(\r\n            'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', \r\n            'SỐ HIỆU' = Value(_userRecord.MSNV.Value) && \r\n            'TRẠNG THÁI'.Value = \"CHECK-IN\" && \r\n            Created >= Date(Year(Today()), Month(Today()), 1) && \r\n            Created < DateAdd(Date(Year(Today()), Month(Today()), 1), 1, TimeUnit.Months)\r\n        )\r\n    )\r\n})"
+      OnVisible: |-
+        =// 0. Thiết lập Mode mặc định & mốc tháng (tính trước biến để 100% delegable trên SharePoint)
+        UpdateContext({
+            locNgayDuocChon: Today(),
+            locXem: "Day",
+            locMonthStart: Date(Year(Today()), Month(Today()), 1),
+            locMonthEnd: DateAdd(Date(Year(Today()), Month(Today()), 1), 1, TimeUnit.Months),
+            locLogMonthStart: DateAdd(Date(Year(Today()), Month(Today()), 1), -1, TimeUnit.Days),
+            locLogMonthEnd: DateAdd(DateAdd(Date(Year(Today()), Month(Today()), 1), 1, TimeUnit.Months), 1, TimeUnit.Days)
+        });
+        // Tải song song log chấm công (+/-1 ngày cho ca đêm) và lịch phân ca tháng hiện tại (100% delegable)
+        Concurrent(
+            ClearCollect(
+                colCaTrucMonthLogs,
+                Filter(
+                    'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',
+                    'SỐ HIỆU' = _userRecord.MSNV.Value &&
+                    'THỜI GIAN' >= locLogMonthStart &&
+                    'THỜI GIAN' < locLogMonthEnd
+                )
+            ),
+            ClearCollect(
+                colCaTrucMonthShifts,
+                Filter(
+                    Filter(
+                        'APP CHẤM CÔNG - PHÂN CA TRỰC',
+                        MaNV = _userRecord.MSNV.Value &&
+                        NgayPhanCa >= locMonthStart &&
+                        NgayPhanCa < locMonthEnd
+                    ),
+                    Upper(Trim(Coalesce(CaLam, ""))) <> "OFF"
+                )
+            )
+        );
+        UpdateContext({
+            // 1. Kéo ca hôm nay từ bộ nhớ đệm tháng (không đếm ca OFF, 0 lỗi Delegation)
+            locCaHomNay: LookUp(colCaTrucMonthShifts, NgayPhanCa = Today()),
+            // 2. Đếm tổng ca Sếp đã phân trong THÁNG NÀY (không đếm ca OFF)
+            locTongCaDangKy: CountRows(colCaTrucMonthShifts),
+            // 3. Đếm tổng ca thực tế trong THÁNG NÀY (khử trùng CHECK-IN <= 30p để không đếm đúp ca)
+            locTongCaThucTe: With(
+                {
+                    _monthIns: Filter(
+                        colCaTrucMonthLogs,
+                        'TRẠNG THÁI'.Value = "CHECK-IN" &&
+                        'THỜI GIAN' >= locMonthStart &&
+                        'THỜI GIAN' < locMonthEnd
+                    )
+                },
+                CountRows(
+                    Filter(
+                        _monthIns As _ci,
+                        IsBlank(
+                            LookUp(
+                                _monthIns,
+                                (
+                                    'THỜI GIAN' < _ci.'THỜI GIAN' ||
+                                    ('THỜI GIAN' = _ci.'THỜI GIAN' && ID < _ci.ID)
+                                ) &&
+                                DateDiff('THỜI GIAN', _ci.'THỜI GIAN', TimeUnit.Minutes) <= 30
+                            )
+                        )
+                    )
+                )
+            )
+        })
     Children:
       - Button44_14:
           Control: Classic/Button@2.2.0
@@ -257,7 +322,16 @@ Screens:
           Properties:
             BorderColor: =RGBA(109, 109, 109, 1)
             Height: =532
-            Items: "=If(\r\n    locXem = \"Month\",\r\n    // Nếu cờ là Month -> Đổ ra toàn bộ ca của Tháng đó\r\n    Sort(\r\n        Filter('APP CHẤM CÔNG - PHÂN CA TRỰC', MaNV = Value(_userRecord.MSNV.Value) && NgayPhanCa >= Date(Year(locNgayDuocChon), Month(locNgayDuocChon), 1) && NgayPhanCa < DateAdd(Date(Year(locNgayDuocChon), Month(locNgayDuocChon), 1), 1, TimeUnit.Months)),\r\n        NgayPhanCa, SortOrder.Ascending\r\n    ),\r\n    \r\n    // Nếu cờ là Day -> Đổ ra ca của đúng Ngày được chọn\r\n    Sort(\r\n        Filter('APP CHẤM CÔNG - PHÂN CA TRỰC', MaNV = Value(_userRecord.MSNV.Value) && NgayPhanCa = locNgayDuocChon),\r\n        NgayPhanCa, SortOrder.Ascending\r\n    )\r\n)"
+            Items: |-
+              =Sort(
+                  If(
+                      locXem = "Month",
+                      colCaTrucMonthShifts,
+                      Filter(colCaTrucMonthShifts, NgayPhanCa = locNgayDuocChon)
+                  ),
+                  NgayPhanCa,
+                  SortOrder.Ascending
+              )
             ShowScrollbar: =false
             TemplateSize: =115
             Y: =493
@@ -454,15 +528,19 @@ Screens:
                   Color: |-
                     =With(
                         {
-                            LogTrongNgay: Filter('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', 'SỐ HIỆU' = Value(_userRecord.MSNV.Value) && 'TRẠNG THÁI'.Value = "CHECK-IN" && Created >= ThisItem.NgayPhanCa && Created < DateAdd(ThisItem.NgayPhanCa, 1, TimeUnit.Days))
+                            _thoiDiemVao: DateAdd(DateAdd(ThisItem.NgayPhanCa, Value(Left(ThisItem.GioVao, 2)), TimeUnit.Hours), Value(Right(ThisItem.GioVao, 2)), TimeUnit.Minutes)
                         },
                         With(
                             {
-                                CheckLog: LookUp(LogTrongNgay, Abs(Hour(Created) - Value(Left(ThisItem.GioVao, 2))) <= 6)
+                                CheckLog: LookUp(
+                                    colCaTrucMonthLogs,
+                                    'TRẠNG THÁI'.Value = "CHECK-IN" &&
+                                    Abs(DateDiff(_thoiDiemVao, 'THỜI GIAN', TimeUnit.Minutes)) <= 360
+                                )
                             },
                             If(
-                                !IsBlank(CheckLog), ColorValue("#155724"), 
-                                DateAdd(ThisItem.NgayPhanCa, Value(Left(ThisItem.GioVao, 2)), TimeUnit.Hours) > Now(), ColorValue("#856404"), 
+                                !IsBlank(CheckLog), ColorValue("#155724"),
+                                _thoiDiemVao > Now(), ColorValue("#856404"),
                                 ColorValue("#721c24")
                             )
                         )
@@ -472,15 +550,19 @@ Screens:
                   Fill: |-
                     =With(
                         {
-                            LogTrongNgay: Filter('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', 'SỐ HIỆU' = Value(_userRecord.MSNV.Value) && 'TRẠNG THÁI'.Value = "CHECK-IN" && Created >= ThisItem.NgayPhanCa && Created < DateAdd(ThisItem.NgayPhanCa, 1, TimeUnit.Days))
+                            _thoiDiemVao: DateAdd(DateAdd(ThisItem.NgayPhanCa, Value(Left(ThisItem.GioVao, 2)), TimeUnit.Hours), Value(Right(ThisItem.GioVao, 2)), TimeUnit.Minutes)
                         },
                         With(
                             {
-                                CheckLog: LookUp(LogTrongNgay, Abs(Hour(Created) - Value(Left(ThisItem.GioVao, 2))) <= 6)
+                                CheckLog: LookUp(
+                                    colCaTrucMonthLogs,
+                                    'TRẠNG THÁI'.Value = "CHECK-IN" &&
+                                    Abs(DateDiff(_thoiDiemVao, 'THỜI GIAN', TimeUnit.Minutes)) <= 360
+                                )
                             },
                             If(
-                                !IsBlank(CheckLog), ColorValue("#d4edda"), 
-                                DateAdd(ThisItem.NgayPhanCa, Value(Left(ThisItem.GioVao, 2)), TimeUnit.Hours) > Now(), ColorValue("#fff3cd"), 
+                                !IsBlank(CheckLog), ColorValue("#d4edda"),
+                                _thoiDiemVao > Now(), ColorValue("#fff3cd"),
                                 ColorValue("#f8d7da")
                             )
                         )
@@ -489,26 +571,30 @@ Screens:
                   Font: =Font.'Segoe UI'
                   Height: =24
                   HoverBorderColor: =RGBA(0, 0, 0, 0)
-                  HoverColor: =RGBA(31, 31, 31, 1)
-                  HoverFill: =
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
                   OnSelect: =Select(Parent)
                   PaddingBottom: =8
-                  PressedBorderColor: =
-                  PressedColor: =RGBA(31, 31, 31, 1)
-                  PressedFill: =
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedColor: =Self.Color
+                  PressedFill: =Self.Fill
                   Size: =13
                   Text: |-
                     =With(
                         {
-                            LogTrongNgay: Filter('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', 'SỐ HIỆU' = Value(_userRecord.MSNV.Value) && 'TRẠNG THÁI'.Value = "CHECK-IN" && Created >= ThisItem.NgayPhanCa && Created < DateAdd(ThisItem.NgayPhanCa, 1, TimeUnit.Days))
+                            _thoiDiemVao: DateAdd(DateAdd(ThisItem.NgayPhanCa, Value(Left(ThisItem.GioVao, 2)), TimeUnit.Hours), Value(Right(ThisItem.GioVao, 2)), TimeUnit.Minutes)
                         },
                         With(
                             {
-                                CheckLog: LookUp(LogTrongNgay, Abs(Hour(Created) - Value(Left(ThisItem.GioVao, 2))) <= 6)
+                                CheckLog: LookUp(
+                                    colCaTrucMonthLogs,
+                                    'TRẠNG THÁI'.Value = "CHECK-IN" &&
+                                    Abs(DateDiff(_thoiDiemVao, 'THỜI GIAN', TimeUnit.Minutes)) <= 360
+                                )
                             },
                             If(
-                                !IsBlank(CheckLog), "Đã chấm công", 
-                                DateAdd(ThisItem.NgayPhanCa, Value(Left(ThisItem.GioVao, 2)), TimeUnit.Hours) > Now(), "Chờ Tới Ca", 
+                                !IsBlank(CheckLog), "Đã chấm công",
+                                _thoiDiemVao > Now(), "Chờ Tới Ca",
                                 "Vắng/Thiếu"
                             )
                         )
@@ -993,7 +1079,7 @@ Screens:
             Height: =43
             Size: =17
             Text: |-
-              ="Đang làm: "  & "Ca " & locCaHomNay.CaLam & " (" & locCaHomNay.GioVao & " - " & locCaHomNay.GioRa & ") "
+              =If(!IsBlank(locCaHomNay), "Đang làm: Ca " & locCaHomNay.CaLam & " (" & locCaHomNay.GioVao & " - " & locCaHomNay.GioRa & ")", "Hôm nay không có ca trực")
             Width: =484
             X: =141
             Y: =227
@@ -1013,7 +1099,7 @@ Screens:
             Height: =43
             Size: =13
             Text: |-
-              ="Vị trí: " & locCaHomNay.ViTri
+              ="Vị trí: " & Coalesce(locCaHomNay.ViTri, "—")
             Width: =484
             X: =141
             Y: =287
@@ -1033,7 +1119,8 @@ Screens:
             FontWeight: =FontWeight.Semibold
             Height: =43
             Size: =16
-            Text: "=\"Mục tiêu: \" & locCaHomNay.MucTieu "
+            Text: |-
+              ="Mục tiêu: " & Coalesce(locCaHomNay.MucTieu, "—")
             Width: =484
             X: =141
             Y: =257
@@ -1052,14 +1139,50 @@ Screens:
             Height: =129
             HoverBorderColor: =RGBA(151, 163, 196, 1)
             HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =
+            HoverFill: =RGBA(0, 0, 0, 0)
             OnSelect: |-
-              =UpdateContext({ locNgayDuocChon: Today(), locXem: "Day" });
+              =With(
+                  { _needReload: Year(locNgayDuocChon) <> Year(Today()) || Month(locNgayDuocChon) <> Month(Today()) },
+                  UpdateContext({
+                      locNgayDuocChon: Today(),
+                      locXem: "Day",
+                      locMonthStart: Date(Year(Today()), Month(Today()), 1),
+                      locMonthEnd: DateAdd(Date(Year(Today()), Month(Today()), 1), 1, TimeUnit.Months),
+                      locLogMonthStart: DateAdd(Date(Year(Today()), Month(Today()), 1), -1, TimeUnit.Days),
+                      locLogMonthEnd: DateAdd(DateAdd(Date(Year(Today()), Month(Today()), 1), 1, TimeUnit.Months), 1, TimeUnit.Days)
+                  });
+                  If(
+                      _needReload,
+                      Concurrent(
+                          ClearCollect(
+                              colCaTrucMonthLogs,
+                              Filter(
+                                  'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',
+                                  'SỐ HIỆU' = _userRecord.MSNV.Value &&
+                                  'THỜI GIAN' >= locLogMonthStart &&
+                                  'THỜI GIAN' < locLogMonthEnd
+                              )
+                          ),
+                          ClearCollect(
+                              colCaTrucMonthShifts,
+                              Filter(
+                                  Filter(
+                                      'APP CHẤM CÔNG - PHÂN CA TRỰC',
+                                      MaNV = _userRecord.MSNV.Value &&
+                                      NgayPhanCa >= locMonthStart &&
+                                      NgayPhanCa < locMonthEnd
+                                  ),
+                                  Upper(Trim(Coalesce(CaLam, ""))) <> "OFF"
+                              )
+                          )
+                      )
+                  )
+              );
               Reset(DatePicker2);
               Reset(Gallery4)
             PressedBorderColor: =RGBA(139, 155, 199, 1)
             PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =
+            PressedFill: =RGBA(0, 0, 0, 0)
             Text: =
             Width: =612
             X: =13
@@ -1185,7 +1308,7 @@ Screens:
             Height: =62
             PaddingBottom: =8
             Size: =28
-            Text: =Sum(Gallery3.AllItems, SoGio)
+            Text: =Sum(Gallery3.AllItems, Value(SoGio))
             Width: =79
             X: =446
             Y: =364
@@ -1273,7 +1396,49 @@ Screens:
             IconFill: =RGBA(244, 244, 244, 0)
             InputTextPlaceholder: =
             OnChange: |-
-              =UpdateContext({ locNgayDuocChon: DatePicker2.SelectedDate, locXem: "Month" })
+              =With(
+                  {
+                      _picked: Coalesce(DatePicker2.SelectedDate, Today()),
+                      _oldStart: locMonthStart
+                  },
+                  With(
+                      { _newStart: Date(Year(_picked), Month(_picked), 1) },
+                      UpdateContext({
+                          locNgayDuocChon: _picked,
+                          locXem: "Month",
+                          locMonthStart: _newStart,
+                          locMonthEnd: DateAdd(_newStart, 1, TimeUnit.Months),
+                          locLogMonthStart: DateAdd(_newStart, -1, TimeUnit.Days),
+                          locLogMonthEnd: DateAdd(DateAdd(_newStart, 1, TimeUnit.Months), 1, TimeUnit.Days)
+                      });
+                      If(
+                          _newStart <> _oldStart,
+                          Concurrent(
+                              ClearCollect(
+                                  colCaTrucMonthLogs,
+                                  Filter(
+                                      'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',
+                                      'SỐ HIỆU' = _userRecord.MSNV.Value &&
+                                      'THỜI GIAN' >= locLogMonthStart &&
+                                      'THỜI GIAN' < locLogMonthEnd
+                                  )
+                              ),
+                              ClearCollect(
+                                  colCaTrucMonthShifts,
+                                  Filter(
+                                      Filter(
+                                          'APP CHẤM CÔNG - PHÂN CA TRỰC',
+                                          MaNV = _userRecord.MSNV.Value &&
+                                          NgayPhanCa >= locMonthStart &&
+                                          NgayPhanCa < locMonthEnd
+                                      ),
+                                      Upper(Trim(Coalesce(CaLam, ""))) <> "OFF"
+                                  )
+                              )
+                          )
+                      )
+                  )
+              )
             PaddingTop: =5
             Size: =0
             Width: =76

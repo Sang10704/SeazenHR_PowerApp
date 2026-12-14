@@ -12,8 +12,9 @@ Screens:
       Fill: =RGBA(237, 237, 237, 1)
       LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
       OnVisible: |-
-        =// Khởi tạo tháng hiện tại
+        =// Khởi tạo tháng và ngày hiện tại
         Set(varSelectedDate, Date(Year(Today()), Month(Today()), 1));
+        Set(varActiveDay, Today());
 
         // Tự động kích hoạt nút tải dữ liệu bên trên
         Select(btnLoadData);
@@ -448,48 +449,69 @@ Screens:
                   )
               );
 
-              // 2. Tải log chấm công của nhân viên trong tháng
+              // 2. Tải log chấm công của nhân viên trong tháng (100% delegable trên 2 cột đã đánh index)
+              UpdateContext({
+                  locMonthFromDt: DateAdd(varSelectedDate, -1, TimeUnit.Days),
+                  locMonthToDt: DateAdd(DateAdd(varSelectedDate, 1, TimeUnit.Months), 1, TimeUnit.Days)
+              });
               ClearCollect(
                   colMonthLogs,
                   Filter(
                       'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',
                       'SỐ HIỆU' = _userRecord.MSNV.Value And
-                      'THỜI GIAN' >= DateAdd(varSelectedDate, -1, TimeUnit.Days) And 
-                      'THỜI GIAN' <= DateAdd(DateAdd(varSelectedDate, 1, TimeUnit.Months), 1, TimeUnit.Days)
+                      'THỜI GIAN' >= locMonthFromDt And
+                      'THỜI GIAN' <= locMonthToDt
                   )
               );
 
-              // 3. Ghép cặp và tính giờ công (Sửa lỗi phạm vi bằng toán tử "As LogRa")
+              // 3. Ghép cặp và tính giờ công chuẩn Portal (trần <= 28h / 1680 phút, tối thiểu >= 30p, mỗi CHECK-IN chỉ ghép 1 lần kể cả khi 2 CHECK-OUT trùng đúng giây)
               ClearCollect(
                   colMonthShifts,
                   Filter(
                       ForAll(
-                          Filter(colMonthLogs, 'TRẠNG THÁI'.Value = "CHECK-OUT") As LogRa, // Gán tên đại diện là LogRa
+                          Filter(colMonthLogs, 'TRẠNG THÁI'.Value = "CHECK-OUT") As LogRa,
                           With(
                               {
-                                  // Tìm log CHECK-IN liền trước của Check-out này
                                   _logVao: First(
                                       Sort(
                                           Filter(
                                               colMonthLogs,
-                                              'TRẠNG THÁI'.Value = "CHECK-IN" And 
-                                              'THỜI GIAN' <= LogRa.'THỜI GIAN' // Sửa lỗi so sánh phạm vi
+                                              'TRẠNG THÁI'.Value = "CHECK-IN" And
+                                              'THỜI GIAN' <= LogRa.'THỜI GIAN' And
+                                              DateDiff('THỜI GIAN', LogRa.'THỜI GIAN', TimeUnit.Minutes) >= 30 And
+                                              DateDiff('THỜI GIAN', LogRa.'THỜI GIAN', TimeUnit.Minutes) <= 1680
                                           ),
                                           'THỜI GIAN',
                                           SortOrder.Descending
                                       )
                                   )
                               },
-                              {
-                                  NgayLamViec: If(!IsBlank(_logVao), DateValue(Text(_logVao.'THỜI GIAN')), Blank()),
-                                  GioVao: If(!IsBlank(_logVao), _logVao.'THỜI GIAN', Blank()),
-                                  GioRa: LogRa.'THỜI GIAN',
-                                  SoGio: If(!IsBlank(_logVao), DateDiff(_logVao.'THỜI GIAN', LogRa.'THỜI GIAN', TimeUnit.Minutes) / 60, 0),
-                                  MucTieu: If(!IsBlank(_logVao), _logVao.'MỤC TIÊU', LogRa.'MỤC TIÊU') 
-                              }
+                              With(
+                                  {
+                                      _alreadyConsumed: !IsBlank(_logVao) And !IsBlank(
+                                          LookUp(
+                                              colMonthLogs,
+                                              'TRẠNG THÁI'.Value = "CHECK-OUT" And
+                                              'THỜI GIAN' > _logVao.'THỜI GIAN' And
+                                              (
+                                                  'THỜI GIAN' < LogRa.'THỜI GIAN' Or
+                                                  ('THỜI GIAN' = LogRa.'THỜI GIAN' And ID < LogRa.ID)
+                                              ) And
+                                              DateDiff(_logVao.'THỜI GIAN', 'THỜI GIAN', TimeUnit.Minutes) >= 30
+                                          )
+                                      )
+                                  },
+                                  {
+                                      NgayLamViec: If(!IsBlank(_logVao) And !_alreadyConsumed, DateValue(Text(_logVao.'THỜI GIAN', "yyyy-mm-dd")), Blank()),
+                                      GioVao: If(!IsBlank(_logVao) And !_alreadyConsumed, _logVao.'THỜI GIAN', Blank()),
+                                      GioRa: LogRa.'THỜI GIAN',
+                                      SoGio: If(!IsBlank(_logVao) And !_alreadyConsumed, Round(DateDiff(_logVao.'THỜI GIAN', LogRa.'THỜI GIAN', TimeUnit.Minutes) / 60, 2), 0),
+                                      MucTieu: If(!IsBlank(_logVao) And !_alreadyConsumed, _logVao.'MỤC TIÊU', LogRa.'MỤC TIÊU')
+                                  }
+                              )
                           )
                       ),
-                      !IsBlank(GioVao) // Lọc bỏ các dòng Checkout lỗi không có Checkin
+                      !IsBlank(GioVao)
                   )
               );
               Set(varShowBangCong, false)

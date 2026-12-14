@@ -69,9 +69,9 @@ Screens:
                   "Đã ra ca",
                   Filter(colBangCong10, TrangThaiThucTe = "Đã ra ca"),
 
-                  // 8. LỌC CA QUÊN CHECKOUT (Hệ thống tự động ra ca)
-                  "Tự động ra ca",
-                  Filter(colBangCong10, TrangThaiThucTe = "Tự động ra ca"),
+                  // 8. LỌC CA QUÊN CHECK-OUT (Không tự tạo giờ ra giả)
+                  "Quên Check-out",
+                  Filter(colBangCong10, TrangThaiThucTe = "Quên Check-out"),
 
                   // MẶC ĐỊNH: "Tất cả trạng thái" hoặc để trống -> Đổ ra toàn bộ
                   colBangCong10
@@ -112,10 +112,10 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Align: =Align.Center
-                  BorderColor: =If(ThisItem.TrangThaiThucTe = "Đã ra ca", RGBA(187, 247, 208, 1), ThisItem.TrangThaiThucTe = "Đang trực", RGBA(254, 240, 138, 1), ThisItem.TrangThaiThucTe = "Tự động ra ca", RGBA(254, 215, 170, 1), RGBA(254, 202, 202, 1))
+                  BorderColor: =If(ThisItem.TrangThaiThucTe = "Đã ra ca", RGBA(187, 247, 208, 1), ThisItem.TrangThaiThucTe = "Đang trực", RGBA(254, 240, 138, 1), ThisItem.TrangThaiThucTe = "Quên Check-out", RGBA(254, 215, 170, 1), RGBA(254, 202, 202, 1))
                   BorderThickness: =1
-                  Color: =If(ThisItem.TrangThaiThucTe = "Đã ra ca", RGBA(22, 101, 52, 1), ThisItem.TrangThaiThucTe = "Đang trực", RGBA(133, 77, 14, 1), ThisItem.TrangThaiThucTe = "Tự động ra ca", RGBA(194, 65, 12, 1), RGBA(153, 27, 27, 1))
-                  Fill: =If(ThisItem.TrangThaiThucTe = "Đã ra ca", RGBA(240, 253, 244, 1), ThisItem.TrangThaiThucTe = "Đang trực", RGBA(254, 252, 232, 1), ThisItem.TrangThaiThucTe = "Tự động ra ca", RGBA(255, 247, 237, 1), RGBA(254, 242, 242, 1))
+                  Color: =If(ThisItem.TrangThaiThucTe = "Đã ra ca", RGBA(22, 101, 52, 1), ThisItem.TrangThaiThucTe = "Đang trực", RGBA(133, 77, 14, 1), ThisItem.TrangThaiThucTe = "Quên Check-out", RGBA(194, 65, 12, 1), RGBA(153, 27, 27, 1))
+                  Fill: =If(ThisItem.TrangThaiThucTe = "Đã ra ca", RGBA(240, 253, 244, 1), ThisItem.TrangThaiThucTe = "Đang trực", RGBA(254, 252, 232, 1), ThisItem.TrangThaiThucTe = "Quên Check-out", RGBA(255, 247, 237, 1), RGBA(254, 242, 242, 1))
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Bold
                   Height: =60
@@ -124,7 +124,7 @@ Screens:
                     =If(
                         ThisItem.TrangThaiThucTe = "Đã ra ca", "Đã ra ca",
                         ThisItem.TrangThaiThucTe = "Đang trực", "Đang trực",
-                        ThisItem.TrangThaiThucTe = "Tự động ra ca", "Tự động ra",
+                        ThisItem.TrangThaiThucTe = "Quên Check-out", "Quên ra ca",
                         "Chưa chấm"
                     )
                   Width: =85
@@ -166,7 +166,7 @@ Screens:
                   BorderColor: =RGBA(220, 220, 220, 1)
                   BorderThickness: =1
                   Color: =RGBA(255, 255, 255, 1)
-                  Fill: =If(ThisItem.TrangThaiThucTe = "Tự động ra ca", RGBA(234, 88, 12, 1), RGBA(0, 134, 208, 1))
+                  Fill: =If(ThisItem.TrangThaiThucTe = "Quên Check-out", RGBA(234, 88, 12, 1), RGBA(0, 134, 208, 1))
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Bold
                   Height: =33
@@ -1153,7 +1153,7 @@ Screens:
                         "Đúng giờ", 
                         "Đang trực", 
                         "Đã ra ca", 
-                        "Tự động ra ca"
+                        "Quên Check-out"
                     ]
                   Items.Value: =Value
                   OnChange: |-
@@ -1417,7 +1417,9 @@ Screens:
                                     Sort(
                                         Filter(
                                             colRawPhanCa,
-                                            Text(MaNV) = Text(InItem.'SỐ HIỆU')
+                                            Text(MaNV) = Text(InItem.'SỐ HIỆU') &&
+                                            Upper(Trim(Coalesce(CaLam, ""))) <> "OFF" &&
+                                            Upper(Trim(Text(MaNV))) <> "CUTOFF"
                                         ),
                                         Abs(DateDiff(
                                             InItem.'THỜI GIAN',
@@ -1437,7 +1439,7 @@ Screens:
                             ThoiDiemChuan_Ra, If(
                                 !IsBlank(Act1.MatchedPhanCa.GioRa) && Act1.MatchedPhanCa.GioRa <> "--:--",
                                 If(
-                                    !IsBlank(Act1.MatchedPhanCa.GioVao) && Act1.MatchedPhanCa.GioVao <> "--:--\" && 
+                                    !IsBlank(Act1.MatchedPhanCa.GioVao) && Act1.MatchedPhanCa.GioVao <> "--:--" &&
                                     Time(Value(Text(Left(Act1.MatchedPhanCa.GioRa, 2))), Value(Text(Right(Act1.MatchedPhanCa.GioRa, 2))), 0) <= Time(Value(Text(Left(Act1.MatchedPhanCa.GioVao, 2))), Value(Text(Right(Act1.MatchedPhanCa.GioVao, 2))), 0),
                                     DateAdd(varStartDay, 1, TimeUnit.Days) + Time(Value(Text(Left(Act1.MatchedPhanCa.GioRa, 2))), Value(Text(Right(Act1.MatchedPhanCa.GioRa, 2))), 0),
                                     varStartDay + Time(Value(Text(Left(Act1.MatchedPhanCa.GioRa, 2))), Value(Text(Right(Act1.MatchedPhanCa.GioRa, 2))), 0)
@@ -1447,32 +1449,30 @@ Screens:
                             GioRaHienThi, If(
                                 !IsBlank(Act1.MatchedCheckOut),
                                 Act1.MatchedCheckOut,
-                                Now() >= varAutoCutOffTime || varEndDay < Today(),
-                                If(Hour(Act1.'THỜI GIAN') >= 15, DateAdd(varStartDay, 1, TimeUnit.Days) + Time(6, 0, 0), varStartDay + Time(18, 0, 0)),
                                 Blank()
                             ),
                             TrangThaiThucTe, If(
                                 !IsBlank(Act1.MatchedCheckOut),
                                 "Đã ra ca",
                                 Now() >= varAutoCutOffTime || varEndDay < Today(),
-                                "Tự động ra ca",
+                                "Quên Check-out",
                                 "Đang trực"
                             ),
                             SoGioThucTe, If(
                                 !IsBlank(Act1.MatchedCheckOut),
                                 Round(DateDiff(Act1.'THỜI GIAN', Act1.MatchedCheckOut, TimeUnit.Minutes) / 60, 1),
-                                Now() >= varAutoCutOffTime || varEndDay < Today(),
-                                Round(DateDiff(Act1.'THỜI GIAN', If(Hour(Act1.'THỜI GIAN') >= 15, DateAdd(varStartDay, 1, TimeUnit.Days) + Time(6, 0, 0), varStartDay + Time(18, 0, 0)), TimeUnit.Minutes) / 60, 1),
                                 0
                             )
                         )
                     );
 
-                    // 3.2. Lọc các ca vắng mặt (Theo Mã NV)
+                    // 3.2. Lọc các ca vắng mặt (Theo Mã NV, loại bỏ ca OFF và dòng CUTOFF)
                     ClearCollect(
                         colMissedScheduledShifts,
                         Filter(
                             colRawPhanCa,
+                            Upper(Trim(Coalesce(CaLam, ""))) <> "OFF" &&
+                            Upper(Trim(Text(MaNV))) <> "CUTOFF" &&
                             IsBlank(LookUp(colRawCheckIns, Text('SỐ HIỆU') = Text(MaNV)))
                         )
                     );
@@ -1506,9 +1506,19 @@ Screens:
                                 SoGioThucTe: A.SoGioThucTe,
                                 IsCanDoiSoat: (
                                     (IsBlank(A.MatchedPhanCa.GioVao) || A.MatchedPhanCa.GioVao = "--:--") ||
-                                    (!IsBlank(A.MatchedPhanCa.GioVao) && A.MatchedPhanCa.GioVao <> "--:--" && Abs(DateDiff(A.ThoiDiemChuan_Vao, A.'THỜI GIAN', TimeUnit.Minutes)) > 30) ||
+                                    (!IsBlank(A.MatchedPhanCa.GioVao) && A.MatchedPhanCa.GioVao <> "--:--" && (
+                                        DateDiff(A.ThoiDiemChuan_Vao, A.'THỜI GIAN', TimeUnit.Minutes) > 15 ||
+                                        DateDiff(A.ThoiDiemChuan_Vao, A.'THỜI GIAN', TimeUnit.Minutes) < -60
+                                    )) ||
                                     (IsBlank(A.MatchedCheckOut) && (Now() >= varAutoCutOffTime || varEndDay < Today())) ||
-                                    (!IsBlank(A.MatchedCheckOut) && !IsBlank(A.MatchedPhanCa.GioRa) && A.MatchedPhanCa.GioRa <> "--:--" && Abs(DateDiff(A.ThoiDiemChuan_Ra, A.MatchedCheckOut, TimeUnit.Minutes)) > 30)
+                                    (!IsBlank(A.MatchedCheckOut) && !IsBlank(A.MatchedPhanCa.GioRa) && A.MatchedPhanCa.GioRa <> "--:--" && (
+                                        DateDiff(A.ThoiDiemChuan_Ra, A.MatchedCheckOut, TimeUnit.Minutes) < -15 ||
+                                        DateDiff(A.ThoiDiemChuan_Ra, A.MatchedCheckOut, TimeUnit.Minutes) > 60
+                                    )) ||
+                                    (!IsBlank(A.MatchedPhanCa.MucTieu) && Upper(Trim(A.MatchedPhanCa.MucTieu)) <> Upper(Trim(A.'MỤC TIÊU')) &&
+                                        !(StartsWith(Upper(Trim(A.MatchedPhanCa.MucTieu)), "BIDV") && StartsWith(Upper(Trim(A.'MỤC TIÊU')), "BIDV")) &&
+                                        !(StartsWith(Upper(Trim(A.MatchedPhanCa.MucTieu)), "TTI") && StartsWith(Upper(Trim(A.'MỤC TIÊU')), "TTI"))
+                                    )
                                 )
                             }
                         )

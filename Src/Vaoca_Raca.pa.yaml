@@ -9,12 +9,503 @@
 Screens:
   Vaoca/Raca:
     Properties:
-      Fill: =RGBA(245, 245, 245, 1)
+      Fill: =RGBA(244, 246, 250, 1)
       LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
       OnVisible: |-
-        =UpdateContext({varThoiGianThuc: Now()});
-        Refresh('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT');
+        =Set(varChamCongWarningText, Blank());
+        Set(varChamCongOverrideTag, Blank());
+        Set(varChamCongShiftSummary, Blank());
+        UpdateContext({
+            varThoiGianThuc: Now(),
+            locVaocaShiftFrom: DateAdd(Today(), -1, TimeUnit.Days),
+            locVaocaShiftTo: DateAdd(Today(), 7, TimeUnit.Days),
+            locVaocaLogCutoff: DateAdd(Now(), 5, TimeUnit.Minutes),
+            locShiftsNetErr: false,
+            locShiftsLoadFailed: false
+        });
+        // Tải song song lịch trực (bỏ Sort trên server để giảm áp lực HTTP 429) & 15 log mới nhất — 100% kiểu Boolean trong IfError
+        Concurrent(
+            IfError(
+                ClearCollect(
+                    colMyShiftsWindow,
+                    Filter(
+                        'APP CHẤM CÔNG - PHÂN CA TRỰC',
+                        MaNV = _userRecord.MSNV.Value &&
+                        NgayPhanCa >= locVaocaShiftFrom &&
+                        NgayPhanCa <= locVaocaShiftTo
+                    )
+                );
+                true,
+                UpdateContext({ locShiftsNetErr: true });
+                false
+            ),
+            IfError(
+                ClearCollect(
+                    colMyRecentLogs,
+                    FirstN(
+                        Sort(
+                            Filter(
+                                'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',
+                                'SỐ HIỆU' = _userRecord.MSNV.Value &&
+                                'THỜI GIAN' <= locVaocaLogCutoff
+                            ),
+                            'THỜI GIAN',
+                            SortOrder.Descending
+                        ),
+                        15
+                    )
+                );
+                true,
+                If(
+                    !IsEmpty(colMyLatestLogsHome),
+                    ClearCollect(colMyRecentLogs, colMyLatestLogsHome)
+                );
+                false
+            )
+        );
+        // Chống lỗi HTTP 429 / mạng yếu: fallback ngay sang colMyActiveShiftsHome (đã tải từ TrangChu) đúng nhân viên hiện tại
+        If(
+            (locShiftsNetErr || IsEmpty(colMyShiftsWindow)) && !IsEmpty(colMyActiveShiftsHome),
+            ClearCollect(
+                colMyShiftsWindow,
+                Filter(colMyActiveShiftsHome, MaNV = _userRecord.MSNV.Value)
+            )
+        );
+        UpdateContext({
+            locShiftsLoadFailed: locShiftsNetErr && IsEmpty(colMyShiftsWindow)
+        });
+        If(
+            IsEmpty(colMyRecentLogs) && !IsEmpty(colMyLatestLogsHome),
+            ClearCollect(colMyRecentLogs, colMyLatestLogsHome)
+        );
+        With(
+            {
+                _validShifts: ForAll(
+                    Filter(
+                        colMyShiftsWindow,
+                        !(Upper(Trim(Coalesce(CaLam, ""))) in ["OFF", "CUTOFF", "CUT OFF"]) &&
+                        !(Upper(Trim(Coalesce(MaNV, ""))) in ["CUTOFF", "CUT OFF", "OFF"]) &&
+                        !IsBlank(Trim(Coalesce(GioVao, ""))) &&
+                        !IsBlank(Trim(Coalesce(GioRa, ""))) &&
+                        ":" in Coalesce(GioVao, "") &&
+                        ":" in Coalesce(GioRa, "")
+                    ) As _vs,
+                    With(
+                        {
+                            _d: Date(Year(_vs.NgayPhanCa), Month(_vs.NgayPhanCa), Day(_vs.NgayPhanCa)),
+                            _ci: Find(":", _vs.GioVao),
+                            _co: Find(":", _vs.GioRa)
+                        },
+                        With(
+                            {
+                                _mIn: Value(Left(_vs.GioVao, _ci - 1)) * 60 + Value(Mid(_vs.GioVao, _ci + 1, 2)),
+                                _mOut: Value(Left(_vs.GioRa, _co - 1)) * 60 + Value(Mid(_vs.GioRa, _co + 1, 2)),
+                                _caNorm: Upper(Trim(Coalesce(_vs.CaLam, "")))
+                            },
+                            With(
+                                {
+                                    _isPostMidNight: _caNorm in ["C", "CA C", "B'C", "BC", "BC'", "CA ĐÊM", "ĐÊM", "CA DEM", "DEM"] && _mIn >= 0 && _mIn < 480 && _mOut > _mIn && _mOut <= 540
+                                },
+                                With(
+                                    {
+                                        _startMinEff: If(_isPostMidNight, _mIn + 1440, _mIn),
+                                        _endMinEff: If(_isPostMidNight, _mOut + 1440, If(_mOut <= _mIn, _mOut + 1440, _mOut))
+                                    },
+                                    {
+                                        ID: _vs.ID,
+                                        NgayPhanCa: _vs.NgayPhanCa,
+                                        ShiftDay: _d,
+                                        MucTieu: _vs.MucTieu,
+                                        ViTri: _vs.ViTri,
+                                        CaLam: _vs.CaLam,
+                                        GioVao: _vs.GioVao,
+                                        GioRa: _vs.GioRa,
+                                        IsOvernight: _endMinEff >= 1440,
+                                        StartDt: DateAdd(_d, _startMinEff, TimeUnit.Minutes),
+                                        EndDt: DateAdd(_d, _endMinEff, TimeUnit.Minutes)
+                                    }
+                                )
+                            )
+                        )
+                    )
+                )
+            },
+            // Đồng bộ trạng thái Vào/Ra mới nhất từ colMyRecentLogs (bảo vệ ca 24/24 & nối ca xuyên ngày khỏi reset 07:15 như TrangChu)
+            With(
+                { _latestLog: First(colMyRecentLogs) },
+                With(
+                    {
+                        _hasOngoingPrev: !IsBlank(_latestLog) &&
+                            _latestLog.'TRẠNG THÁI'.Value = "CHECK-IN" &&
+                            !IsEmpty(
+                                Filter(
+                                    _validShifts As _cp,
+                                    (
+                                        _cp.ShiftDay = DateAdd(Today(), -1, TimeUnit.Days) &&
+                                        DateAdd(_cp.EndDt, 120, TimeUnit.Minutes) >= Now()
+                                    ) || (
+                                        _cp.ShiftDay = Today() &&
+                                        DateAdd(_cp.EndDt, 120, TimeUnit.Minutes) >= Now() &&
+                                        !IsBlank(
+                                            LookUp(
+                                                _validShifts,
+                                                ID <> _cp.ID &&
+                                                ShiftDay = DateAdd(Today(), -1, TimeUnit.Days) &&
+                                                (Lower(Trim(MucTieu)) = Lower(Trim(_cp.MucTieu)) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_cp.MucTieu))) &&
+                                                DateDiff(EndDt, _cp.StartDt, TimeUnit.Seconds) >= -300 &&
+                                                DateDiff(EndDt, _cp.StartDt, TimeUnit.Seconds) <= 1800
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                    },
+                    With(
+                        {
+                            _effLog: If(
+                                IsBlank(_latestLog),
+                                Blank(),
+                                _latestLog.'TRẠNG THÁI'.Value = "CHECK-IN",
+                                If(
+                                    Date(Year(_latestLog.'THỜI GIAN'), Month(_latestLog.'THỜI GIAN'), Day(_latestLog.'THỜI GIAN')) < Today() &&
+                                    If(
+                                        _hasOngoingPrev,
+                                        DateDiff(_latestLog.'THỜI GIAN', Now(), TimeUnit.Hours) >= 36,
+                                        DateDiff(_latestLog.'THỜI GIAN', Now(), TimeUnit.Hours) >= 24 ||
+                                        Hour(Now()) > 7 ||
+                                        (Hour(Now()) = 7 && Minute(Now()) >= 15)
+                                    ),
+                                    Blank(),
+                                    _latestLog
+                                ),
+                                _latestLog.'TRẠNG THÁI'.Value = "CHECK-OUT",
+                                If(
+                                    Date(Year(_latestLog.'THỜI GIAN'), Month(_latestLog.'THỜI GIAN'), Day(_latestLog.'THỜI GIAN')) = Today(),
+                                    _latestLog,
+                                    Blank()
+                                ),
+                                Blank()
+                            )
+                        },
+                        If(
+                            !IsBlank(_latestLog),
+                            Set(varTrangThaiHienTai, If(!IsBlank(_effLog), _effLog.'TRẠNG THÁI'.Value, "CHECK-OUT"));
+                            Set(varLogMoiNhat, _effLog);
+                            Set(
+                                varGioVao,
+                                If(
+                                    _effLog.'TRẠNG THÁI'.Value = "CHECK-IN",
+                                    _effLog,
+                                    If(
+                                        IsBlank(_effLog),
+                                        Blank(),
+                                        LookUp(colMyRecentLogs, 'TRẠNG THÁI'.Value = "CHECK-IN" && 'THỜI GIAN' <= _effLog.'THỜI GIAN')
+                                    )
+                                )
+                            );
+                            Set(varGioRa, If(_effLog.'TRẠNG THÁI'.Value = "CHECK-OUT", _effLog, Blank()))
+                        )
+                    )
+                )
+            );
+            // FOCUS-TIME ANCHOR: Lấy giờ chấm làm tiêu điểm (_focusNow khi Vào ca; cặp [varGioVao, _focusNow] khi Ra ca), ưu tiên mục tiêu GPS
+            With(
+                {
+                    _focusNow: Now(),
+                    _tomorrow0: DateAdd(Today(), 1, TimeUnit.Days),
+                    _gpsTgt: Trim(Coalesce(DropdownmMucTieuChamCong.Selected.TenMucTieu, "")),
+                    _inTgt: Trim(Coalesce(varGioVao.'MỤC TIÊU', DropdownmMucTieuChamCong.Selected.TenMucTieu, "")),
+                    _raTgt: Trim(Coalesce(varGioRa.'MỤC TIÊU', "")),
+                    _futureShift: First(
+                        Sort(
+                            Filter(
+                                _validShifts,
+                                StartDt >= DateAdd(Today(), 1, TimeUnit.Days)
+                            ),
+                            StartDt,
+                            SortOrder.Ascending
+                        )
+                    )
+                },
+                With(
+                    {
+                        // Chỉ coi 1 ca là đã hoàn thành khi giờ Ra khớp ĐÚNG mục tiêu ca đó, nằm trong [Start+30p..End+90p] và (giờ Vào thuộc ca này HOẶC Ra sát cuối ca trong 90p)
+                        _uncompShifts: Filter(
+                            _validShifts,
+                            !(
+                                varTrangThaiHienTai = "CHECK-OUT" &&
+                                !IsBlank(varGioRa) &&
+                                !IsBlank(_raTgt) &&
+                                (Lower(Trim(MucTieu)) = Lower(_raTgt) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_raTgt))) &&
+                                varGioRa.'THỜI GIAN' >= DateAdd(StartDt, 30, TimeUnit.Minutes) &&
+                                varGioRa.'THỜI GIAN' <= DateAdd(EndDt, 90, TimeUnit.Minutes) &&
+                                (
+                                    IsBlank(varGioVao) ||
+                                    varGioVao.'THỜI GIAN' >= DateAdd(StartDt, -180, TimeUnit.Minutes) ||
+                                    varGioRa.'THỜI GIAN' >= DateAdd(EndDt, -90, TimeUnit.Minutes)
+                                )
+                            )
+                        ),
+                        _compGpsShift: If(
+                            varTrangThaiHienTai = "CHECK-OUT" && !IsBlank(varGioRa) && !IsBlank(_raTgt) && !IsBlank(_gpsTgt),
+                            First(
+                                Sort(
+                                    Filter(
+                                        _validShifts,
+                                        (Lower(Trim(MucTieu)) = Lower(_gpsTgt) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_gpsTgt))) &&
+                                        (Lower(Trim(MucTieu)) = Lower(_raTgt) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_raTgt))) &&
+                                        varGioRa.'THỜI GIAN' >= DateAdd(StartDt, 30, TimeUnit.Minutes) &&
+                                        varGioRa.'THỜI GIAN' <= DateAdd(EndDt, 90, TimeUnit.Minutes) &&
+                                        (
+                                            IsBlank(varGioVao) ||
+                                            varGioVao.'THỜI GIAN' >= DateAdd(StartDt, -180, TimeUnit.Minutes) ||
+                                            varGioRa.'THỜI GIAN' >= DateAdd(EndDt, -90, TimeUnit.Minutes)
+                                        )
+                                    ),
+                                    EndDt,
+                                    SortOrder.Descending
+                                )
+                            ),
+                            Blank()
+                        )
+                    },
+                    With(
+                        {
+                            // Nhánh A (CHECK-IN): Neo ca đầu theo giờ Vào thực tế varGioVao + mục tiêu lúc vào (_inTgt)
+                            _inPick1: If(
+                                varTrangThaiHienTai = "CHECK-IN" && !IsBlank(varGioVao) && !IsBlank(_inTgt),
+                                First(
+                                    Sort(
+                                        Filter(
+                                            _validShifts,
+                                            (Lower(Trim(MucTieu)) = Lower(_inTgt) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_inTgt))) &&
+                                            varGioVao.'THỜI GIAN' >= DateAdd(StartDt, -180, TimeUnit.Minutes) &&
+                                            varGioVao.'THỜI GIAN' <= DateAdd(EndDt, -15, TimeUnit.Minutes)
+                                        ),
+                                        Abs(DateDiff(StartDt, varGioVao.'THỜI GIAN', TimeUnit.Seconds)),
+                                        SortOrder.Ascending
+                                    )
+                                ),
+                                Blank()
+                            ),
+                            _inPick2: If(
+                                varTrangThaiHienTai = "CHECK-IN" && !IsBlank(varGioVao) && !IsBlank(_inTgt),
+                                First(
+                                    Sort(
+                                        Filter(
+                                            _validShifts,
+                                            (Lower(Trim(MucTieu)) = Lower(_inTgt) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_inTgt))) &&
+                                            varGioVao.'THỜI GIAN' >= DateAdd(StartDt, -180, TimeUnit.Minutes) &&
+                                            varGioVao.'THỜI GIAN' <= DateAdd(EndDt, 30, TimeUnit.Minutes)
+                                        ),
+                                        Abs(DateDiff(StartDt, varGioVao.'THỜI GIAN', TimeUnit.Seconds)),
+                                        SortOrder.Ascending
+                                    )
+                                ),
+                                Blank()
+                            ),
+                            _inPick3: If(
+                                varTrangThaiHienTai = "CHECK-IN" && !IsBlank(varGioVao),
+                                First(
+                                    Sort(
+                                        Filter(
+                                            _validShifts,
+                                            varGioVao.'THỜI GIAN' >= DateAdd(StartDt, -180, TimeUnit.Minutes) &&
+                                            varGioVao.'THỜI GIAN' <= DateAdd(EndDt, 30, TimeUnit.Minutes)
+                                        ),
+                                        If(!IsBlank(_inTgt) && (Lower(Trim(MucTieu)) = Lower(_inTgt) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_inTgt))), 0, 10000000) + Abs(DateDiff(StartDt, varGioVao.'THỜI GIAN', TimeUnit.Seconds)),
+                                        SortOrder.Ascending
+                                    )
+                                ),
+                                Blank()
+                            ),
+                            // Nhánh B (CHECK-OUT): Neo theo giờ tiêu điểm _focusNow + ưu tiên mục tiêu GPS
+                            _outInWin: If(
+                                varTrangThaiHienTai = "CHECK-OUT",
+                                First(
+                                    Sort(
+                                        Filter(
+                                            _uncompShifts,
+                                            _focusNow >= DateAdd(StartDt, -120, TimeUnit.Minutes) &&
+                                            _focusNow <= DateAdd(EndDt, 30, TimeUnit.Minutes)
+                                        ),
+                                        If(!IsBlank(_gpsTgt) && (Lower(Trim(MucTieu)) = Lower(_gpsTgt) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_gpsTgt))), 0, 10000000) + Abs(DateDiff(StartDt, _focusNow, TimeUnit.Seconds)),
+                                        SortOrder.Ascending
+                                    )
+                                ),
+                                Blank()
+                            ),
+                            _outUpToday: If(
+                                varTrangThaiHienTai = "CHECK-OUT",
+                                First(
+                                    Sort(
+                                        Filter(
+                                            _uncompShifts,
+                                            StartDt > _focusNow && StartDt < _tomorrow0
+                                        ),
+                                        If(!IsBlank(_gpsTgt) && (Lower(Trim(MucTieu)) = Lower(_gpsTgt) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_gpsTgt))), 0, 10000000) + Max(0, DateDiff(_focusNow, StartDt, TimeUnit.Seconds)),
+                                        SortOrder.Ascending
+                                    )
+                                ),
+                                Blank()
+                            )
+                        },
+                        With(
+                            {
+                                _pickedRaw: If(
+                                    varTrangThaiHienTai = "CHECK-IN",
+                                    Coalesce(_inPick1, _inPick2, _inPick3),
+                                    Coalesce(_outInWin, _outUpToday, _compGpsShift)
+                                ),
+                                _isCompletedFb: varTrangThaiHienTai = "CHECK-OUT" && IsBlank(_outInWin) && IsBlank(_outUpToday) && !IsBlank(_compGpsShift)
+                            },
+                            With(
+                                {
+                                    // Lần ngược 2 chặng (_prev1, _prev2) để phục vụ cả bàn giao nối ca lẫn hiển thị đủ chuỗi 3 ca sau khi hoàn thành
+                                    _prev1: If(
+                                        IsBlank(_pickedRaw),
+                                        Blank(),
+                                        First(
+                                            Sort(
+                                                Filter(
+                                                    _validShifts,
+                                                    ID <> _pickedRaw.ID &&
+                                                    (Lower(Trim(MucTieu)) = Lower(Trim(_pickedRaw.MucTieu)) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_pickedRaw.MucTieu))) &&
+                                                    DateDiff(EndDt, _pickedRaw.StartDt, TimeUnit.Seconds) >= -300 &&
+                                                    DateDiff(EndDt, _pickedRaw.StartDt, TimeUnit.Seconds) <= 1800
+                                                ),
+                                                StartDt,
+                                                SortOrder.Descending
+                                            )
+                                        )
+                                    )
+                                },
+                                With(
+                                    {
+                                        _prev2: If(
+                                            IsBlank(_prev1),
+                                            Blank(),
+                                            First(
+                                                Sort(
+                                                    Filter(
+                                                        _validShifts,
+                                                        ID <> _prev1.ID && ID <> _pickedRaw.ID &&
+                                                        (Lower(Trim(MucTieu)) = Lower(Trim(_prev1.MucTieu)) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_prev1.MucTieu))) &&
+                                                        DateDiff(EndDt, _prev1.StartDt, TimeUnit.Seconds) >= -300 &&
+                                                        DateDiff(EndDt, _prev1.StartDt, TimeUnit.Seconds) <= 1800
+                                                    ),
+                                                    StartDt,
+                                                    SortOrder.Descending
+                                                )
+                                            )
+                                        ),
+                                        _isHandoverReIn:
+                                            varTrangThaiHienTai = "CHECK-OUT" &&
+                                            !_isCompletedFb &&
+                                            !IsBlank(_prev1) &&
+                                            !IsBlank(varGioRa) &&
+                                            (Lower(Trim(_prev1.MucTieu)) = Lower(_raTgt) || ("bidv" in Lower(_prev1.MucTieu) && "bidv" in Lower(_raTgt))) &&
+                                            varGioRa.'THỜI GIAN' >= DateAdd(_pickedRaw.StartDt, -90, TimeUnit.Minutes)
+                                    },
+                                    With(
+                                        {
+                                            // Neo điểm bắt đầu chuỗi (_chainS1): nếu vừa hoàn thành xong chuỗi 2-3 ca, lùi về ca đầu nơi varGioVao bắt đầu
+                                            _chainS1: If(
+                                                _isCompletedFb && !IsBlank(varGioVao),
+                                                If(
+                                                    !IsBlank(_prev2) && varGioVao.'THỜI GIAN' <= DateAdd(_prev2.StartDt, 90, TimeUnit.Minutes),
+                                                    _prev2,
+                                                    !IsBlank(_prev1) && varGioVao.'THỜI GIAN' <= DateAdd(_prev1.StartDt, 90, TimeUnit.Minutes),
+                                                    _prev1,
+                                                    _pickedRaw
+                                                ),
+                                                _pickedRaw
+                                            )
+                                        },
+                                        With(
+                                            {
+                                                // Lần tiến đủ chuỗi 3 ca nối liền (_chainS1 -> _chainS2 -> _chainS3, ngưỡng -5..+30p đồng bộ Seazen_Tracking)
+                                                _chainS2: If(
+                                                    IsBlank(_chainS1),
+                                                    Blank(),
+                                                    First(
+                                                        Sort(
+                                                            Filter(
+                                                                _validShifts,
+                                                                ID <> _chainS1.ID &&
+                                                                (Lower(Trim(MucTieu)) = Lower(Trim(_chainS1.MucTieu)) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_chainS1.MucTieu))) &&
+                                                                DateDiff(_chainS1.EndDt, StartDt, TimeUnit.Seconds) >= -300 &&
+                                                                DateDiff(_chainS1.EndDt, StartDt, TimeUnit.Seconds) <= 1800
+                                                            ),
+                                                            StartDt,
+                                                            SortOrder.Ascending
+                                                        )
+                                                    )
+                                                )
+                                            },
+                                            With(
+                                                {
+                                                    _chainS3: If(
+                                                        IsBlank(_chainS2),
+                                                        Blank(),
+                                                        First(
+                                                            Sort(
+                                                                Filter(
+                                                                    _validShifts,
+                                                                    ID <> _chainS2.ID && ID <> _chainS1.ID &&
+                                                                    (Lower(Trim(MucTieu)) = Lower(Trim(_chainS2.MucTieu)) || ("bidv" in Lower(MucTieu) && "bidv" in Lower(_chainS2.MucTieu))) &&
+                                                                    DateDiff(_chainS2.EndDt, StartDt, TimeUnit.Seconds) >= -300 &&
+                                                                    DateDiff(_chainS2.EndDt, StartDt, TimeUnit.Seconds) <= 1800
+                                                                ),
+                                                                StartDt,
+                                                                SortOrder.Ascending
+                                                            )
+                                                        )
+                                                    )
+                                                },
+                                                With(
+                                                    {
+                                                        _fullStartDt: _chainS1.StartDt,
+                                                        _fullStartStr: Coalesce(_chainS1.GioVao, ""),
+                                                        _fullEndDt: Coalesce(_chainS3.EndDt, _chainS2.EndDt, _chainS1.EndDt),
+                                                        _fullEndStr: Coalesce(_chainS3.GioRa, _chainS2.GioRa, _chainS1.GioRa, "")
+                                                    },
+                                                    UpdateContext({
+                                                        locActiveShift: _chainS1,
+                                                        locNextShift: _futureShift,
+                                                        locHasConsecutiveNext: !IsBlank(_chainS2),
+                                                        locHasConsecutivePrev: !IsBlank(_prev1),
+                                                        locIsHandoverReCheckIn: _isHandoverReIn,
+                                                        locShiftDoneByOut: _isCompletedFb,
+                                                        locShiftInMatch: !IsBlank(varGioVao) && (varTrangThaiHienTai = "CHECK-IN" || _isCompletedFb),
+                                                        locIsSingle24h: !IsBlank(_chainS1) && DateDiff(_chainS1.StartDt, _chainS1.EndDt, TimeUnit.Minutes) >= 1410,
+                                                        locIsConnectedShift: !IsBlank(_chainS2),
+                                                        locIsChain24h: !IsBlank(_fullStartDt) && !IsBlank(_fullEndDt) && DateDiff(_fullStartDt, _fullEndDt, TimeUnit.Minutes) >= 1410,
+                                                        locHandoverDt: If(!IsBlank(_chainS2), _chainS1.EndDt, Blank()),
+                                                        locChainEnd1Dt: If(IsBlank(_chainS1), Blank(), _chainS1.EndDt),
+                                                        locChainEnd1Str: If(IsBlank(_chainS1), "", Coalesce(_chainS1.GioRa, "")),
+                                                        locChainEnd2Dt: If(IsBlank(_chainS2), Blank(), _chainS2.EndDt),
+                                                        locChainEnd2Str: If(IsBlank(_chainS2), "", Coalesce(_chainS2.GioRa, "")),
+                                                        locChainEnd3Dt: If(IsBlank(_chainS3), Blank(), _chainS3.EndDt),
+                                                        locChainEnd3Str: If(IsBlank(_chainS3), "", Coalesce(_chainS3.GioRa, "")),
+                                                        locShiftDisplayStart: If(IsBlank(_chainS1), "", _fullStartStr),
+                                                        locShiftDisplayEnd: If(IsBlank(_chainS1), "", _fullEndStr),
+                                                        locShiftStartDt: If(IsBlank(_chainS1), Blank(), _fullStartDt),
+                                                        locShiftEndDt: If(IsBlank(_chainS1), Blank(), _fullEndDt)
+                                                    })
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        )
     Children:
+      # ==================== HEADER (Y: 0..85) ====================
       - RectQuickActionBar1_3:
           Control: Rectangle@2.3.0
           Properties:
@@ -22,60 +513,1318 @@ Screens:
             Fill: =RGBA(56, 0, 209, 1)
             Height: =85
             Width: =Parent.Width
+      - Icon14:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =RGBA(255, 255, 255, 1)
+            DisplayMode: =DisplayMode.View
+            Height: =22
+            Icon: =Icon.ChevronLeft
+            Width: =22
+            X: =14
+            Y: =31
       - Label4_24:
           Control: Label@2.5.1
           Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
             Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(202, 202, 202, 1)
-            FocusedBorderThickness: =4
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =61
-            HoverColor: =RGBA(202, 202, 202, 1)
-            HoverFill: =RGBA(0, 0, 0, 0)
             OnSelect: =Back()
-            PaddingLeft: =40
+            PaddingLeft: =44
+            Size: =18
             Text: ="CHẤM CÔNG"
             Width: =398
-            Y: =9
+            Y: =12
+      - Lbl_VaocaVer:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =RGBA(255, 255, 255, 0.85)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =32
+            Size: =11
+            Text: ="v1.6.3"
+            Width: =80
+            X: =544
+            Y: =26
+
+      # ==================== TIMER ====================
+      - Timer1:
+          Control: Timer@2.1.0
+          Properties:
+            AutoStart: =true
+            Duration: =1000
+            OnTimerEnd: |-
+              =UpdateContext({ varThoiGianThuc: Now() })
+            Repeat: =true
+            Visible: =false
+            X: =0
+            Y: =0
+
+      # ==================== CARD 1: CLOCK + GPS TARGET (Y: 94..216) ====================
+      - Card_ClockGpsBg:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =122
+            HoverFill: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            RadiusBottomLeft: =22
+            RadiusBottomRight: =22
+            RadiusTopLeft: =22
+            RadiusTopRight: =22
+            Text: =""
+            Width: =600
+            X: =20
+            Y: =94
+      - LabelTimer:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(9, 33, 98, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Height: =46
+            Size: =32
+            Text: =Text(varThoiGianThuc, "HH:mm:ss")
+            Width: =260
+            X: =36
+            Y: =100
+      - Label1:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(100, 116, 139, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =28
+            Size: =13
+            Text: =Text(Today(), "dd/mm/yyyy", "vi-VN") & " · " & Coalesce(_userRecord.'HỌ VÀ TÊN'.Value, "")
+            Width: =410
+            X: =36
+            Y: =148
+      - Lbl_GpsTargetLine:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(15, 23, 42, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            Size: =14.5
+            Text: |-
+              =If(IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu), "Ngoài bán kính mục tiêu", "Mục tiêu: " & DropdownmMucTieuChamCong.Selected.TenMucTieu)
+            Width: =440
+            X: =36
+            Y: =176
+      - Badge_GpsDist:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu), RGBA(254, 202, 202, 1), RGBA(167, 243, 208, 1))
+            BorderThickness: =1
+            Color: =If(IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu), RGBA(185, 28, 28, 1), RGBA(4, 120, 87, 1))
+            DisplayMode: =DisplayMode.View
+            Fill: =If(IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu), RGBA(254, 242, 242, 1), RGBA(236, 253, 245, 1))
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =34
+            RadiusBottomLeft: =17
+            RadiusBottomRight: =17
+            RadiusTopLeft: =17
+            RadiusTopRight: =17
+            Size: =12.5
+            Text: =If(IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu), "Ngoài vùng", Round(DropdownmMucTieuChamCong.Selected.KhoangCachThucTe_Appchamcong, 0) & "m")
+            Width: =132
+            X: =472
+            Y: =104
+      - Lbl_TargetMatchStatus:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: |-
+              =If(
+                  locShiftsLoadFailed, RGBA(180, 83, 9, 1),
+                  IsBlank(locActiveShift), RGBA(185, 28, 28, 1),
+                  IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu), RGBA(185, 28, 28, 1),
+                  Lower(Trim(locActiveShift.MucTieu)) = Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) ||
+                  ("bidv" in Lower(locActiveShift.MucTieu) && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu)),
+                  RGBA(4, 120, 87, 1),
+                  RGBA(185, 28, 28, 1)
+              )
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            Size: =12.5
+            Text: |-
+              =If(
+                  locShiftsLoadFailed, "Mạng yếu",
+                  IsBlank(locActiveShift), "Chưa có lịch",
+                  IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu), "Cần vào chốt",
+                  Lower(Trim(locActiveShift.MucTieu)) = Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) ||
+                  ("bidv" in Lower(locActiveShift.MucTieu) && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu)),
+                  "Đúng mục tiêu",
+                  "Khác mục tiêu"
+              )
+            Width: =164
+            X: =440
+            Y: =146
+
+      # ==================== CARD 2: SHIFT + PROGRESS BAR ("Đang trực") + IN/OUT (Y: 226..544) ====================
+      - Button5_1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =318
+            HoverFill: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            RadiusBottomLeft: =22
+            RadiusBottomRight: =22
+            RadiusTopLeft: =22
+            RadiusTopRight: =22
+            Text: =""
+            Width: =600
+            X: =20
+            Y: =226
+      - Lbl_ShiftHeaderTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(15, 23, 42, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =34
+            Size: =17
+            Text: |-
+              =If(
+                  locShiftsLoadFailed,
+                  "Đang đồng bộ lịch trực",
+                  IsBlank(locActiveShift),
+                  "Chưa có lịch trực hôm nay",
+                  locIsConnectedShift,
+                  If(locIsChain24h, "Ca nối 24/24 · ", "Ca nối · ") & Coalesce(locShiftDisplayStart, locActiveShift.GioVao) & " – " & Coalesce(locShiftDisplayEnd, locActiveShift.GioRa),
+                  locIsSingle24h,
+                  "Ca 24/24 · " & locActiveShift.GioVao & " – " & locActiveShift.GioRa,
+                  "Ca " & locActiveShift.CaLam & " · " & locActiveShift.GioVao & " – " & locActiveShift.GioRa
+              )
+            Width: =396
+            X: =36
+            Y: =234
+      - Lbl_ShiftPosition:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(71, 85, 105, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =30
+            Size: =13.5
+            Text: |-
+              =If(
+                  !IsBlank(locActiveShift),
+                  "Vị trí: " & Coalesce(locActiveShift.ViTri, "Chốt mục tiêu") & " · " & locActiveShift.MucTieu,
+                  If(
+                      !IsBlank(locNextShift),
+                      "Ca sắp đến: " & Text(locNextShift.NgayPhanCa, "dd/mm") & " · " & locNextShift.GioVao & "–" & locNextShift.GioRa,
+                      "Chưa có lịch sắp đến trong 7 ngày tới"
+                  )
+              )
+            Width: =568
+            X: =36
+            Y: =268
+      - ButtonTrangThai_1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0, 0, 0, 0)
+            Color: |-
+              =If(
+                  IsBlank(locActiveShift), RGBA(185, 28, 28, 1),
+                  locShiftDoneByOut,
+                      If(DateDiff(varGioRa.'THỜI GIAN', locShiftEndDt, TimeUnit.Minutes) > 15, RGBA(185, 28, 28, 1), RGBA(4, 120, 87, 1)),
+                  locShiftInMatch,
+                      If(varThoiGianThuc > locShiftEndDt, RGBA(180, 83, 9, 1), RGBA(4, 120, 87, 1)),
+                  If(varThoiGianThuc > locShiftStartDt, RGBA(185, 28, 28, 1), RGBA(71, 85, 105, 1))
+              )
+            DisplayMode: =DisplayMode.View
+            Fill: |-
+              =If(
+                  IsBlank(locActiveShift), RGBA(254, 242, 242, 1),
+                  locShiftDoneByOut,
+                      If(DateDiff(varGioRa.'THỜI GIAN', locShiftEndDt, TimeUnit.Minutes) > 15, RGBA(254, 242, 242, 1), RGBA(236, 253, 245, 1)),
+                  locShiftInMatch,
+                      If(varThoiGianThuc > locShiftEndDt, RGBA(255, 251, 235, 1), RGBA(236, 253, 245, 1)),
+                  If(varThoiGianThuc > locShiftStartDt, RGBA(254, 242, 242, 1), RGBA(241, 245, 249, 1))
+              )
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =34
+            RadiusBottomLeft: =17
+            RadiusBottomRight: =17
+            RadiusTopLeft: =17
+            RadiusTopRight: =17
+            Size: =12.5
+            Text: |-
+              =If(
+                  locShiftsLoadFailed, "Mạng yếu",
+                  IsBlank(locActiveShift), "Ngoài lịch",
+                  locShiftDoneByOut,
+                      If(DateDiff(varGioRa.'THỜI GIAN', locShiftEndDt, TimeUnit.Seconds) > 900, "Đã ra sớm", "Đủ công 100%"),
+                  locShiftInMatch,
+                      With(
+                          {
+                              _dur: Max(1, DateDiff(locShiftStartDt, locShiftEndDt, TimeUnit.Minutes)),
+                              _done: Max(0, DateDiff(Max(locShiftStartDt, varGioVao.'THỜI GIAN'), varThoiGianThuc, TimeUnit.Minutes)),
+                              _ot: Max(0, Round(DateDiff(locShiftEndDt, varThoiGianThuc, TimeUnit.Seconds) / 60, 0))
+                          },
+                          If(
+                              varThoiGianThuc > locShiftEndDt,
+                              "Quá giờ +" & If(_ot >= 60, RoundDown(_ot / 60, 0) & "g" & If(Mod(_ot, 60) > 0, " " & Mod(_ot, 60) & "p", ""), _ot & "p"),
+                              "Đang trực · " & Min(100, Round(_done * 100 / _dur, 0)) & "%"
+                          )
+                      ),
+                  locIsHandoverReCheckIn, "Sẵn sàng nối ca",
+                  If(varThoiGianThuc > locShiftStartDt, "Chưa vào ca", "Chờ vào ca")
+              )
+            Width: =170
+            X: =434
+            Y: =234
+
+      # --- HORIZONTAL SHIFT PROGRESS BAR (X: 36, Width: 568, Y: 334, H: 20) ---
+      - Lbl_BarCallout:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(0, 0, 0, 0)
+            BorderThickness: =0
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(255, 255, 255, 1)
+            DisabledFill: =Self.Fill
+            DisplayMode: =DisplayMode.View
+            Fill: |-
+              =If(
+                  locShiftDoneByOut,
+                      If(DateDiff(varGioRa.'THỜI GIAN', locShiftEndDt, TimeUnit.Minutes) > 15, RGBA(220, 38, 38, 1), RGBA(5, 150, 105, 1)),
+                  locShiftInMatch,
+                      If(varThoiGianThuc > locShiftEndDt, RGBA(217, 119, 6, 1), RGBA(5, 150, 105, 1)),
+                  locIsHandoverReCheckIn, RGBA(5, 150, 105, 1),
+                  If(varThoiGianThuc > locShiftStartDt, RGBA(220, 38, 38, 1), RGBA(51, 65, 85, 1))
+              )
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =26
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =Self.Fill
+            PaddingBottom: =0
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =0
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =Self.Fill
+            RadiusBottomLeft: =13
+            RadiusBottomRight: =13
+            RadiusTopLeft: =13
+            RadiusTopRight: =13
+            Size: =12
+            Text: |-
+              =If(
+                  locShiftDoneByOut,
+                      If(
+                          DateDiff(varGioRa.'THỜI GIAN', locShiftEndDt, TimeUnit.Minutes) > 15,
+                          "Ra sớm · " & Text(varGioRa.'THỜI GIAN', "HH:mm"),
+                          "Đủ ca · " & Text(varGioRa.'THỜI GIAN', "HH:mm")
+                      ),
+                  locShiftInMatch,
+                      If(
+                          varThoiGianThuc > locShiftEndDt,
+                          "Quá giờ · " & Text(varThoiGianThuc, "HH:mm"),
+                          "Đang trực · " & Text(varThoiGianThuc, "HH:mm")
+                      ),
+                  locIsHandoverReCheckIn,
+                      "Chờ vào ca nối · " & locActiveShift.GioVao,
+                  If(
+                      varThoiGianThuc > locShiftStartDt,
+                      With(
+                          { _m: Max(0, DateDiff(locShiftStartDt, varThoiGianThuc, TimeUnit.Minutes)) },
+                          "Chưa vào · Trễ " & If(_m >= 60, RoundDown(_m / 60, 0) & "g" & If(Mod(_m, 60) > 0, " " & Mod(_m, 60) & "p", ""), _m & "p")
+                      ),
+                      With(
+                          { _m: Max(0, DateDiff(varThoiGianThuc, locShiftStartDt, TimeUnit.Minutes)) },
+                          "Còn " & If(_m >= 60, RoundDown(_m / 60, 0) & "g" & If(Mod(_m, 60) > 0, " " & Mod(_m, 60) & "p", ""), _m & "p") & " vào ca"
+                      )
+                  )
+              )
+            Visible: =!IsBlank(locActiveShift)
+            Width: =188
+            X: |-
+              =With(
+                  {
+                      _dur: Max(1, DateDiff(locShiftStartDt, locShiftEndDt, TimeUnit.Minutes)),
+                      _refTime: If(locShiftDoneByOut, varGioRa.'THỜI GIAN', varThoiGianThuc)
+                  },
+                  With(
+                      {
+                          _pct: Max(0, Min(1, DateDiff(locShiftStartDt, _refTime, TimeUnit.Minutes) / _dur))
+                      },
+                      Max(36, Min(416, 36 + (_pct * 568) - 94))
+                  )
+              )
+            Y: =299
+      - Rect_BarTrack:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(226, 232, 240, 1)
+            Height: =20
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Visible: =!IsBlank(locActiveShift)
+            Width: =568
+            X: =36
+            Y: =334
+      - Rect_BarLateGap:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(252, 165, 165, 1)
+            Height: =20
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =0
+            RadiusTopLeft: =10
+            RadiusTopRight: =0
+            Text: =""
+            Visible: |-
+              =!IsBlank(locActiveShift) && (
+                  (locShiftInMatch && DateDiff(locShiftStartDt, varGioVao.'THỜI GIAN', TimeUnit.Minutes) > 0) ||
+                  (!locShiftInMatch && !locIsHandoverReCheckIn && varThoiGianThuc > locShiftStartDt)
+              )
+            Width: |-
+              =With(
+                  {
+                      _dur: Max(1, DateDiff(locShiftStartDt, locShiftEndDt, TimeUnit.Minutes)),
+                      _endLate: If(locShiftInMatch, varGioVao.'THỜI GIAN', varThoiGianThuc)
+                  },
+                  Max(6, Min(568, (Max(0, DateDiff(locShiftStartDt, _endLate, TimeUnit.Minutes)) / _dur) * 568))
+              )
+            X: =36
+            Y: =334
+      - Rect_BarActiveFill:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            DisplayMode: =DisplayMode.View
+            Fill: |-
+              =If(
+                  locShiftDoneByOut && DateDiff(varGioRa.'THỜI GIAN', locShiftEndDt, TimeUnit.Minutes) > 15,
+                  RGBA(245, 158, 11, 1),
+                  RGBA(16, 185, 129, 1)
+              )
+            Height: =20
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Visible: =!IsBlank(locActiveShift) && locShiftInMatch
+            Width: |-
+              =With(
+                  {
+                      _dur: Max(1, DateDiff(locShiftStartDt, locShiftEndDt, TimeUnit.Minutes)),
+                      _startEff: Max(locShiftStartDt, varGioVao.'THỜI GIAN'),
+                      _stopEff: Min(locShiftEndDt, If(locShiftDoneByOut, varGioRa.'THỜI GIAN', varThoiGianThuc))
+                  },
+                  Max(10, Min(568, (Max(0, DateDiff(_startEff, _stopEff, TimeUnit.Minutes)) / _dur) * 568))
+              )
+            X: |-
+              =With(
+                  {
+                      _dur: Max(1, DateDiff(locShiftStartDt, locShiftEndDt, TimeUnit.Minutes))
+                  },
+                  36 + (Max(0, Min(1, DateDiff(locShiftStartDt, Max(locShiftStartDt, varGioVao.'THỜI GIAN'), TimeUnit.Minutes) / _dur)) * 568)
+              )
+            Y: =334
+      - Rect_BarOvertime:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(245, 158, 11, 1)
+            Height: =20
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =10
+            RadiusTopLeft: =0
+            RadiusTopRight: =10
+            Text: =""
+            Visible: =!IsBlank(locActiveShift) && locShiftInMatch && !locShiftDoneByOut && varThoiGianThuc > locShiftEndDt
+            Width: =56
+            X: =548
+            Y: =334
+      - Rect_BarCutStop:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =If(locShiftDoneByOut && DateDiff(varGioRa.'THỜI GIAN', locShiftEndDt, TimeUnit.Minutes) > 15, RGBA(220, 38, 38, 1), RGBA(6, 95, 70, 1))
+            Height: =30
+            Visible: =!IsBlank(locActiveShift) && locShiftDoneByOut
+            Width: =7
+            X: |-
+              =With(
+                  {
+                      _dur: Max(1, DateDiff(locShiftStartDt, locShiftEndDt, TimeUnit.Minutes))
+                  },
+                  36 + (Max(0, Min(1, DateDiff(locShiftStartDt, varGioRa.'THỜI GIAN', TimeUnit.Minutes) / _dur)) * 568) - 3
+              )
+            Y: =329
+      - Lbl_AxisStart:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(100, 116, 139, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =22
+            PaddingLeft: =0
+            Size: =12.5
+            Text: =Coalesce(locShiftDisplayStart, locActiveShift.GioVao, "")
+            Visible: =!IsBlank(locActiveShift)
+            Width: =90
+            X: =36
+            Y: =358
+      - Lbl_AxisEnd:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =RGBA(100, 116, 139, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =22
+            PaddingRight: =0
+            Size: =12.5
+            Text: =Coalesce(locShiftDisplayEnd, locActiveShift.GioRa, "")
+            Visible: =!IsBlank(locActiveShift)
+            Width: =90
+            X: =514
+            Y: =358
+      - Rect_MetricsBg:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(248, 250, 252, 1)
+            Height: =36
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            Text: =""
+            Visible: =!IsBlank(locActiveShift)
+            Width: =568
+            X: =36
+            Y: =390
+      - Lbl_MetricElapsed:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(15, 23, 42, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =36
+            Size: =13
+            Text: |-
+              =If(
+                  locShiftInMatch,
+                  With(
+                      { _m: Max(0, DateDiff(varGioVao.'THỜI GIAN', If(locShiftDoneByOut, varGioRa.'THỜI GIAN', varThoiGianThuc), TimeUnit.Minutes)) },
+                      "Đã trực: " & RoundDown(_m / 60, 0) & "g " & Text(Mod(_m, 60), "00") & "p"
+                  ),
+                  locIsHandoverReCheckIn,
+                  "Chờ vào ca nối " & locActiveShift.GioVao,
+                  If(
+                      varThoiGianThuc > locShiftStartDt,
+                      With(
+                          { _m: Max(0, DateDiff(locShiftStartDt, varThoiGianThuc, TimeUnit.Minutes)) },
+                          "Đang trễ: " & If(_m >= 60, RoundDown(_m / 60, 0) & "g" & If(Mod(_m, 60) > 0, " " & Mod(_m, 60) & "p", ""), _m & "p")
+                      ),
+                      With(
+                          { _m: Max(0, DateDiff(varThoiGianThuc, locShiftStartDt, TimeUnit.Minutes)) },
+                          "Bắt đầu sau: " & If(_m >= 60, RoundDown(_m / 60, 0) & "g" & If(Mod(_m, 60) > 0, " " & Mod(_m, 60) & "p", ""), _m & "p")
+                      )
+                  )
+              )
+            Visible: =!IsBlank(locActiveShift)
+            Width: =284
+            X: =48
+            Y: =390
+      - Lbl_MetricRemain:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =RGBA(71, 85, 105, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =13
+            Text: |-
+              =If(
+                  locShiftDoneByOut,
+                  If(
+                      DateDiff(varGioRa.'THỜI GIAN', locShiftEndDt, TimeUnit.Minutes) > 15,
+                      With(
+                          { _m: Max(0, DateDiff(varGioRa.'THỜI GIAN', locShiftEndDt, TimeUnit.Minutes)) },
+                          "Thiếu: " & If(_m >= 60, RoundDown(_m / 60, 0) & "g" & If(Mod(_m, 60) > 0, " " & Mod(_m, 60) & "p", ""), _m & "p")
+                      ),
+                      "Hoàn thành ca"
+                  ),
+                  If(
+                      locShiftInMatch,
+                      If(
+                          varThoiGianThuc >= locShiftEndDt,
+                          "Đã hết giờ ca",
+                          With(
+                              { _r: Max(0, DateDiff(varThoiGianThuc, locShiftEndDt, TimeUnit.Minutes)) },
+                              "Còn lại: " & RoundDown(_r / 60, 0) & "g " & Text(Mod(_r, 60), "00") & "p"
+                          )
+                      ),
+                      "Khung ca: " & Round(DateDiff(locShiftStartDt, locShiftEndDt, TimeUnit.Minutes) / 60, 1) & " giờ"
+                  )
+              )
+            Visible: =!IsBlank(locActiveShift)
+            Width: =264
+            X: =328
+            Y: =390
+
+      # --- NO-SHIFT WARNING PANEL (FILLS Y: 310..428 WHEN NO SHIFT SCHEDULED TODAY) ---
+      - Box_NoShiftWarn:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(252, 165, 165, 1)
+            BorderThickness: =1.5
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(254, 242, 242, 1)
+            Height: =112
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Text: =""
+            Visible: =IsBlank(locActiveShift)
+            Width: =568
+            X: =36
+            Y: =312
+      - Lbl_NoShiftWarnTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(153, 27, 27, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =32
+            Size: =15
+            Text: |-
+              =If(
+                  locShiftsLoadFailed,
+                  "Chưa tải được lịch trực do mạng yếu",
+                  varTrangThaiHienTai = "CHECK-IN",
+                  "Đang trực ngoài lịch phân ca",
+                  "Hôm nay chưa có lịch trực trên hệ thống"
+              )
+            Visible: =IsBlank(locActiveShift)
+            Width: =536
+            X: =52
+            Y: =320
+      - Lbl_NoShiftWarnDesc:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(127, 29, 29, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =62
+            Size: =13
+            Text: |-
+              =If(
+                  locShiftsLoadFailed,
+                  "Bạn vẫn bấm Vào/Ra ca bình thường — Máy chủ sẽ tự đối chiếu lịch phân ca chuẩn.",
+                  varTrangThaiHienTai = "CHECK-IN",
+                  "Đã vào lúc " & If(IsBlank(varGioVao), "--:--", Text(varGioVao.'THỜI GIAN', "HH:mm")) & If(!IsBlank(varGioVao.'MỤC TIÊU'), " (" & varGioVao.'MỤC TIÊU' & ")", "") & ". Báo Chỉ huy đội bổ sung ca để tính đủ công.",
+                  "Nếu đi trực tăng cường hoặc đổi ca, vẫn bấm VÀO CA và báo Chỉ huy đội bổ sung lịch."
+              )
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =IsBlank(locActiveShift)
+            Width: =536
+            X: =52
+            Y: =354
+
+      # --- ACTUAL IN / OUT TILES (Y: 438..530) ---
+      - Box_ActualIn:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(!IsBlank(varGioVao), RGBA(167, 243, 208, 1), RGBA(226, 232, 240, 1))
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            Fill: =If(!IsBlank(varGioVao), RGBA(236, 253, 245, 0.7), RGBA(248, 250, 252, 1))
+            Height: =90
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            Text: =""
+            Width: =276
+            X: =36
+            Y: =438
+      - Label13_5:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(100, 116, 139, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =26
+            Size: =12.5
+            Text: ="VÀO THỰC TẾ"
+            Width: =150
+            X: =50
+            Y: =446
+      - Label14_3:
+          Control: Label@2.5.1
+          Properties:
+            Color: =If(IsBlank(varGioVao), RGBA(148, 163, 184, 1), RGBA(15, 23, 42, 1))
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =44
+            Size: =25
+            Text: =If(IsBlank(varGioVao), "--:--", Text(varGioVao.'THỜI GIAN', "[$-vi-VN]HH:mm"))
+            Width: =166
+            X: =50
+            Y: =474
+      - Label14_8:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =RGBA(4, 120, 87, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =26
+            Size: =12.5
+            Text: =If(IsBlank(varGioVao), "Chưa vào", Text(varGioVao.'THỜI GIAN', "dd/mm"))
+            Width: =114
+            X: =188
+            Y: =446
+      - Box_ActualOut:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =If(!IsBlank(varGioRa), RGBA(167, 243, 208, 1), RGBA(226, 232, 240, 1))
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            Fill: =If(!IsBlank(varGioRa), RGBA(236, 253, 245, 0.7), RGBA(248, 250, 252, 1))
+            Height: =90
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            Text: =""
+            Width: =276
+            X: =328
+            Y: =438
+      - Label13_6:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(100, 116, 139, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =26
+            Size: =12.5
+            Text: ="RA THỰC TẾ"
+            Width: =150
+            X: =342
+            Y: =446
+      - Label14_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =If(IsBlank(varGioRa), RGBA(148, 163, 184, 1), RGBA(15, 23, 42, 1))
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =44
+            Size: =25
+            Text: =If(IsBlank(varGioRa), "--:--", Text(varGioRa.'THỜI GIAN', "[$-vi-VN]HH:mm"))
+            Width: =166
+            X: =342
+            Y: =474
+      - Label14_9:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =If(!IsBlank(varGioRa), RGBA(4, 120, 87, 1), If(!IsBlank(varGioVao), RGBA(5, 150, 105, 1), RGBA(148, 163, 184, 1)))
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =26
+            Size: =12.5
+            Text: =If(!IsBlank(varGioRa), Text(varGioRa.'THỜI GIAN', "dd/mm"), If(!IsBlank(varGioVao), "Đang trực", "Chưa ra"))
+            Width: =114
+            X: =480
+            Y: =446
+
+      # ==================== CARD 3: 1-LINE INLINE NOTICE (NO POPUP! Y: 546..608) ====================
+      - Lbl_InlineNotice:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: |-
+              =With(
+                  {
+                      _effEndDt: If(
+                          !IsBlank(locChainEnd3Dt) && !IsBlank(locChainEnd2Dt) && DateDiff(locChainEnd2Dt, varThoiGianThuc, TimeUnit.Seconds) >= 1800,
+                          locChainEnd3Dt,
+                          !IsBlank(locChainEnd2Dt) && !IsBlank(locChainEnd1Dt) && DateDiff(locChainEnd1Dt, varThoiGianThuc, TimeUnit.Seconds) >= 1800,
+                          locChainEnd2Dt,
+                          Coalesce(locChainEnd1Dt, locShiftEndDt)
+                      )
+                  },
+                  If(
+                      locShiftsLoadFailed,
+                      RGBA(252, 211, 77, 1),
+                      varTrangThaiHienTai = "CHECK-OUT",
+                      If(
+                          (!IsBlank(varGioRa) && Abs(DateDiff(varGioRa.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds)) < 180 && !locIsHandoverReCheckIn),
+                          RGBA(252, 165, 165, 1),
+                          locShiftDoneByOut,
+                          RGBA(167, 243, 208, 1),
+                          IsBlank(locActiveShift) ||
+                          (!IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu) && Lower(Trim(locActiveShift.MucTieu)) <> Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) && !("bidv" in Lower(locActiveShift.MucTieu) && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu))),
+                          RGBA(252, 165, 165, 1),
+                          If(
+                              DateDiff(varThoiGianThuc, locShiftStartDt, TimeUnit.Seconds) > 3600 || DateDiff(locShiftStartDt, varThoiGianThuc, TimeUnit.Seconds) > 900,
+                              RGBA(252, 211, 77, 1),
+                              RGBA(167, 243, 208, 1)
+                          )
+                      ),
+                      If(
+                          (!IsBlank(varGioVao) && (DateDiff(varGioVao.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds) < 900 || (DateDiff(varGioVao.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds) < 3600 && (IsBlank(_effEndDt) || DateDiff(varThoiGianThuc, _effEndDt, TimeUnit.Seconds) > 900)))) ||
+                          (!IsBlank(varGioVao.'MỤC TIÊU') && !IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu) && Lower(Trim(varGioVao.'MỤC TIÊU')) <> Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) && !("bidv" in Lower(varGioVao.'MỤC TIÊU') && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu))),
+                          RGBA(252, 165, 165, 1),
+                          If(
+                              IsBlank(locActiveShift) || DateDiff(varThoiGianThuc, _effEndDt, TimeUnit.Seconds) > 900 || DateDiff(_effEndDt, varThoiGianThuc, TimeUnit.Seconds) > 3600,
+                              RGBA(252, 211, 77, 1),
+                              RGBA(167, 243, 208, 1)
+                          )
+                      )
+                  )
+              )
+            BorderThickness: =1.5
+            Color: |-
+              =With(
+                  {
+                      _effEndDt: If(
+                          !IsBlank(locChainEnd3Dt) && !IsBlank(locChainEnd2Dt) && DateDiff(locChainEnd2Dt, varThoiGianThuc, TimeUnit.Seconds) >= 1800,
+                          locChainEnd3Dt,
+                          !IsBlank(locChainEnd2Dt) && !IsBlank(locChainEnd1Dt) && DateDiff(locChainEnd1Dt, varThoiGianThuc, TimeUnit.Seconds) >= 1800,
+                          locChainEnd2Dt,
+                          Coalesce(locChainEnd1Dt, locShiftEndDt)
+                      )
+                  },
+                  If(
+                      locShiftsLoadFailed,
+                      RGBA(146, 64, 14, 1),
+                      varTrangThaiHienTai = "CHECK-OUT",
+                      If(
+                          (!IsBlank(varGioRa) && Abs(DateDiff(varGioRa.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds)) < 180 && !locIsHandoverReCheckIn),
+                          RGBA(153, 27, 27, 1),
+                          locShiftDoneByOut,
+                          RGBA(6, 95, 70, 1),
+                          IsBlank(locActiveShift) ||
+                          (!IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu) && Lower(Trim(locActiveShift.MucTieu)) <> Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) && !("bidv" in Lower(locActiveShift.MucTieu) && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu))),
+                          RGBA(153, 27, 27, 1),
+                          If(
+                              DateDiff(varThoiGianThuc, locShiftStartDt, TimeUnit.Seconds) > 3600 || DateDiff(locShiftStartDt, varThoiGianThuc, TimeUnit.Seconds) > 900,
+                              RGBA(146, 64, 14, 1),
+                              RGBA(6, 95, 70, 1)
+                          )
+                      ),
+                      If(
+                          (!IsBlank(varGioVao) && (DateDiff(varGioVao.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds) < 900 || (DateDiff(varGioVao.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds) < 3600 && (IsBlank(_effEndDt) || DateDiff(varThoiGianThuc, _effEndDt, TimeUnit.Seconds) > 900)))) ||
+                          (!IsBlank(varGioVao.'MỤC TIÊU') && !IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu) && Lower(Trim(varGioVao.'MỤC TIÊU')) <> Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) && !("bidv" in Lower(varGioVao.'MỤC TIÊU') && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu))),
+                          RGBA(153, 27, 27, 1),
+                          If(
+                              IsBlank(locActiveShift) || DateDiff(varThoiGianThuc, _effEndDt, TimeUnit.Seconds) > 900 || DateDiff(_effEndDt, varThoiGianThuc, TimeUnit.Seconds) > 3600,
+                              RGBA(146, 64, 14, 1),
+                              RGBA(6, 95, 70, 1)
+                          )
+                      )
+                  )
+              )
+            Fill: |-
+              =With(
+                  {
+                      _effEndDt: If(
+                          !IsBlank(locChainEnd3Dt) && !IsBlank(locChainEnd2Dt) && DateDiff(locChainEnd2Dt, varThoiGianThuc, TimeUnit.Seconds) >= 1800,
+                          locChainEnd3Dt,
+                          !IsBlank(locChainEnd2Dt) && !IsBlank(locChainEnd1Dt) && DateDiff(locChainEnd1Dt, varThoiGianThuc, TimeUnit.Seconds) >= 1800,
+                          locChainEnd2Dt,
+                          Coalesce(locChainEnd1Dt, locShiftEndDt)
+                      )
+                  },
+                  If(
+                      locShiftsLoadFailed,
+                      RGBA(255, 251, 235, 1),
+                      varTrangThaiHienTai = "CHECK-OUT",
+                      If(
+                          (!IsBlank(varGioRa) && Abs(DateDiff(varGioRa.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds)) < 180 && !locIsHandoverReCheckIn),
+                          RGBA(254, 242, 242, 1),
+                          locShiftDoneByOut,
+                          RGBA(236, 253, 245, 1),
+                          IsBlank(locActiveShift) ||
+                          (!IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu) && Lower(Trim(locActiveShift.MucTieu)) <> Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) && !("bidv" in Lower(locActiveShift.MucTieu) && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu))),
+                          RGBA(254, 242, 242, 1),
+                          If(
+                              DateDiff(varThoiGianThuc, locShiftStartDt, TimeUnit.Seconds) > 3600 || DateDiff(locShiftStartDt, varThoiGianThuc, TimeUnit.Seconds) > 900,
+                              RGBA(255, 251, 235, 1),
+                              RGBA(236, 253, 245, 1)
+                          )
+                      ),
+                      If(
+                          (!IsBlank(varGioVao) && (DateDiff(varGioVao.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds) < 900 || (DateDiff(varGioVao.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds) < 3600 && (IsBlank(_effEndDt) || DateDiff(varThoiGianThuc, _effEndDt, TimeUnit.Seconds) > 900)))) ||
+                          (!IsBlank(varGioVao.'MỤC TIÊU') && !IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu) && Lower(Trim(varGioVao.'MỤC TIÊU')) <> Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) && !("bidv" in Lower(varGioVao.'MỤC TIÊU') && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu))),
+                          RGBA(254, 242, 242, 1),
+                          If(
+                              IsBlank(locActiveShift) || DateDiff(varThoiGianThuc, _effEndDt, TimeUnit.Seconds) > 900 || DateDiff(_effEndDt, varThoiGianThuc, TimeUnit.Seconds) > 3600,
+                              RGBA(255, 251, 235, 1),
+                              RGBA(236, 253, 245, 1)
+                          )
+                      )
+                  )
+              )
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =62
+            PaddingLeft: =16
+            PaddingRight: =16
+            Size: =14.5
+            Text: |-
+              =With(
+                  {
+                      _effEndDt: If(
+                          !IsBlank(locChainEnd3Dt) && !IsBlank(locChainEnd2Dt) && DateDiff(locChainEnd2Dt, varThoiGianThuc, TimeUnit.Seconds) >= 1800,
+                          locChainEnd3Dt,
+                          !IsBlank(locChainEnd2Dt) && !IsBlank(locChainEnd1Dt) && DateDiff(locChainEnd1Dt, varThoiGianThuc, TimeUnit.Seconds) >= 1800,
+                          locChainEnd2Dt,
+                          Coalesce(locChainEnd1Dt, locShiftEndDt)
+                      ),
+                      _effEndStr: If(
+                          !IsBlank(locChainEnd3Dt) && !IsBlank(locChainEnd2Dt) && DateDiff(locChainEnd2Dt, varThoiGianThuc, TimeUnit.Seconds) >= 1800,
+                          locChainEnd3Str,
+                          !IsBlank(locChainEnd2Dt) && !IsBlank(locChainEnd1Dt) && DateDiff(locChainEnd1Dt, varThoiGianThuc, TimeUnit.Seconds) >= 1800,
+                          locChainEnd2Str,
+                          Coalesce(locChainEnd1Str, locShiftDisplayEnd, locActiveShift.GioRa)
+                      )
+                  },
+                  If(
+                      locShiftsLoadFailed,
+                      "Mạng yếu chưa tải được lịch trực — Vẫn chấm công bình thường",
+                      varTrangThaiHienTai = "CHECK-OUT",
+                      If(
+                          !IsBlank(varGioRa) && Abs(DateDiff(varGioRa.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds)) < 180 && !locIsHandoverReCheckIn,
+                          "Vừa ra ca lúc " & Text(varGioRa.'THỜI GIAN', "HH:mm") & " — Tránh bấm nhầm",
+                          locIsHandoverReCheckIn,
+                          "Vừa ra ca trước lúc " & Text(varGioRa.'THỜI GIAN', "HH:mm") & " — Sẵn sàng bấm VÀO CA nối (" & Coalesce(locShiftDisplayStart, locActiveShift.GioVao) & "–" & Coalesce(locShiftDisplayEnd, locActiveShift.GioRa) & ")",
+                          locShiftDoneByOut,
+                          "Đã hoàn thành ca " & Coalesce(locShiftDisplayStart, locActiveShift.GioVao) & "–" & Coalesce(locShiftDisplayEnd, locActiveShift.GioRa) & " lúc " & Text(varGioRa.'THỜI GIAN', "HH:mm"),
+                          IsBlank(locActiveShift),
+                          "Chưa có lịch hôm nay — Bấm sẽ báo CHĐ xếp ca",
+                          !IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu) && Lower(Trim(locActiveShift.MucTieu)) <> Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) && !("bidv" in Lower(locActiveShift.MucTieu) && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu)),
+                          "Sai mục tiêu lịch (Lịch ở " & locActiveShift.MucTieu & ")",
+                          DateDiff(varThoiGianThuc, locShiftStartDt, TimeUnit.Seconds) > 3600,
+                          With(
+                              { _m: Max(0, Round(DateDiff(varThoiGianThuc, locShiftStartDt, TimeUnit.Seconds) / 60, 0)) },
+                              "Vào sớm " & If(_m >= 60, RoundDown(_m / 60, 0) & "g" & If(Mod(_m, 60) > 0, " " & Mod(_m, 60) & "p", ""), _m & "p") & " (Ca bắt đầu " & Coalesce(locShiftDisplayStart, locActiveShift.GioVao) & ")"
+                          ),
+                          DateDiff(locShiftStartDt, varThoiGianThuc, TimeUnit.Seconds) > 900,
+                          With(
+                              { _m: Max(0, Round(DateDiff(locShiftStartDt, varThoiGianThuc, TimeUnit.Seconds) / 60, 0)) },
+                              "Đang vào trễ " & If(_m >= 60, RoundDown(_m / 60, 0) & "g" & If(Mod(_m, 60) > 0, " " & Mod(_m, 60) & "p", ""), _m & "p") & " (Ca bắt đầu " & Coalesce(locShiftDisplayStart, locActiveShift.GioVao) & ")"
+                          ),
+                          "Sẵn sàng vào ca tại " & Coalesce(DropdownmMucTieuChamCong.Selected.TenMucTieu, locActiveShift.MucTieu) & If(locIsConnectedShift, " (nối " & locShiftDisplayStart & "–" & locShiftDisplayEnd & ")", "")
+                      ),
+                      If(
+                          !IsBlank(varGioVao) && (DateDiff(varGioVao.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds) < 900 || (DateDiff(varGioVao.'THỜI GIAN', varThoiGianThuc, TimeUnit.Seconds) < 3600 && (IsBlank(_effEndDt) || DateDiff(varThoiGianThuc, _effEndDt, TimeUnit.Seconds) > 900))),
+                          "Vừa vào ca lúc " & Text(varGioVao.'THỜI GIAN', "HH:mm") & " — Tránh bấm nhầm Ra",
+                          !IsBlank(varGioVao.'MỤC TIÊU') && !IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu) && Lower(Trim(varGioVao.'MỤC TIÊU')) <> Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) && !("bidv" in Lower(varGioVao.'MỤC TIÊU') && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu)),
+                          "Khác mục tiêu lúc vào (" & varGioVao.'MỤC TIÊU' & ")",
+                          IsBlank(locActiveShift),
+                          "Ca ngoài lịch — Báo Chỉ huy đội bổ sung sau khi ra ca",
+                          DateDiff(varThoiGianThuc, _effEndDt, TimeUnit.Seconds) > 900,
+                          With(
+                              { _m: Max(0, Round(DateDiff(varThoiGianThuc, _effEndDt, TimeUnit.Seconds) / 60, 0)) },
+                              "Còn " & If(_m >= 60, RoundDown(_m / 60, 0) & "g" & If(Mod(_m, 60) > 0, " " & Mod(_m, 60) & "p", ""), _m & "p") & " hết ca " & _effEndStr & If(!IsBlank(locShiftEndDt) && _effEndDt < locShiftEndDt, " (ca nối đến " & locShiftDisplayEnd & ")", " — Bấm sẽ ra sớm")
+                          ),
+                          DateDiff(_effEndDt, varThoiGianThuc, TimeUnit.Seconds) > 3600,
+                          With(
+                              { _m: Max(0, Round(DateDiff(_effEndDt, varThoiGianThuc, TimeUnit.Seconds) / 60, 0)) },
+                              "Quá giờ hết ca " & If(_m >= 60, RoundDown(_m / 60, 0) & "g" & If(Mod(_m, 60) > 0, " " & Mod(_m, 60) & "p", ""), _m & "p") & " — Bấm RA CA ngay"
+                          ),
+                          !IsBlank(locShiftEndDt) && _effEndDt < locShiftEndDt,
+                          "Đủ giờ chặng " & _effEndStr & " · Ca nối đến " & locShiftDisplayEnd & " (trực tiếp không cần bấm Ra)",
+                          "Đã đến giờ hết ca (" & _effEndStr & ") — Bấm RA CA đủ công"
+                      )
+                  )
+              )
+            Width: =600
+            X: =20
+            Y: =554
+
+      # ==================== CENTER MAIN BUTTON (STRICTLY 2 FORMS: VÀO CA / RA CA, Y: 628..818) ====================
+      - ButtonVaoca:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(209, 250, 229, 1)
+            BorderThickness: =16
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(255, 255, 255, 0.7)
+            DisabledFill: =RGBA(148, 163, 184, 1)
+            DisplayMode: =If(IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu), DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(5, 150, 105, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =190
+            HoverBorderColor: =RGBA(167, 243, 208, 1)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(4, 120, 87, 1)
+            OnSelect: |-
+              =With(
+                  { _tapNow: Now() },
+                  Set(varEmployeeToCheckIn, Blank());
+                  Set(rahayvao, "Vao ca");
+                  Set(Chamho, 1);
+                  Set(
+                      varChamCongOverrideTag,
+                      If(
+                          locShiftsLoadFailed, "",
+                          IsBlank(locActiveShift) || locShiftDoneByOut, "[NGOAI_LICH]",
+                          Lower(Trim(locActiveShift.MucTieu)) <> Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) && !("bidv" in Lower(locActiveShift.MucTieu) && "bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu)), "[SAI_MUC_TIEU:Lich=" & locActiveShift.MucTieu & "]",
+                          DateDiff(_tapNow, locShiftStartDt, TimeUnit.Seconds) > 3600, "[VAO_SOM:" & Round(DateDiff(_tapNow, locShiftStartDt, TimeUnit.Seconds) / 60, 0) & "p]",
+                          DateDiff(locShiftStartDt, _tapNow, TimeUnit.Seconds) > 900, "[VAO_TRE:" & Round(DateDiff(locShiftStartDt, _tapNow, TimeUnit.Seconds) / 60, 0) & "p]",
+                          ""
+                      )
+                  );
+                  Set(
+                      varChamCongWarningText,
+                      If(
+                          IsBlank(varChamCongOverrideTag),
+                          Blank(),
+                          If(locShiftDoneByOut, "Ca hôm nay đã hoàn thành — Bấm sẽ báo CHĐ bổ sung tăng ca", Lbl_InlineNotice.Text)
+                      )
+                  );
+                  Set(
+                      varChamCongShiftSummary,
+                      If(
+                          locShiftsLoadFailed, "Đang đồng bộ lịch",
+                          IsBlank(locActiveShift) || locShiftDoneByOut, "Ngoài lịch phân ca",
+                          Coalesce(locShiftDisplayStart, locActiveShift.GioVao) & " - " & Coalesce(locShiftDisplayEnd, locActiveShift.GioRa)
+                      )
+                  );
+                  Navigate('ChupHinhVaoCa/RaCa')
+              )
+            PressedBorderColor: =RGBA(110, 231, 183, 1)
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(6, 95, 70, 1)
+            RadiusBottomLeft: =95
+            RadiusBottomRight: =95
+            RadiusTopLeft: =95
+            RadiusTopRight: =95
+            Size: =24
+            Text: ="VÀO CA"
+            Visible: =varTrangThaiHienTai = "CHECK-OUT" && !IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu)
+            Width: =190
+            X: =225
+            Y: =628
+      - ButtonRaca:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(254, 226, 226, 1)
+            BorderThickness: =16
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(0, 0, 0, 0)
+            DisabledColor: =RGBA(255, 255, 255, 0.7)
+            DisabledFill: =RGBA(148, 163, 184, 1)
+            DisplayMode: =If(IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu), DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =RGBA(220, 38, 38, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =190
+            HoverBorderColor: =RGBA(254, 202, 202, 1)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =RGBA(185, 28, 28, 1)
+            OnSelect: |-
+              =With(
+                  {
+                      _tapNow: Now(),
+                      _lastCheckIn: LookUp(colMyRecentLogs, 'TRẠNG THÁI'.Value = "CHECK-IN")
+                  },
+                  // GIỮ NGUYÊN 100% LUẬT KIỂM TRA CHÉO MỤC TIÊU KHI RA CA (chỉ miễn riêng BIDV nếu cùng cụm BIDV)
+                  If(
+                      !IsBlank(_lastCheckIn) &&
+                      Lower(Trim(DropdownmMucTieuChamCong.Selected.TenMucTieu)) <> Lower(Trim(_lastCheckIn.'MỤC TIÊU')) &&
+                      !("bidv" in Lower(DropdownmMucTieuChamCong.Selected.TenMucTieu) && "bidv" in Lower(_lastCheckIn.'MỤC TIÊU')),
+                      Notify(
+                          "Sai mục tiêu! Bạn đang ở: " & Proper(DropdownmMucTieuChamCong.Selected.TenMucTieu) &
+                          ". Mục tiêu cần Ra ca: " & Proper(_lastCheckIn.'MỤC TIÊU'),
+                          NotificationType.Error,
+                          5000
+                      ),
+                      // Cắt khung ca theo đoạn thực làm [_tIn .. _tapNow]: nếu chưa kéo dài >=30p sang Ca 2/Ca 3 thì chốt đúng giờ hết Ca 1/Ca 2
+                      With(
+                          {
+                              _effEndDt: If(
+                                  !IsBlank(locChainEnd3Dt) && !IsBlank(locChainEnd2Dt) && DateDiff(locChainEnd2Dt, _tapNow, TimeUnit.Seconds) >= 1800,
+                                  locChainEnd3Dt,
+                                  !IsBlank(locChainEnd2Dt) && !IsBlank(locChainEnd1Dt) && DateDiff(locChainEnd1Dt, _tapNow, TimeUnit.Seconds) >= 1800,
+                                  locChainEnd2Dt,
+                                  Coalesce(locChainEnd1Dt, locShiftEndDt)
+                              ),
+                              _effEndStr: If(
+                                  !IsBlank(locChainEnd3Dt) && !IsBlank(locChainEnd2Dt) && DateDiff(locChainEnd2Dt, _tapNow, TimeUnit.Seconds) >= 1800,
+                                  locChainEnd3Str,
+                                  !IsBlank(locChainEnd2Dt) && !IsBlank(locChainEnd1Dt) && DateDiff(locChainEnd1Dt, _tapNow, TimeUnit.Seconds) >= 1800,
+                                  locChainEnd2Str,
+                                  Coalesce(locChainEnd1Str, locShiftDisplayEnd, locActiveShift.GioRa)
+                              )
+                          },
+                          Set(varEmployeeToCheckIn, Blank());
+                          Set(rahayvao, "Ra ca");
+                          Set(Chamho, 1);
+                          Set(
+                              varChamCongOverrideTag,
+                              If(
+                                  locShiftsLoadFailed, "",
+                                  !IsBlank(varGioVao) && (DateDiff(varGioVao.'THỜI GIAN', _tapNow, TimeUnit.Seconds) < 900 || (DateDiff(varGioVao.'THỜI GIAN', _tapNow, TimeUnit.Seconds) < 3600 && (IsBlank(_effEndDt) || DateDiff(_tapNow, _effEndDt, TimeUnit.Seconds) > 900))), "[VUA_VAO_CA]",
+                                  IsBlank(locActiveShift), "[NGOAI_LICH]",
+                                  DateDiff(_tapNow, _effEndDt, TimeUnit.Seconds) > 900, "[RA_SOM:" & Round(DateDiff(_tapNow, _effEndDt, TimeUnit.Seconds) / 60, 0) & "p]",
+                                  DateDiff(_effEndDt, _tapNow, TimeUnit.Seconds) > 3600, "[RA_TRE:" & Round(DateDiff(_effEndDt, _tapNow, TimeUnit.Seconds) / 60, 0) & "p]",
+                                  ""
+                              )
+                          );
+                          Set(
+                              varChamCongWarningText,
+                              If(IsBlank(varChamCongOverrideTag), Blank(), Lbl_InlineNotice.Text)
+                          );
+                          Set(
+                              varChamCongShiftSummary,
+                              If(
+                                  locShiftsLoadFailed, "Đang đồng bộ lịch",
+                                  IsBlank(locActiveShift), "Ngoài lịch phân ca",
+                                  Coalesce(locShiftDisplayStart, locActiveShift.GioVao) & " - " & _effEndStr
+                              )
+                          );
+                          Navigate('ChupHinhVaoCa/RaCa')
+                      )
+                  )
+              )
+            PressedBorderColor: =RGBA(252, 165, 165, 1)
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(153, 27, 27, 1)
+            RadiusBottomLeft: =95
+            RadiusBottomRight: =95
+            RadiusTopLeft: =95
+            RadiusTopRight: =95
+            Size: =24
+            Text: ="RA CA"
+            Visible: =varTrangThaiHienTai = "CHECK-IN" && !IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu)
+            Width: =190
+            X: =225
+            Y: =628
+      - AlertNgoaiMucTieu:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            BorderColor: =RGBA(252, 165, 165, 1)
+            BorderThickness: =1.5
+            Color: =RGBA(185, 28, 28, 1)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(254, 242, 242, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =124
+            PaddingLeft: =18
+            PaddingRight: =18
+            Size: =15.5
+            Text: ="Không tìm thấy mục tiêu gần bạn! Di chuyển vào đúng phạm vi mục tiêu để bấm Vào/Ra ca."
+            Visible: =IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu)
+            Width: =560
+            X: =40
+            Y: =658
+
+      # ==================== CARD 4: COMPACT RECENT PUNCHES (Y: 828..1024, SYMMETRIC 12px/16px PADDING) ====================
+      - Button2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            DisabledBorderColor: =RGBA(226, 232, 240, 1)
+            DisabledFill: =RGBA(255, 255, 255, 1)
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =196
+            HoverFill: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(255, 255, 255, 1)
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            Text: =""
+            Width: =600
+            X: =20
+            Y: =828
+      - Label2:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(9, 33, 98, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =28
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =13.5
+            Text: ="LƯỢT CHẤM GẦN NHẤT"
+            Width: =310
+            X: =36
+            Y: =840
+      - Lbl_NextShiftFooter:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =RGBA(71, 85, 105, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =28
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =12.5
+            Text: |-
+              =If(!IsBlank(locNextShift), "Ca kế: " & Text(locNextShift.NgayPhanCa, "dd/mm") & " · " & locNextShift.GioVao, "")
+            Width: =258
+            X: =346
+            Y: =840
+      - Rect_RecentDivider:
+          Control: Rectangle@2.3.0
+          Properties:
+            DisplayMode: =DisplayMode.View
+            Fill: =RGBA(241, 245, 249, 1)
+            Height: =1
+            Width: =568
+            X: =36
+            Y: =874
+      - Gallery1:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            BorderThickness: =0
+            Height: =132
+            Items: =FirstN(colMyRecentLogs, 3)
+            ShowScrollbar: =false
+            TemplateFill: =RGBA(0, 0, 0, 0)
+            TemplatePadding: =0
+            TemplateSize: =44
+            Width: =568
+            X: =36
+            Y: =880
+          Children:
+            - Label6:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =If(ThisItem.'TRẠNG THÁI'.Value = "CHECK-IN", RGBA(167, 243, 208, 1), RGBA(254, 202, 202, 1))
+                  BorderThickness: =1
+                  Color: =If(ThisItem.'TRẠNG THÁI'.Value = "CHECK-IN", RGBA(4, 120, 87, 1), RGBA(185, 28, 28, 1))
+                  DisabledBorderColor: =Self.BorderColor
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  DisplayMode: =DisplayMode.View
+                  Fill: =If(ThisItem.'TRẠNG THÁI'.Value = "CHECK-IN", RGBA(236, 253, 245, 1), RGBA(254, 242, 242, 1))
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =26
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  PressedColor: =Self.Color
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Size: =11.5
+                  Text: =If(ThisItem.'TRẠNG THÁI'.Value = "CHECK-IN", "VÀO", "RA")
+                  Width: =62
+                  X: =0
+                  Y: =9
+            - Label6_1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(15, 23, 42, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =42
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =13.5
+                  Text: =Text(ThisItem.'THỜI GIAN', "HH:mm · dd/mm")
+                  Width: =168
+                  X: =74
+                  Y: =1
+            - Label6_2:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  Color: =RGBA(71, 85, 105, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =42
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =13
+                  Text: =ThisItem.'MỤC TIÊU'
+                  Width: =320
+                  Wrap: =false
+                  X: =248
+                  Y: =1
+            - Rect_HistRowLine:
+                Control: Rectangle@2.3.0
+                Properties:
+                  DisplayMode: =DisplayMode.View
+                  Fill: =RGBA(241, 245, 249, 1)
+                  Height: =1
+                  Width: =568
+                  X: =0
+                  Y: =43
+
+      # ==================== STANDARD FOOTER (Y: 1036..1136) ====================
       - Rectangle5_1:
           Control: Rectangle@2.3.0
           Group: Footer_1
           Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(166, 166, 166, 1)
             DisplayMode: =DisplayMode.View
             Fill: =RGBA(255, 255, 255, 1)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(0, 0, 0, 0)
-            PressedFill: =RGBA(0, 0, 0, 0)
             Width: =640
             Y: =1036
       - Icon1_1:
           Control: Classic/Icon@2.5.0
           Group: Footer_1
           Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
             Color: =RGBA(0, 134, 208, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
             Height: =45
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
             Icon: =Icon.Home
-            OnSelect: =Navigate(Login)
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
+            OnSelect: =Navigate(TrangChu)
             Width: =45
             X: =43
             Y: =1049
@@ -84,11 +1833,6 @@ Screens:
           Group: Footer_1
           Properties:
             Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
@@ -100,27 +1844,27 @@ Screens:
           Control: Rectangle@2.3.0
           Group: Footer_1
           Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(224, 224, 224, 0.4)
             Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
             HoverFill: =RGBA(224, 224, 224, 0.4)
             OnSelect: =Navigate(TrangChu)
-            PressedFill: =RGBA(224, 224, 224, 0.4)
+            PressedFill: =RGBA(224, 224, 224, 0.55)
             Width: =128
             Y: =1036
+      - Icon10_1:
+          Control: Classic/Icon@2.5.0
+          Group: Group15_1
+          Properties:
+            Color: =RGBA(0, 134, 208, 1)
+            Height: =45
+            Icon: =Icon.CalendarBlank
+            Width: =45
+            X: =169
+            Y: =1050
       - Label10_6:
           Control: Label@2.5.1
           Group: Group15_1
           Properties:
             Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
@@ -129,16 +1873,33 @@ Screens:
             Width: =128
             X: =128
             Y: =1095
+      - Rectangle6_6:
+          Control: Rectangle@2.3.0
+          Group: Group15_1
+          Properties:
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(CaTrucCaNhan)
+            PressedFill: =RGBA(224, 224, 224, 0.55)
+            Width: =128
+            X: =128
+            Y: =1036
+      - Icon11_1:
+          Control: Classic/Icon@2.5.0
+          Group: Group14_1
+          Properties:
+            Color: =RGBA(0, 134, 208, 1)
+            Height: =45
+            Icon: =Icon.Person
+            OnSelect: =Navigate(HoSo)
+            Width: =45
+            X: =297
+            Y: =1050
       - Label10_7:
           Control: Label@2.5.1
           Group: Group14_1
           Properties:
             Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
@@ -148,16 +1909,32 @@ Screens:
             Width: =128
             X: =256
             Y: =1095
+      - Rectangle6_9:
+          Control: Rectangle@2.3.0
+          Group: Group14_1
+          Properties:
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(HoSo)
+            PressedFill: =RGBA(224, 224, 224, 0.55)
+            Width: =128
+            X: =256
+            Y: =1036
+      - Icon12_1:
+          Control: Classic/Icon@2.5.0
+          Group: Group13_1
+          Properties:
+            Color: =RGBA(0, 134, 208, 1)
+            Height: =45
+            Icon: =Icon.Document
+            Width: =45
+            X: =425
+            Y: =1049
       - Label10_8:
           Control: Label@2.5.1
           Group: Group13_1
           Properties:
             Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
@@ -166,753 +1943,50 @@ Screens:
             Width: =128
             X: =384
             Y: =1095
+      - Rectangle6_8:
+          Control: Rectangle@2.3.0
+          Group: Group13_1
+          Properties:
+            Fill: =RGBA(0, 0, 0, 0)
+            HoverFill: =RGBA(224, 224, 224, 0.3)
+            OnSelect: =Navigate(DangKyPhanAnh_LichSu)
+            PressedFill: =RGBA(224, 224, 224, 0.55)
+            Width: =128
+            X: =384
+            Y: =1036
+      - Icon13_1:
+          Control: Classic/Icon@2.5.0
+          Group: Group12_1
+          Properties:
+            Color: =RGBA(0, 134, 208, 1)
+            Height: =45
+            Icon: =Icon.Bell
+            OnSelect: =Navigate(ThongBao_LichSu, ScreenTransition.Cover)
+            Width: =45
+            X: =553
+            Y: =1049
       - Label10_9:
           Control: Label@2.5.1
           Group: Group12_1
           Properties:
             Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
-            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
+            OnSelect: =Navigate(ThongBao_LichSu, ScreenTransition.Cover)
             Size: =10
             Text: ="THÔNG BÁO"
             Width: =128
             X: =512
             Y: =1095
-      - Icon10_1:
-          Control: Classic/Icon@2.5.0
-          Group: Group15_1
-          Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            Color: =RGBA(0, 134, 208, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Height: =45
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            Icon: =Icon.CalendarBlank
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =45
-            X: =169
-            Y: =1050
-      - Icon11_1:
-          Control: Classic/Icon@2.5.0
-          Group: Group14_1
-          Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            Color: =RGBA(0, 134, 208, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Height: =45
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            Icon: =Icon.Person
-            OnSelect: =Navigate(HoSo)
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =45
-            X: =297
-            Y: =1050
-      - Icon12_1:
-          Control: Classic/Icon@2.5.0
-          Group: Group13_1
-          Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            Color: =RGBA(0, 134, 208, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Height: =45
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            Icon: =Icon.Document
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =45
-            X: =425
-            Y: =1049
-      - Icon13_1:
-          Control: Classic/Icon@2.5.0
-          Group: Group12_1
-          Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            Color: =RGBA(0, 134, 208, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Height: =45
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            Icon: =Icon.Bell
-            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =45
-            X: =553
-            Y: =1049
-      - Rectangle6_6:
-          Control: Rectangle@2.3.0
-          Group: Group15_1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(224, 224, 224, 0.3)
-            OnSelect: =Navigate(CaTrucCaNhan)
-            PressedFill: =RGBA(255, 255, 255, 1)
-            Width: =128
-            X: =128
-            Y: =1036
       - Rectangle6_7:
           Control: Rectangle@2.3.0
           Group: Group12_1
           Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(0, 0, 0, 0)
             Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
             HoverFill: =RGBA(224, 224, 224, 0.3)
-            OnSelect: =Navigate(ThongBao_LichSu,ScreenTransition.Cover)
-            PressedFill: =RGBA(255, 255, 255, 1)
+            OnSelect: =Navigate(ThongBao_LichSu, ScreenTransition.Cover)
+            PressedFill: =RGBA(224, 224, 224, 0.55)
             Width: =128
             X: =512
             Y: =1036
-      - Rectangle6_8:
-          Control: Rectangle@2.3.0
-          Group: Group13_1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(224, 224, 224, 0.3)
-            OnSelect: =Navigate(DangKyPhanAnh_LichSu)
-            PressedFill: =RGBA(255, 255, 255, 1)
-            Width: =128
-            X: =384
-            Y: =1036
-      - Rectangle6_9:
-          Control: Rectangle@2.3.0
-          Group: Group14_1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 1)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            Fill: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            HoverFill: =RGBA(224, 224, 224, 0.3)
-            OnSelect: =Navigate(HoSo)
-            PressedFill: =RGBA(255, 255, 255, 1)
-            Width: =128
-            X: =256
-            Y: =1036
-      - Icon14:
-          Control: Classic/Icon@2.5.0
-          Properties:
-            BorderColor: =RGBA(109, 109, 109, 1)
-            BorderThickness: =1
-            Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(220, 220, 220, 1)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            DisplayMode: =DisplayMode.View
-            FocusedBorderThickness: =0
-            Height: =20
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            HoverFill: =RGBA(0, 0, 0, 0)
-            Icon: =Icon.ChevronLeft
-            PressedBorderColor: =RGBA(0, 0, 0, 0)
-            PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedFill: =RGBA(0, 0, 0, 0)
-            Width: =20
-            X: =9
-            Y: =30
-      - Button2:
-          Control: Classic/Button@2.2.0
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledFill: =RGBA(255, 255, 255, 1)
-            DisplayMode: =DisplayMode.Disabled
-            Fill: =RGBA(255, 255, 255, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-            Font: =Font.'Segoe UI'
-            Height: =335
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =
-            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-            PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =
-            RadiusBottomLeft: =30
-            RadiusBottomRight: =30
-            RadiusTopLeft: =30
-            RadiusTopRight: =30
-            Text: =
-            Width: =580
-            X: =30
-            Y: =686
-      - Label2:
-          Control: Label@2.5.1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(9, 33, 98, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =54
-            Size: =16
-            Text: ="Lịch sử gần đây:"
-            X: =40
-            Y: =688
-      - Label3:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(39, 113, 194, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Bold
-            Size: =25
-            Text: ="Vui lòng xác nhận chấm công"
-            X: =39
-            Y: =92
-      - Timer1:
-          Control: Timer@2.1.0
-          Properties:
-            AutoStart: =true
-            BorderColor: =RGBA(255, 200, 61, 1)
-            BorderStyle: =BorderStyle.None
-            Color: =RGBA(31, 31, 31, 1)
-            Duration: =1000
-            Fill: =RGBA(255, 200, 61, 1)
-            Font: =Font.'Segoe UI'
-            HoverBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 10%)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
-            OnTimerEnd: |-
-              =UpdateContext({varThoiGianThuc: Now()})
-            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            Repeat: =true
-            Size: =21
-            Visible: =false
-            X: =190
-            Y: =157
-      - LabelTimer:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(9, 33, 98, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Open Sans'
-            FontWeight: =FontWeight.Bold
-            Size: =55
-            Text: =Text(varThoiGianThuc, "HH:mm:ss")
-            X: =40
-            Y: =165
-      - Label1:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(9, 33, 98, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Italic: =true
-            Size: =15
-            Text: =Text(Today(), "dddd, dd/mm/yyyy", "vi-VN")
-            X: =45
-            Y: =211
-      - ButtonVaoca:
-          Control: Classic/Button@2.2.0
-          Properties:
-            BorderColor: =RGBA(232, 244, 217, 1)
-            BorderThickness: =20
-            Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(0, 0, 0, 0)
-            DisabledFill: =RGBA(0, 0, 0, 0)
-            DisplayMode: |-
-              =If(
-                  IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu),
-                  DisplayMode.Disabled,
-                  DisplayMode.Edit
-              )
-            Fill: =RGBA(141, 198, 63, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-            Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Bold
-            Height: =200
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =RGBA(141, 198, 63, 1)
-            OnSelect: |-
-              =Set(varEmployeeToCheckIn, Blank()); // ĐẢM BẢO LÀ TỰ CHẤM CÔNG
-                Set(rahayvao, "Vao ca");
-                Set(Chamho, 1);
-                Navigate('ChupHinhVaoCa/RaCa');
-            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-            PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =RGBA(141, 198, 63, 1)
-            RadiusBottomLeft: =180
-            RadiusBottomRight: =180
-            RadiusTopLeft: =180
-            RadiusTopRight: =180
-            Text: |-
-              ="🟩
-              VÀO CA"
-            Visible: =varTrangThaiHienTai = "CHECK-OUT"
-            Width: =200
-            X: =219
-            Y: =458
-      - ButtonRaca:
-          Control: Classic/Button@2.2.0
-          Properties:
-            BorderColor: =RGBA(255, 133, 133, 1)
-            BorderThickness: =20
-            Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisabledColor: =RGBA(0, 0, 0, 0)
-            DisplayMode: |-
-              =If(
-                  IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu),
-                  DisplayMode.Disabled,
-                  DisplayMode.Edit
-              )
-            Fill: =RGBA(255, 51, 51, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-            Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Bold
-            Height: =200
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =RGBA(230, 46, 46, 1)
-            OnSelect: "=With(\n    {\n        // Chỉ lấy bản ghi Check-in mới nhất để đối chiếu\n        _lastCheckIn: LookUp(\n            Sort('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', 'THỜI GIAN', SortOrder.Descending),\n            'SỐ HIỆU' = _userRecord.MSNV.Value && 'TRẠNG THÁI'.Value = \"CHECK-IN\"\n        )\n    },\n    \n    // Kiểm tra chéo mục tiêu (chỉ kiểm tra khi TÌM THẤY bản ghi vào ca)\n    If(\n        !IsBlank(_lastCheckIn) && DropdownmMucTieuChamCong.Selected.TenMucTieu <> _lastCheckIn.'MỤC TIÊU',\n        \n        // Cảnh báo nếu sai mục tiêu\n        Notify(\n            \"Sai mục tiêu! Bạn đang ở: \" & Proper(DropdownmMucTieuChamCong.Selected.TenMucTieu) & \n            \". Mục tiêu cần Ra ca: \" & Proper(_lastCheckIn.'MỤC TIÊU'),\n            NotificationType.Error,\n            5000\n        ),\n        \n        // Hợp lệ -> Tiến hành Ra ca\n        Set(varEmployeeToCheckIn, Blank()); // ĐẢM BẢO LÀ TỰ CHẤM CÔNG\n        Set(rahayvao, \"Ra ca\");\n        Set(Chamho, 1);\n        Navigate('ChupHinhVaoCa/RaCa')\n    )\n)"
-            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-            PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =RGBA(230, 46, 46, 1)
-            RadiusBottomLeft: =180
-            RadiusBottomRight: =180
-            RadiusTopLeft: =180
-            RadiusTopRight: =180
-            Text: |-
-              ="🟨
-              RA CA"
-            Visible: =varTrangThaiHienTai = "CHECK-IN"
-            Width: =200
-            X: =219
-            Y: =458
-      - Button5_1:
-          Control: Classic/Button@2.2.0
-          Group: Group16_1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisplayMode: =DisplayMode.View
-            Fill: =RGBA(255, 255, 255, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-            Font: =Font.'Segoe UI'
-            Height: =165
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
-            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-            PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            RadiusBottomLeft: =30
-            RadiusBottomRight: =30
-            RadiusTopLeft: =30
-            RadiusTopRight: =30
-            Text: =
-            Width: =565
-            X: =37
-            Y: =275
-      - Label13_4:
-          Control: Label@2.5.1
-          Group: Group16_1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Bold
-            Height: =51
-            Size: =15
-            Text: |-
-              ="🕕 Ca làm việc:"
-            Width: =175
-            X: =53
-            Y: =283
-      - Label13_5:
-          Control: Label@2.5.1
-          Group: Group16_1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Size: =15
-            Text: ="Giờ vào"
-            Width: =152
-            X: =114
-            Y: =314
-      - Label13_6:
-          Control: Label@2.5.1
-          Group: Group16_1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Size: =15
-            Text: ="Giờ ra"
-            Width: =120
-            X: =291
-            Y: =314
-      - Label13_7:
-          Control: Label@2.5.1
-          Group: Group16_1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Size: =15
-            Text: ="Giờ làm"
-            Width: =152
-            X: =450
-            Y: =314
-      - ButtonTrangThai_1:
-          Control: Classic/Button@2.2.0
-          Group: Group16_1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisplayMode: =DisplayMode.View
-            Fill: =RGBA(230, 169, 16, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-            Font: =Font.'Segoe UI'
-            Height: =42
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
-            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-            PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            RadiusBottomLeft: =60
-            RadiusBottomRight: =60
-            RadiusTopLeft: =60
-            RadiusTopRight: =60
-            Size: =15
-            Text: ="Ca mặc định"
-            Width: =168
-            X: =243
-            Y: =287
-      - AlertNgoaiMucTieu:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(255, 51, 51, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisplayMode: =DisplayMode.View
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Bold
-            Height: =182
-            Size: =15
-            Text: ="Không tìm thấy mục tiêu gần bạn! Hãy di chuyển đến mục tiêu làm việc"
-            Visible: =IsBlank(DropdownmMucTieuChamCong.Selected.TenMucTieu)
-            Width: =366
-            X: =132
-            Y: =469
-      - Gallery1:
-          Control: Gallery@2.15.0
-          Variant: Vertical
-          Properties:
-            BorderColor: =RGBA(9, 33, 98, 1)
-            BorderThickness: =1
-            Height: =231
-            Items: "=Sort(\r\n    Filter(\r\n        'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',\r\n        // 1. Lọc đúng mã số nhân viên của người đang dùng\r\n        'SỐ HIỆU' = _userRecord.MSNV.Value && \r\n        \r\n        // 2. Lọc trong vòng 7 ngày gần nhất (tính từ 0h00 ngày hôm nay lùi lại 7 ngày)\r\n        'THỜI GIAN' >= DateAdd(Today(), -7, TimeUnit.Days)\r\n    ),\r\n    // 3. Sắp xếp theo thời gian giảm dần (Mới nhất ở trên cùng)\r\n    'THỜI GIAN',\r\n    SortOrder.Descending\r\n)"
-            TemplatePadding: =0
-            TemplateSize: =39
-            Width: =553
-            X: =45
-            Y: =766
-          Children:
-            - Label6:
-                Control: Label@2.5.1
-                Properties:
-                  BorderColor: =RGBA(9, 33, 98, 1)
-                  BorderThickness: =1
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  FocusedBorderThickness: =4
-                  Font: =Font.'Segoe UI'
-                  Height: =39
-                  OnSelect: =Select(Parent)
-                  PaddingBottom: =0
-                  PaddingTop: =0
-                  Size: =14
-                  Text: =ThisItem.'TRẠNG THÁI'.Value
-                  Width: =130
-            - Label6_1:
-                Control: Label@2.5.1
-                Properties:
-                  BorderColor: =RGBA(9, 33, 98, 1)
-                  BorderThickness: =1
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  FocusedBorderThickness: =4
-                  Font: =Font.'Segoe UI'
-                  Height: =39
-                  OnSelect: =Select(Parent)
-                  PaddingBottom: =0
-                  PaddingTop: =0
-                  Size: =14
-                  Text: =ThisItem.'THỜI GIAN'
-                  Width: =192
-                  X: =130
-            - Label6_2:
-                Control: Label@2.5.1
-                Properties:
-                  BorderColor: =RGBA(9, 33, 98, 1)
-                  BorderThickness: =1
-                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                  FocusedBorderThickness: =4
-                  Font: =Font.'Segoe UI'
-                  Height: =39
-                  OnSelect: =Select(Parent)
-                  PaddingBottom: =0
-                  PaddingTop: =0
-                  Size: =14
-                  Text: =ThisItem.'MỤC TIÊU'
-                  Width: =230
-                  Wrap: =false
-                  X: =322
-      - Label7:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(9, 33, 98, 1)
-            BorderThickness: =2
-            Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            Fill: =RGBA(0, 134, 208, 1)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Bold
-            Height: =35
-            Size: =14
-            Text: ="Trạng thái"
-            Width: =130
-            X: =45
-            Y: =732
-      - Label7_1:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(9, 33, 98, 1)
-            BorderThickness: =2
-            Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            Fill: =RGBA(0, 134, 208, 1)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Bold
-            Height: =35
-            Size: =14
-            Text: ="Thời gian"
-            Width: =193
-            X: =175
-            Y: =732
-      - Label7_2:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(9, 33, 98, 1)
-            BorderThickness: =2
-            Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            Fill: =RGBA(0, 134, 208, 1)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Bold
-            Height: =35
-            Size: =14
-            Text: ="Mục tiêu chấm công"
-            Width: =230
-            X: =368
-            Y: =732
-      - Label14_3:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(39, 113, 194, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Text: |-
-              =If(
-                  IsBlank(varGioVao), 
-                  "-- : --", 
-                  Text(varGioVao.'THỜI GIAN', "[$-vi-VN]HH:mm")
-              )
-            Width: =164
-            X: =69
-            Y: =367
-      - Label14_4:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(39, 113, 194, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Text: |-
-              =If(
-                  IsBlank(varGioRa), 
-                  "-- : --", 
-                  Text(varGioRa.'THỜI GIAN', "[$-vi-VN]HH:mm")
-              )
-            Width: =207
-            X: =221
-            Y: =367
-      - Label14_5:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(39, 113, 194, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Text: |-
-              =If(
-                  IsBlank(varGioVao) || IsBlank(varGioRa), 
-                  "-- : --", 
-                  With(
-                      {
-                          _tongPhut: DateDiff(varGioVao.'THỜI GIAN', varGioRa.'THỜI GIAN', TimeUnit.Minutes)
-                      },
-                      Text(RoundDown(_tongPhut / 60, 0), "00") & ":" & Text(Mod(_tongPhut, 60), "00")
-                  )
-              )
-            Width: =207
-            X: =384
-            Y: =367
-      - Label14_8:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(9, 33, 98, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Size: =15
-            Text: |-
-              =If(
-                  IsBlank(varGioVao), 
-                  "", 
-                  "("&Text(varGioVao.'THỜI GIAN', "dd/mm")&")"
-              )
-            Width: =164
-            X: =69
-            Y: =394
-      - Label14_9:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(9, 33, 98, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Size: =15
-            Text: |-
-              =If(
-                  IsBlank(varGioRa), 
-                  "", 
-                  "("&Text(varGioRa.'THỜI GIAN', "dd/mm")&")"
-              )
-            Width: =207
-            X: =221
-            Y: =394

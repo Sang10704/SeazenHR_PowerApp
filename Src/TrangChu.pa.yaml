@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =RGBA(245, 245, 245, 1)
       LoadingSpinnerColor: =RGBA(255, 200, 61, 1)
-      OnVisible: "=// B1: Ép điện thoại lấy tọa độ mới nhất và kiểm tra độ chính xác\r\nUpdateContext({locIsLoading: true});\r\n\r\n// Kiểm tra nếu GPS chưa sẵn sàng thì báo nhân viên đợi 1-2 giây\r\nIf(\r\n    Location.Latitude = 0,\r\n    Notify(\"Hệ thống đang xác định vị trí của bạn, vui lòng đợi trong giây lát...\", NotificationType.Warning);\r\n    UpdateContext({locIsLoading: false}),\r\n    \r\n    // Nếu đã có tọa độ thì bắt đầu tính\r\n    Set(varMyLat, Location.Latitude);\r\n    Set(varMyLon, Location.Longitude);\r\n\r\n    // B2: Tải và lọc danh sách (Chỉ lấy dòng có đủ Latitude và Longitude)\r\n    ClearCollect(\r\n        colDanhSachMucTieu_Appchamcong, \r\n        Filter(\r\n            MASTERLOCATION, \r\n            !IsBlank(Latitude) And !IsBlank(Longitude)\r\n        )\r\n    );\r\n\r\n    // B3 & B4: Tính toán khoảng cách\r\n    ClearCollect(\r\n        colMucTieuDaTinhKhoangCach_Appchamcong,\r\n        AddColumns(\r\n            colDanhSachMucTieu_Appchamcong,\r\n            KhoangCachThucTe_Appchamcong,\r\n            // Kiểm tra nếu vị trí hiện tại hợp lệ mới tính, không thì trả về 0\r\n            If(varMyLat <> 0 And varMyLon <> 0,\r\n                Sqrt(\r\n                    Power(Value(Substitute(Text(Latitude), \",\", \".\"), \"en-US\") - varMyLat, 2) + \r\n                    Power(Value(Substitute(Text(Longitude), \",\", \".\"), \"en-US\") - varMyLon, 2)\r\n                ) * 111320,\r\n                0\r\n            )\r\n        )\r\n    );\r\n\r\n    // B4 (MỚI): Lấy TẤT CẢ mục tiêu nằm trong bán kính cho phép thay vì chỉ lấy 1 cái\r\n    ClearCollect(\r\n        colMucTieuTrongBanKinh,\r\n        Sort(\r\n            Filter(\r\n                colMucTieuDaTinhKhoangCach_Appchamcong, \r\n                KhoangCachThucTe_Appchamcong <= Value('Bán kính cho phép')\r\n            ),\r\n            KhoangCachThucTe_Appchamcong,\r\n            SortOrder.Ascending\r\n        )\r\n    );\r\n\r\n    // B5 (MỚI): Xử lý kết quả thông báo dựa trên số lượng mục tiêu tìm thấy\r\n    If(\r\n        IsEmpty(colMucTieuTrongBanKinh),\r\n        // Trạng thái 1: Không có cái nào trong bán kính\r\n        Notify(\"Bạn đang ở xa mục tiêu (\" & Round(Min(colMucTieuDaTinhKhoangCach_Appchamcong, KhoangCachThucTe_Appchamcong),0) & \"m). Vui lòng di chuyển vào đúng vị trí!\", NotificationType.Error),\r\n        \r\n        // Trạng thái 2: Có 1 hoặc nhiều mục tiêu trong bán kính\r\n        If(\r\n            CountRows(colMucTieuTrongBanKinh) = 1,\r\n            Notify(\"Đã xác định mục tiêu: \" & First(colMucTieuTrongBanKinh).TenMucTieu, NotificationType.Success),\r\n            Notify(\"Phát hiện nhiều mục tiêu gần bạn. Vui lòng chọn mục tiêu chính xác ở ô bên dưới!\", NotificationType.Information)\r\n        )\r\n    );\r\n    \r\n    UpdateContext({locIsLoading: false})\r\n);\r\n\r\n\r\n//B7: 1. Tìm đúng 1 bản ghi MỚI NHẤT của nhân viên \r\n// Tìm log cuối cùng\r\nSet(varLogTuyetDoi, \r\n    First(\r\n        Sort(\r\n            Filter('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', 'SỐ HIỆU' = _userRecord.MSNV.Value), \r\n            'THỜI GIAN', \r\n            SortOrder.Descending\r\n        )\r\n    )\r\n);\r\n\r\n// Áp dụng luật reset thông minh\r\nSet(varLogMoiNhat,\r\n    If(\r\n        IsBlank(varLogTuyetDoi), \r\n        Blank(),\r\n        \r\n        // LUẬT 1: Nếu trạng thái gần nhất là CHECK-IN\r\n        varLogTuyetDoi.'TRẠNG THÁI'.Value = \"CHECK-IN\",\r\n        If(\r\n            // Kiểm tra xem lượt Check-in này có phải từ ngày hôm trước trở đi không\r\n            DateValue(Text(varLogTuyetDoi.'THỜI GIAN')) < Today() And \r\n            (\r\n                // Điều kiện A: Đã qua 24 tiếng kể từ lúc Check-in\r\n                DateDiff(varLogTuyetDoi.'THỜI GIAN', Now(), TimeUnit.Hours) >= 24 Or \r\n                \r\n                // Điều kiện B: Đã qua mốc 7h15p sáng ngày hôm nay\r\n                Hour(Now()) > 7 Or \r\n                (Hour(Now()) = 7 And Minute(Now()) >= 15)\r\n            ),\r\n            // Nếu thỏa mãn -> Reset trạng thái về Blank (cho phép vào ca ngày mới)\r\n            Blank(),\r\n            // Nếu chưa thỏa mãn (vẫn trong ca đêm qua) -> Giữ lại log Check-in để tiếp tục cho phép Check-out\r\n            varLogTuyetDoi\r\n        ),\r\n        \r\n        // LUẬT 2: Nếu trạng thái gần nhất là CHECK-OUT\r\n        varLogTuyetDoi.'TRẠNG THÁI'.Value = \"CHECK-OUT\",\r\n        If(\r\n            // Chỉ giữ lại trạng thái CHECK-OUT nếu nó diễn ra trong NGÀY HÔM NAY\r\n            DateValue(Text(varLogTuyetDoi.'THỜI GIAN')) = Today(),\r\n            varLogTuyetDoi,\r\n            \r\n            // Nếu Check-out từ ngày hôm trước -> Reset về Blank ngay khi sang ngày mới (từ 00h00 trở đi)\r\n            Blank()\r\n        ),\r\n        \r\n        // Dự phòng các trường hợp khác\r\n        Blank()\r\n    )\r\n);\r\n\r\n// gán trạng thái để hiển thị đúng nút vào ca , ra ca\r\nSet(varTrangThaiHienTai, If(!IsBlank(varLogMoiNhat), varLogMoiNhat.'TRẠNG THÁI'.Value, \"CHECK-OUT\"));\r\n\r\n// 2. Bắt đầu ghép cặp Giờ Vào / Giờ Ra\r\nIf(\r\n    varLogMoiNhat.'TRẠNG THÁI'.Value = \"CHECK-IN\",\r\n    \r\n    // Trường hợp A: Nhân viên đang TRONG CA\r\n    Set(varGioVao, varLogMoiNhat);\r\n    Set(varGioRa, Blank()),\r\n    \r\n    // Trường hợp B: Nhân viên ĐÃ RA CA \r\n    // (Giờ ra là log mới nhất, Giờ vào phải là log CHECK-IN liền kề trước đó)\r\n    Set(varGioRa, varLogMoiNhat);\r\n    Set(varGioVao, \r\n        First(\r\n            Sort(\r\n                Filter('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', \r\n                    'SỐ HIỆU' = _userRecord.MSNV.Value && \r\n                    'TRẠNG THÁI'.Value = \"CHECK-IN\" && \r\n                    'THỜI GIAN' <= varGioRa.'THỜI GIAN'\r\n                ), \r\n                'THỜI GIAN', \r\n                SortOrder.Descending\r\n            )\r\n        )\r\n    )\r\n);\r\n// ===== KIỂM TRA THÔNG BÁO NỔI (VƯỢT GIỚI HẠN 5000 DÒNG QUA CỘT CREATED) =====\r\nUpdateContext({ locShowPopupNoti: false, locNotiHienTai: Blank() });\r\n\r\n// 1. Nạp lại cache lịch sử đã đọc từ máy\r\nIfError(LoadData(colDaDocHistory, \"LocalNotiHistory\", true), false);\r\n\r\n// 2. Tải toàn bộ thông báo 14 ngày gần nhất từ SharePoint (Ủy quyền 100% qua cột Created đã đánh chỉ mục)\r\nUpdateContext({ varNotiCutoffDateHome: DateAdd(Today(), -14, TimeUnit.Days) });\r\nClearCollect(\r\n    colRecentNotificationsHome,\r\n    Sort(\r\n        Filter(\r\n            'APP CHẤM CÔNG - THÔNG BÁO',\r\n            Created >= varNotiCutoffDateHome\r\n        ),\r\n        Created,\r\n        SortOrder.Descending\r\n    )\r\n);\r\n\r\n// 3. Tra cứu thông báo nổi MỚI NHẤT hợp lệ cho người dùng hiện tại từ tập dữ liệu vừa tải\r\nUpdateContext({\r\n    locNotiHienTai: First(\r\n        Filter(\r\n            colRecentNotificationsHome,\r\n            HienThiNoi.Value = \"Hiện\" &&\r\n            (\r\n                LoaiThongBao.Value = \"Hệ thống\" ||\r\n                NguoiNhan = _userRecord.MSNV.Value ||\r\n                NguoiNhan = \"ALL\" ||\r\n                (\",\" & _userRecord.MSNV.Value & \",\" in NguoiNhan)\r\n            ) &&\r\n            !(ID in colDaDocHistory.ID) &&\r\n            (IsBlank(ThoiGianHienThi) || ThoiGianHienThi <= Now()) &&\r\n            (IsBlank(ThoiGianHetHan) || ThoiGianHetHan >= Now())\r\n        )\r\n    )\r\n});\r\n\r\n// 4. Nếu có thông báo thì bật hiển thị popup\r\nIf(\r\n    !IsBlank(locNotiHienTai),\r\n    UpdateContext({ locShowPopupNoti: true })\r\n);\r\n// KIỂM TRA CẢNH BÁO HOÀN TẤT NGHỈ VIỆC 01.QT-MB.02\r\nWith(\r\n    {\r\n        // BƯỚC 1: Lấy đúng ĐƠN NGHỈ VIỆC MỚI NHẤT của nhân viên (theo ngày tạo Created)\r\n        _donMoiNhat: First(\r\n            Sort(\r\n                Filter(\r\n                    'APP CHẤM CÔNG - ĐĂNG KÍ NGHỈ VIỆC',\r\n                    'MÃ NV' = _userRecord.MSNV.Value\r\n                ),\r\n                Created,\r\n                SortOrder.Descending\r\n            )\r\n        )\r\n    },\r\n    If(\r\n        // BƯỚC 2: Kiểm tra nghiêm ngặt đơn MỚI NHẤT:\r\n        // Phải có trạng thái \"ĐÃ DUYỆT\", KHÔNG bị Từ Chối/Hủy ở bất kỳ cấp nào\r\n        !IsBlank(_donMoiNhat) &&\r\n        _donMoiNhat.'TRẠNG THÁI'.Value = \"ĐÃ DUYỆT\" &&\r\n        _donMoiNhat.'TRẠNG THÁI'.Value <> \"TỪ CHỐI\" &&\r\n        _donMoiNhat.'TRẠNG THÁI'.Value <> \"ĐÃ HỦY\" &&\r\n        _donMoiNhat.'PHÊ DUYỆT CẤP 1'.Value <> \"TỪ CHỐI\" &&\r\n        _donMoiNhat.'PHÊ DUYỆT CẤP 2'.Value <> \"TỪ CHỐI\" &&\r\n        _donMoiNhat.'PHÊ DUYỆT CẤP 3'.Value <> \"TỪ CHỐI\" &&\r\n        _donMoiNhat.'PHÊ DUYỆT CẤP 4'.Value <> \"TỪ CHỐI\" &&\r\n        _donMoiNhat.'TRẠNG THÁI NGHỈ'.Value in [\r\n            \"Nghỉ theo đơn\",\r\n            \"Nghỉ trước thời hạn đơn\",\r\n            \"Bỏ việc/Bỏ ca ngày 5\"\r\n        ] &&\r\n        DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')) >= Today(),\r\n\r\n        // BƯỚC 3: Nếu đúng là đơn ĐÃ DUYỆT hợp lệ -> Tiến hành tính hạn 3 ngày làm việc\r\n        With(\r\n            {\r\n                _ngayNghi: DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')),\r\n                _ngayBaoTruoc3Ngay: Switch(\r\n                    Weekday(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC'))),\r\n                    1, DateAdd(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')), -4, TimeUnit.Days),\r\n                    2, DateAdd(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')), -5, TimeUnit.Days),\r\n                    3, DateAdd(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')), -5, TimeUnit.Days),\r\n                    4, DateAdd(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')), -5, TimeUnit.Days),\r\n                    DateAdd(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')), -3, TimeUnit.Days)\r\n                )\r\n            },\r\n            If(\r\n                Today() >= _ngayBaoTruoc3Ngay,\r\n                UpdateContext({\r\n                    varDonNghiViecWarning: _donMoiNhat,\r\n                    varShowPopupWarningChiTiet: true   // Đến hạn 3 ngày -> Bật nổi Popup\r\n                }),\r\n                UpdateContext({\r\n                    varDonNghiViecWarning: Blank(),\r\n                    varShowPopupWarningChiTiet: false  // Chưa đến hạn -> Ẩn toàn bộ\r\n                })\r\n            )\r\n        ),\r\n\r\n        // TRƯỜNG HỢP: ĐƠN BỊ TỪ CHỐI / ĐÃ HỦY / CHƯA DUYỆT XONG -> XÓA BIẾN VÀ TẮT HOÀN TOÀN\r\n        UpdateContext({\r\n            varDonNghiViecWarning: Blank(),\r\n            varShowPopupWarningChiTiet: false\r\n        })\r\n    )\r\n    \r\n);\r\n// TỰ ĐỘNG NẠP CÁC BÀI KIỂM TRA / KHẢO SÁT MỚI NHẤT TỪ SHAREPOINT CHO BĂNG CHUYỀN TRANG CHỦ\r\nClearCollect(\r\n    colActiveQuestionsHome,\r\n    Filter(\r\n        'APP CHẤM CÔNG - NGAN HANG CAU HOI',\r\n        TRANG_THAI.Value = \"Hiện\" \r\n    )\r\n);\r\nClearCollect(\r\n    colActiveTopicsHome,\r\n    Distinct(colActiveQuestionsHome, CHUDE)\r\n);\r\nClearCollect(\r\n    colUserExamHistoryHome,\r\n    Filter(\r\n        'APP CHẤM CÔNG - KET QUA KIEM TRA',\r\n        MANHANVIEN = _userRecord.MSNV.Value\r\n    )\r\n);\r\nUpdateContext({\r\n    varUserCocSignedHome: LookUp(\r\n        'APP CHẤM CÔNG - CAM KẾT TUÂN THỦ COC',\r\n        MANHANVIEN = _userRecord.MSNV.Value && PHIENBAN = \"SZ-GOV-COC-01\"\r\n    ),\r\n    varUserNqldSignedHome: LookUp(\r\n        'APP CHẤM CÔNG - NỘI QUY LAO ĐỘNG',\r\n        MANHANVIEN = _userRecord.MSNV.Value && PHIENBAN = \"SZ-HR-NQLD-2024\"\r\n    )\r\n});\r\nClear(colHomeExamAlerts);\r\n// 0. Treo ưu tiên thẻ Đọc & Cam kết Nội quy Lao động (QĐ 334/2024/QĐ-SEAZEN)\r\nCollect(\r\n    colHomeExamAlerts,\r\n    {\r\n        AlertId: \"NQLD_COMMIT\",\r\n        ChuDeCode: \"NQLD\",\r\n        Tag: \"NỘI QUY LAO ĐỘNG\",\r\n        TimeTag: \"03 Chương • 35 Điều\",\r\n        Title: \"Nội quy Lao động SeaZen (QĐ 334/2024)\",\r\n        Desc: \"Quy định về thời giờ làm việc, nghỉ phép, tác phong trật tự, an toàn lao động, bảo mật và 04 hình thức xử lý kỷ luật lao động.\",\r\n        StatusText: If(!IsBlank(varUserNqldSignedHome), \"● Đã đọc & cam kết\", \"● Chưa xác nhận đọc\"),\r\n        StatusColor: If(!IsBlank(varUserNqldSignedHome), RGBA(22, 101, 52, 1), RGBA(217, 119, 6, 1)),\r\n        ActionText: If(!IsBlank(varUserNqldSignedHome), \"Xem lại\", \"Đọc & Cam kết\"),\r\n        ScreenTarget: \"NOI_QUY_LAO_DONG\",\r\n        Priority: If(!IsBlank(varUserNqldSignedHome), 3, 1)\r\n    }\r\n);\r\n// 1. Thêm thẻ Ký Cam kết Phụ lục 04 nếu chủ đề COC đang kích hoạt\r\nIf(\r\n    !IsEmpty(Filter(colActiveTopicsHome, Value = \"COC\")),\r\n    Collect(\r\n        colHomeExamAlerts,\r\n        {\r\n            AlertId: \"COC_COMMIT\",\r\n            ChuDeCode: \"COC\",\r\n            Tag: \"VĂN BẢN QUY CHẾ\",\r\n            TimeTag: \"Phụ lục 04\",\r\n            Title: \"1. Đọc & Ký Cam kết Tuân thủ COC\",\r\n            Desc: \"Nghiên cứu 5 chương quy tắc ứng xử, các lằn ranh đỏ (Red Lines) và thực hiện ký cam kết điện tử theo QĐ 382/2026/QĐ-SEAZEN.\",\r\n            StatusText: If(!IsBlank(varUserCocSignedHome), \"● Đã ký cam kết\", \"● Chưa ký cam kết\"),\r\n            StatusColor: If(!IsBlank(varUserCocSignedHome), RGBA(22, 101, 52, 1), RGBA(217, 119, 6, 1)),\r\n            ActionText: If(!IsBlank(varUserCocSignedHome), \"Xem lại\", \"Đọc & Ký ngay\"),\r\n            ScreenTarget: \"DOC_VA_KY\",\r\n            Priority: If(!IsBlank(varUserCocSignedHome), 3, 1)\r\n        }\r\n    )\r\n);\r\n// 2. Thêm từng bài kiểm tra của các chủ đề đang mở trên SharePoint\r\nForAll(\r\n    colActiveTopicsHome As _topic,\r\n    With(\r\n        {\r\n            topicCode: _topic.Value,\r\n            topicQuestions: Filter(colActiveQuestionsHome, CHUDE = _topic.Value),\r\n            userPassedAttempts: Filter(colUserExamHistoryHome, CHUDE = _topic.Value && KETQUA = \"ĐẠT\"),\r\n            userAllAttempts: Filter(colUserExamHistoryHome, CHUDE = _topic.Value)\r\n        },\r\n        With(\r\n            {\r\n                firstQ: First(topicQuestions),\r\n                qCount: CountRows(topicQuestions),\r\n                userBestRecord: First(\r\n                    Sort(\r\n                        If(!IsEmpty(userPassedAttempts), userPassedAttempts, userAllAttempts),\r\n                        DIEMSO,\r\n                        SortOrder.Descending\r\n                    )\r\n                ),\r\n                hasPassed: !IsEmpty(userPassedAttempts),\r\n                hasAttempted: !IsEmpty(userAllAttempts)\r\n            },\r\n            With(\r\n                {\r\n                    passScore: Coalesce(firstQ.DIEM_DAT, 7),\r\n                    durationMin: Coalesce(firstQ.THOI_GIAN_PHUT, 15),\r\n                    topicTitle: Coalesce(firstQ.TEN_CHU_DE, \"Bài Kiểm tra \" & topicCode),\r\n                    topicDesc: Coalesce(firstQ.MO_TA_CHU_DE, \"Trắc nghiệm nhận thức & tình huống chuyên môn theo quy chế.\")\r\n                },\r\n                Collect(\r\n                    colHomeExamAlerts,\r\n                    {\r\n                        AlertId: \"EXAM_\" & topicCode,\r\n                        ChuDeCode: topicCode,\r\n                        Tag: \"KHẢO SÁT HIỂU BIẾT (\" & topicCode & \")\",\r\n                        TimeTag: qCount & \" câu • \" & durationMin & \" phút\",\r\n                        Title: If(topicCode = \"COC\", \"2. \" & topicTitle, topicTitle),\r\n                        Desc: topicDesc,\r\n                        StatusText: If(\r\n                            hasPassed,\r\n                            \"● Đã đạt: \" & userBestRecord.DIEMSO & \"/\" & qCount & \" điểm\",\r\n                            If(hasAttempted, \"● Chưa đạt (\" & userBestRecord.DIEMSO & \"/\" & qCount & \") - Làm lại\", \"● Chưa làm bài\")\r\n                        ),\r\n                        StatusColor: If(\r\n                            hasPassed,\r\n                            RGBA(22, 101, 52, 1),\r\n                            If(hasAttempted, RGBA(225, 29, 72, 1), RGBA(217, 119, 6, 1))\r\n                        ),\r\n                        ActionText: If(hasPassed, \"Xem lại\", If(hasAttempted, \"Làm lại ngay\", \"Làm bài ngay\")),\r\n                        ScreenTarget: \"KIEM_TRA\",\r\n                        Priority: If(hasPassed, 3, If(hasAttempted, 2, 1))\r\n                    }\r\n                )\r\n            )\r\n        )\r\n    )\r\n);\r\n// 3. Sắp xếp ưu tiên: Chưa xong / Chưa làm lên đầu hàng\r\nClearCollect(\r\n    colHomeExamAlertsSorted,\r\n    Sort(colHomeExamAlerts, Priority, SortOrder.Ascending)\r\n);"
+      OnVisible: "=// B1: Ép điện thoại lấy tọa độ mới nhất + Tải song song tối ưu tốc độ\r\nUpdateContext({\r\n    locIsLoading: true,\r\n    locShowPopupNoti: false,\r\n    locNotiHienTai: Blank(),\r\n    varNotiCutoffDateHome: DateAdd(Today(), -14, TimeUnit.Days),\r\n    varNowLogCutoffHome: DateAdd(Now(), 5, TimeUnit.Minutes),\r\n    varHomeNow: Now(),\r\n    varHomePrevDay: DateAdd(Today(), -1, TimeUnit.Days),\r\n    varHomeNextDay: DateAdd(Today(), 1, TimeUnit.Days),\r\n    varHomeLogFrom2d: DateAdd(Today(), -2, TimeUnit.Days)\r\n});\r\nIfError(LoadData(colDaDocHistory, \"LocalNotiHistory\", true), false);\r\n\r\n// Chạy song song toàn bộ các truy vấn độc lập (cache danh sách tĩnh MASTERLOCATION & NGAN HANG CAU HOI trong phiên)\r\nConcurrent(\r\n    // 1. MASTERLOCATION (chỉ tải 1 lần mỗi phiên, bọc IfError tránh treo nếu rớt mạng)\r\n    IfError(\r\n        ClearCollect(\r\n            colDanhSachMucTieu_Appchamcong,\r\n            Filter(MASTERLOCATION, !IsBlank(Latitude) And !IsBlank(Longitude))\r\n        ),\r\n        Blank()\r\n    ),\r\n    // 2. 10 log chấm công mới nhất tính đến hiện tại (100% delegable, chặn bẫy log tương lai)\r\n    ClearCollect(\r\n        colMyLatestLogsHome,\r\n        FirstN(\r\n            Sort(\r\n                Filter('APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT', 'SỐ HIỆU' = _userRecord.MSNV.Value && 'THỜI GIAN' <= varNowLogCutoffHome),\r\n                'THỜI GIAN',\r\n                SortOrder.Descending\r\n            ),\r\n            10\r\n        )\r\n    ),\r\n    // 2b. Lịch phân ca 2 ngày (Hôm qua & Hôm nay) để nhận diện ca 24/24 và nối ca xuyên ngày không bị reset 07:15\r\n    ClearCollect(\r\n        colMyActiveShiftsHome,\r\n        Filter(\r\n            'APP CHẤM CÔNG - PHÂN CA TRỰC',\r\n            MaNV = _userRecord.MSNV.Value &&\r\n            NgayPhanCa >= varHomePrevDay &&\r\n            NgayPhanCa < varHomeNextDay\r\n        )\r\n    ),\r\n    // 3. Thông báo 14 ngày gần nhất (100% delegable theo Created)\r\n    ClearCollect(\r\n        colRecentNotificationsHome,\r\n        Sort(\r\n            Filter('APP CHẤM CÔNG - THÔNG BÁO', Created >= varNotiCutoffDateHome),\r\n            Created,\r\n            SortOrder.Descending\r\n        )\r\n    ),\r\n    // 4. Đơn nghỉ việc mới nhất (cảnh báo 01.QT-MB.02)\r\n    UpdateContext({\r\n        locDonNghiViecMoiNhat: First(\r\n            Sort(\r\n                Filter('APP CHẤM CÔNG - ĐĂNG KÍ NGHỈ VIỆC', 'MÃ NV' = _userRecord.MSNV.Value),\r\n                Created,\r\n                SortOrder.Descending\r\n            )\r\n        )\r\n    }),\r\n    // 5. Ngân hàng câu hỏi (chỉ tải 1 lần mỗi phiên)\r\n    If(\r\n        IsEmpty(colActiveQuestionsHome),\r\n        ClearCollect(\r\n            colActiveQuestionsHome,\r\n            Filter('APP CHẤM CÔNG - NGAN HANG CAU HOI', TRANG_THAI.Value = \"Hiện\")\r\n        )\r\n    ),\r\n    // 6. Lịch sử kiểm tra của cá nhân\r\n    ClearCollect(\r\n        colUserExamHistoryHome,\r\n        Filter('APP CHẤM CÔNG - KET QUA KIEM TRA', MANHANVIEN = _userRecord.MSNV.Value)\r\n    ),\r\n    // 7. Trạng thái ký COC & Nội quy lao động (100% delegable theo cột index MÃ NV / MANHANVIEN)\r\n    UpdateContext({\r\n        varUserCocSignedHome: LookUp(\r\n            'APP CHẤM CÔNG - CAM KẾT TUÂN THỦ COC',\r\n            'MÃ NV' = _userRecord.MSNV.Value && 'PHIÊN BẢN COC' = \"SZ-GOV-COC-01\"\r\n        ),\r\n        varUserNqldSignedHome: LookUp(\r\n            'APP CHẤM CÔNG - NỘI QUY LAO ĐỘNG',\r\n            MANHANVIEN = _userRecord.MSNV.Value && PHIENBAN = \"SZ-HR-NQLD-2024\"\r\n        )\r\n    })\r\n);\r\n\r\n// B2: Tính GPS khoảng cách mục tiêu (luôn tính live từ tọa độ hiện tại)\r\nIf(\r\n    IsEmpty(colDanhSachMucTieu_Appchamcong),\r\n    Notify(\"Không tải được danh sách mục tiêu do mạng yếu. Vui lòng thử lại!\", NotificationType.Error);\r\n    UpdateContext({locIsLoading: false}),\r\n    Location.Latitude = 0,\r\n    Notify(\"Hệ thống đang xác định vị trí của bạn, vui lòng đợi trong giây lát...\", NotificationType.Warning);\r\n    UpdateContext({locIsLoading: false}),\r\n    \r\n    Set(varMyLat, Location.Latitude);\r\n    Set(varMyLon, Location.Longitude);\r\n\r\n    ClearCollect(\r\n        colMucTieuDaTinhKhoangCach_Appchamcong,\r\n        AddColumns(\r\n            colDanhSachMucTieu_Appchamcong,\r\n            KhoangCachThucTe_Appchamcong,\r\n            If(varMyLat <> 0 And varMyLon <> 0,\r\n                Sqrt(\r\n                    Power(Value(Substitute(Text(Latitude), \",\", \".\"), \"en-US\") - varMyLat, 2) + \r\n                    Power(Value(Substitute(Text(Longitude), \",\", \".\"), \"en-US\") - varMyLon, 2)\r\n                ) * 111320,\r\n                0\r\n            )\r\n        )\r\n    );\r\n\r\n    ClearCollect(\r\n        colMucTieuTrongBanKinh,\r\n        Sort(\r\n            Filter(\r\n                colMucTieuDaTinhKhoangCach_Appchamcong, \r\n                KhoangCachThucTe_Appchamcong <= Value('Bán kính cho phép')\r\n            ),\r\n            KhoangCachThucTe_Appchamcong,\r\n            SortOrder.Ascending\r\n        )\r\n    );\r\n\r\n    If(\r\n        IsEmpty(colMucTieuTrongBanKinh),\r\n        Notify(\"Bạn đang ở xa mục tiêu (\" & Round(Min(colMucTieuDaTinhKhoangCach_Appchamcong, KhoangCachThucTe_Appchamcong),0) & \"m). Vui lòng di chuyển vào đúng vị trí!\", NotificationType.Error),\r\n        If(\r\n            CountRows(colMucTieuTrongBanKinh) = 1,\r\n            Notify(\"Đã xác định mục tiêu: \" & First(colMucTieuTrongBanKinh).TenMucTieu, NotificationType.Success),\r\n            Notify(\"Phát hiện nhiều mục tiêu gần bạn. Vui lòng chọn mục tiêu chính xác ở ô bên dưới!\", NotificationType.Information)\r\n        )\r\n    );\r\n    \r\n    UpdateContext({locIsLoading: false})\r\n);\r\n\r\n// B3: Áp dụng luật reset thông minh ca đêm (7h15p sáng) — BẢO VỆ CA 24/24 & NỐI CA XUYÊN NGÀY + 100% DELEGABLE\r\nSet(varLogTuyetDoi, First(colMyLatestLogsHome));\r\nWith(\r\n    {\r\n        _myValidShiftsB3: ForAll(\r\n            Filter(\r\n                colMyActiveShiftsHome,\r\n                !IsBlank(Trim(Coalesce(GioVao, \"\"))) &&\r\n                !IsBlank(Trim(Coalesce(GioRa, \"\"))) &&\r\n                \":\" in Coalesce(GioVao, \"\") &&\r\n                \":\" in Coalesce(GioRa, \"\") &&\r\n                !(Upper(Trim(Coalesce(CaLam, \"\"))) in [\"OFF\", \"CUTOFF\", \"CUT OFF\"]) &&\r\n                !(Upper(Trim(Coalesce(MaNV, \"\"))) in [\"CUTOFF\", \"CUT OFF\", \"OFF\"])\r\n            ) As _s,\r\n            With(\r\n                {\r\n                    _d: Date(Year(_s.NgayPhanCa), Month(_s.NgayPhanCa), Day(_s.NgayPhanCa)),\r\n                    _ci: Find(\":\", _s.GioVao),\r\n                    _co: Find(\":\", _s.GioRa)\r\n                },\r\n                With(\r\n                    {\r\n                        _mIn: Value(Left(_s.GioVao, _ci - 1)) * 60 + Value(Mid(_s.GioVao, _ci + 1, 2)),\r\n                        _mOut: Value(Left(_s.GioRa, _co - 1)) * 60 + Value(Mid(_s.GioRa, _co + 1, 2))\r\n                    },\r\n                    {\r\n                        ID: _s.ID,\r\n                        ShiftDay: _d,\r\n                        MucTieu: _s.MucTieu,\r\n                        StartDt: DateAdd(_d, _mIn, TimeUnit.Minutes),\r\n                        EndDt: DateAdd(_d, If(_mOut <= _mIn, _mOut + 1440, _mOut), TimeUnit.Minutes)\r\n                    }\r\n                )\r\n            )\r\n        )\r\n    },\r\n    With(\r\n        {\r\n            _hasOngoingPrevShift: !IsBlank(varLogTuyetDoi) &&\r\n                varLogTuyetDoi.'TRẠNG THÁI'.Value = \"CHECK-IN\" &&\r\n                !IsEmpty(\r\n                    Filter(\r\n                        _myValidShiftsB3 As _curB3,\r\n                        (\r\n                            // Ca đơn từ hôm qua (24/24 06:00-06:00, 07:00-07:00, 18:00-18:00 hoặc ca đêm ra muộn) còn hạn +120p\r\n                            _curB3.ShiftDay = DateAdd(Today(), -1, TimeUnit.Days) &&\r\n                            DateAdd(_curB3.EndDt, 120, TimeUnit.Minutes) >= Now()\r\n                        ) || (\r\n                            // Ca hôm nay nối tiếp (-5..+30p) từ ca đêm hôm qua & còn hạn +120p\r\n                            _curB3.ShiftDay = Today() &&\r\n                            DateAdd(_curB3.EndDt, 120, TimeUnit.Minutes) >= Now() &&\r\n                            !IsBlank(\r\n                                LookUp(\r\n                                    _myValidShiftsB3,\r\n                                    ID <> _curB3.ID &&\r\n                                    ShiftDay = DateAdd(Today(), -1, TimeUnit.Days) &&\r\n                                    (Lower(Trim(MucTieu)) = Lower(Trim(_curB3.MucTieu)) || (\"bidv\" in Lower(MucTieu) && \"bidv\" in Lower(_curB3.MucTieu))) &&\r\n                                    DateDiff(EndDt, _curB3.StartDt, TimeUnit.Minutes) >= -5 &&\r\n                                    DateDiff(EndDt, _curB3.StartDt, TimeUnit.Minutes) <= 30\r\n                                )\r\n                            )\r\n                        )\r\n                    )\r\n                )\r\n        },\r\n        Set(varLogMoiNhat,\r\n            If(\r\n                IsBlank(varLogTuyetDoi),\r\n                Blank(),\r\n                varLogTuyetDoi.'TRẠNG THÁI'.Value = \"CHECK-IN\",\r\n                If(\r\n                    Date(Year(varLogTuyetDoi.'THỜI GIAN'), Month(varLogTuyetDoi.'THỜI GIAN'), Day(varLogTuyetDoi.'THỜI GIAN')) < Today() And\r\n                    If(\r\n                        _hasOngoingPrevShift,\r\n                        DateDiff(varLogTuyetDoi.'THỜI GIAN', Now(), TimeUnit.Hours) >= 36,\r\n                        DateDiff(varLogTuyetDoi.'THỜI GIAN', Now(), TimeUnit.Hours) >= 24 Or\r\n                        Hour(Now()) > 7 Or\r\n                        (Hour(Now()) = 7 And Minute(Now()) >= 15)\r\n                    ),\r\n                    Blank(),\r\n                    varLogTuyetDoi\r\n                ),\r\n                varLogTuyetDoi.'TRẠNG THÁI'.Value = \"CHECK-OUT\",\r\n                If(\r\n                    Date(Year(varLogTuyetDoi.'THỜI GIAN'), Month(varLogTuyetDoi.'THỜI GIAN'), Day(varLogTuyetDoi.'THỜI GIAN')) = Today(),\r\n                    varLogTuyetDoi,\r\n                    Blank()\r\n                ),\r\n                Blank()\r\n            )\r\n        )\r\n    )\r\n);\r\n\r\nSet(varTrangThaiHienTai, If(!IsBlank(varLogMoiNhat), varLogMoiNhat.'TRẠNG THÁI'.Value, \"CHECK-OUT\"));\r\n\r\nIf(\r\n    varLogMoiNhat.'TRẠNG THÁI'.Value = \"CHECK-IN\",\r\n    Set(varGioVao, varLogMoiNhat);\r\n    Set(varGioRa, Blank()),\r\n    Set(varGioRa, varLogMoiNhat);\r\n    If(\r\n        IsBlank(varGioRa),\r\n        Set(varGioVao, Blank()),\r\n        Set(varGioVao,\r\n            LookUp(\r\n                colMyLatestLogsHome,\r\n                'TRẠNG THÁI'.Value = \"CHECK-IN\" &&\r\n                'THỜI GIAN' <= varGioRa.'THỜI GIAN'\r\n            )\r\n        )\r\n    )\r\n);\r\n\r\n// B4: Tra cứu thông báo nổi mới nhất từ bộ nhớ vừa tải\r\nUpdateContext({\r\n    locNotiHienTai: First(\r\n        Filter(\r\n            colRecentNotificationsHome,\r\n            HienThiNoi.Value = \"Hiện\" &&\r\n            (\r\n                LoaiThongBao.Value = \"Hệ thống\" ||\r\n                NguoiNhan = _userRecord.MSNV.Value ||\r\n                NguoiNhan = \"ALL\" ||\r\n                (\",\" & _userRecord.MSNV.Value & \",\" in (\",\" & Substitute(Coalesce(NguoiNhan, \"\"), \" \", \"\") & \",\"))\r\n            ) &&\r\n            !(ID in colDaDocHistory.ID) &&\r\n            (IsBlank(ThoiGianHienThi) || ThoiGianHienThi <= Now()) &&\r\n            (IsBlank(ThoiGianHetHan) || ThoiGianHetHan >= Now())\r\n        )\r\n    )\r\n});\r\nIf(!IsBlank(locNotiHienTai), UpdateContext({ locShowPopupNoti: true }));\r\n\r\n// B5: Kiểm tra cảnh báo hoàn tất nghỉ việc 01.QT-MB.02\r\nWith(\r\n    { _donMoiNhat: locDonNghiViecMoiNhat },\r\n    If(\r\n        !IsBlank(_donMoiNhat) &&\r\n        _donMoiNhat.'TRẠNG THÁI'.Value = \"ĐÃ DUYỆT\" &&\r\n        _donMoiNhat.'TRẠNG THÁI'.Value <> \"TỪ CHỐI\" &&\r\n        _donMoiNhat.'TRẠNG THÁI'.Value <> \"ĐÃ HỦY\" &&\r\n        _donMoiNhat.'PHÊ DUYỆT CẤP 1'.Value <> \"TỪ CHỐI\" &&\r\n        _donMoiNhat.'PHÊ DUYỆT CẤP 2'.Value <> \"TỪ CHỐI\" &&\r\n        _donMoiNhat.'PHÊ DUYỆT CẤP 3'.Value <> \"TỪ CHỐI\" &&\r\n        _donMoiNhat.'PHÊ DUYỆT CẤP 4'.Value <> \"TỪ CHỐI\" &&\r\n        _donMoiNhat.'TRẠNG THÁI NGHỈ'.Value in [\r\n            \"Nghỉ theo đơn\",\r\n            \"Nghỉ trước thời hạn đơn\",\r\n            \"Bỏ việc/Bỏ ca ngày 5\"\r\n        ] &&\r\n        DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')) >= Today(),\r\n        With(\r\n            {\r\n                _ngayNghi: DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')),\r\n                _ngayBaoTruoc3Ngay: Switch(\r\n                    Weekday(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC'))),\r\n                    1, DateAdd(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')), -4, TimeUnit.Days),\r\n                    2, DateAdd(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')), -5, TimeUnit.Days),\r\n                    3, DateAdd(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')), -5, TimeUnit.Days),\r\n                    4, DateAdd(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')), -5, TimeUnit.Days),\r\n                    DateAdd(DateValue(Text(_donMoiNhat.'NGÀY NGHỈ VIỆC')), -3, TimeUnit.Days)\r\n                )\r\n            },\r\n            If(\r\n                Today() >= _ngayBaoTruoc3Ngay,\r\n                UpdateContext({ varDonNghiViecWarning: _donMoiNhat, varShowPopupWarningChiTiet: true }),\r\n                UpdateContext({ varDonNghiViecWarning: Blank(), varShowPopupWarningChiTiet: false })\r\n            )\r\n        ),\r\n        UpdateContext({ varDonNghiViecWarning: Blank(), varShowPopupWarningChiTiet: false })\r\n    )\r\n);\r\n\r\n// B6: Dựng băng chuyền Bài kiểm tra & Khảo sát từ bộ nhớ vừa tải\r\nClearCollect(colActiveTopicsHome, Distinct(colActiveQuestionsHome, CHUDE));\r\nClear(colHomeExamAlerts);\r\nCollect(\r\n    colHomeExamAlerts,\r\n    {\r\n        AlertId: \"NQLD_COMMIT\",\r\n        ChuDeCode: \"NQLD\",\r\n        Tag: \"NỘI QUY LAO ĐỘNG\",\r\n        TimeTag: \"03 Chương • 35 Điều\",\r\n        Title: \"Nội quy Lao động SeaZen (QĐ 334/2024)\",\r\n        Desc: \"Quy định về thời giờ làm việc, nghỉ phép, tác phong trật tự, an toàn lao động, bảo mật và 04 hình thức xử lý kỷ luật lao động.\",\r\n        StatusText: If(!IsBlank(varUserNqldSignedHome), \"● Đã đọc & cam kết\", \"● Chưa xác nhận đọc\"),\r\n        StatusColor: If(!IsBlank(varUserNqldSignedHome), RGBA(22, 101, 52, 1), RGBA(217, 119, 6, 1)),\r\n        ActionText: If(!IsBlank(varUserNqldSignedHome), \"Xem lại\", \"Đọc & Cam kết\"),\r\n        ScreenTarget: \"NOI_QUY_LAO_DONG\",\r\n        Priority: If(!IsBlank(varUserNqldSignedHome), 3, 1)\r\n    }\r\n);\r\nIf(\r\n    !IsEmpty(Filter(colActiveTopicsHome, Value = \"COC\")),\r\n    Collect(\r\n        colHomeExamAlerts,\r\n        {\r\n            AlertId: \"COC_COMMIT\",\r\n            ChuDeCode: \"COC\",\r\n            Tag: \"VĂN BẢN QUY CHẾ\",\r\n            TimeTag: \"Phụ lục 04\",\r\n            Title: \"1. Đọc & Ký Cam kết Tuân thủ COC\",\r\n            Desc: \"Nghiên cứu 5 chương quy tắc ứng xử, các lằn ranh đỏ (Red Lines) và thực hiện ký cam kết điện tử theo QĐ 382/2026/QĐ-SEAZEN.\",\r\n            StatusText: If(!IsBlank(varUserCocSignedHome), \"● Đã ký cam kết\", \"● Chưa ký cam kết\"),\r\n            StatusColor: If(!IsBlank(varUserCocSignedHome), RGBA(22, 101, 52, 1), RGBA(217, 119, 6, 1)),\r\n            ActionText: If(!IsBlank(varUserCocSignedHome), \"Xem lại\", \"Đọc & Ký ngay\"),\r\n            ScreenTarget: \"DOC_VA_KY\",\r\n            Priority: If(!IsBlank(varUserCocSignedHome), 3, 1)\r\n        }\r\n    )\r\n);\r\nForAll(\r\n    colActiveTopicsHome As _topic,\r\n    With(\r\n        {\r\n            topicCode: _topic.Value,\r\n            topicQuestions: Filter(colActiveQuestionsHome, CHUDE = _topic.Value),\r\n            userPassedAttempts: Filter(colUserExamHistoryHome, CHUDE = _topic.Value && KETQUA = \"ĐẠT\"),\r\n            userAllAttempts: Filter(colUserExamHistoryHome, CHUDE = _topic.Value)\r\n        },\r\n        With(\r\n            {\r\n                firstQ: First(topicQuestions),\r\n                qCount: CountRows(topicQuestions),\r\n                userBestRecord: First(\r\n                    Sort(\r\n                        If(!IsEmpty(userPassedAttempts), userPassedAttempts, userAllAttempts),\r\n                        DIEMSO,\r\n                        SortOrder.Descending\r\n                    )\r\n                ),\r\n                hasPassed: !IsEmpty(userPassedAttempts),\r\n                hasAttempted: !IsEmpty(userAllAttempts)\r\n            },\r\n            With(\r\n                {\r\n                    passScore: Coalesce(firstQ.DIEM_DAT, 7),\r\n                    durationMin: Coalesce(firstQ.THOI_GIAN_PHUT, 15),\r\n                    topicTitle: Coalesce(firstQ.TEN_CHU_DE, \"Bài Kiểm tra \" & topicCode),\r\n                    topicDesc: Coalesce(firstQ.MO_TA_CHU_DE, \"Trắc nghiệm nhận thức & tình huống chuyên môn theo quy chế.\")\r\n                },\r\n                Collect(\r\n                    colHomeExamAlerts,\r\n                    {\r\n                        AlertId: \"EXAM_\" & topicCode,\r\n                        ChuDeCode: topicCode,\r\n                        Tag: \"KHẢO SÁT HIỂU BIẾT (\" & topicCode & \")\",\r\n                        TimeTag: qCount & \" câu • \" & durationMin & \" phút\",\r\n                        Title: If(topicCode = \"COC\", \"2. \" & topicTitle, topicTitle),\r\n                        Desc: topicDesc,\r\n                        StatusText: If(\r\n                            hasPassed,\r\n                            \"● Đã đạt: \" & userBestRecord.DIEMSO & \"/\" & qCount & \" điểm\",\r\n                            If(hasAttempted, \"● Chưa đạt (\" & userBestRecord.DIEMSO & \"/\" & qCount & \") - Làm lại\", \"● Chưa làm bài\")\r\n                        ),\r\n                        StatusColor: If(\r\n                            hasPassed,\r\n                            RGBA(22, 101, 52, 1),\r\n                            If(hasAttempted, RGBA(225, 29, 72, 1), RGBA(217, 119, 6, 1))\r\n                        ),\r\n                        ActionText: If(hasPassed, \"Xem lại\", If(hasAttempted, \"Làm lại ngay\", \"Làm bài ngay\")),\r\n                        ScreenTarget: \"KIEM_TRA\",\r\n                        Priority: If(hasPassed, 3, If(hasAttempted, 2, 1))\r\n                    }\r\n                )\r\n            )\r\n        )\r\n    )\r\n);\r\nClearCollect(\r\n    colHomeExamAlertsSorted,\r\n    Sort(colHomeExamAlerts, Priority, SortOrder.Ascending)\r\n);\r\n\r\n// B7: Thống kê nhanh số ca cần xử lý cho thẻ Giám sát ca trực (chỉ chạy khi tài khoản có quyền hrm_realtime_monitor)\r\nWith(\r\n    {\r\n        _role: Trim(Coalesce(_userRecord.SecurityRole, \"\")),\r\n        _rolesText: Concat(_userRecord.AdminRoles, Value, \",\"),\r\n        _pp: Coalesce(_userRecord.PagePermissions, \"\"),\r\n        _ppKey: \"\"\"hrm_realtime_monitor\"\":\"\r\n    },\r\n    With(\r\n        {\r\n            _isSuper: _role in [\"Dev\", \"Dev App\", \"GiamDoc\", \"GĐ\", \"BGĐ\", \"BGD\", \"TGĐ\", \"PGĐ\", \"Admin\", \"Super Admin\", \"SuperAdmin\"] || \"Dev App\" in _rolesText,\r\n            _hasPP: !IsBlank(_pp) && (_ppKey in _pp),\r\n            _ppTail: If(!IsBlank(_pp) && (_ppKey in _pp), Mid(_pp, Find(_ppKey, _pp)), \"\")\r\n        },\r\n        With(\r\n            {\r\n                _ppSeg: If(_hasPP && (\"}\" in _ppTail), Left(_ppTail, Find(\"}\", _ppTail)), _ppTail)\r\n            },\r\n            With(\r\n                {\r\n                    _canMonView: _isSuper || If(\r\n                        _hasPP,\r\n                        (\"\"\"v\"\":1\" in _ppSeg || \"\"\"v\"\": 1\" in _ppSeg || \"\"\"v\"\":true\" in _ppSeg || \"\"\"v\"\": true\" in _ppSeg),\r\n                        _role in [\"QLKV\", \"TBP\", \"DoiTruong\", \"DoiPho\", \"CaTruong\", \"CHD\", \"CHĐ\"] || \"Xem lịch trực\" in _rolesText\r\n                    ),\r\n                    _monAllScope: _isSuper || If(\r\n                        _hasPP,\r\n                        (\"\"\"x\"\":1\" in _ppSeg || \"\"\"x\"\": 1\" in _ppSeg || \"\"\"x\"\":true\" in _ppSeg || \"\"\"x\"\": true\" in _ppSeg),\r\n                        \"Xem lịch trực toàn bộ\" in _rolesText\r\n                    ),\r\n                    _e0: Substitute(Lower(Trim(Coalesce(_userRecord.EmailCaNhan, If(IsBlank(_userRecord), EmailUser, \"\"), \"\"))), \"@seazen.com.vn\", \"@seazen.vn\")\r\n                },\r\n                If(\r\n                    !_canMonView,\r\n                    Set(varHomeMonTarget, \"\");\r\n                    Set(varHomeMonBrokenCount, 0),\r\n                    With(\r\n                        {\r\n                            _myEmail: If(\r\n                                IsBlank(_e0) || _e0 = \"no-email-blocked@invalid.seazen.local\" || !(\"@\" in _e0),\r\n                                \"\",\r\n                                If(\";\" in _e0, Trim(Left(_e0, Find(\";\", _e0) - 1)), \",\" in _e0, Trim(Left(_e0, Find(\",\", _e0) - 1)), _e0)\r\n                            ),\r\n                            _activeLocs: Filter(colDanhSachMucTieu_Appchamcong, 'Trạng thái hoạt động'.Value = \"Đang triển khai\")\r\n                        },\r\n                        With(\r\n                            {\r\n                                _myLocs: Sort(\r\n                                    If(\r\n                                        _monAllScope,\r\n                                        _activeLocs,\r\n                                        IsBlank(_myEmail),\r\n                                        Filter(_activeLocs, false),\r\n                                        \"Xem lịch trực khu vực\" in _rolesText || _role in [\"QLKV\", \"TBP\"],\r\n                                        Filter(\r\n                                            _activeLocs,\r\n                                            (\",\" & _myEmail & \",\") in (\",\" & Substitute(Substitute(Substitute(Substitute(Substitute(Lower(Trim(Coalesce('Email QLKV/Trưởng BP', \"\"))), \"@seazen.com.vn\", \"@seazen.vn\"), \";\", \",\"), Char(10), \",\"), Char(13), \",\"), \" \", \",\") & \",\") ||\r\n                                            (\",\" & _myEmail & \",\") in (\",\" & Substitute(Substitute(Substitute(Substitute(Substitute(Lower(Trim(Coalesce('Email CHD/Quản lí trực tiếp', \"\"))), \"@seazen.com.vn\", \"@seazen.vn\"), \";\", \",\"), Char(10), \",\"), Char(13), \",\"), \" \", \",\") & \",\")\r\n                                        ),\r\n                                        Filter(\r\n                                            _activeLocs,\r\n                                            (\",\" & _myEmail & \",\") in (\",\" & Substitute(Substitute(Substitute(Substitute(Substitute(Lower(Trim(Coalesce('Email CHD/Quản lí trực tiếp', \"\"))), \"@seazen.com.vn\", \"@seazen.vn\"), \";\", \",\"), Char(10), \",\"), Char(13), \",\"), \" \", \",\") & \",\")\r\n                                        )\r\n                                    ),\r\n                                    TenMucTieu,\r\n                                    SortOrder.Ascending\r\n                                )\r\n                            },\r\n                            With(\r\n                                {\r\n                                    _gpsTgt: First(colMucTieuTrongBanKinh).TenMucTieu\r\n                                },\r\n                                With(\r\n                                    {\r\n                                        _pickTgt: If(\r\n                                            CountRows(_myLocs) = 0,\r\n                                            \"\",\r\n                                            !IsBlank(varHomeMonTarget) && varHomeMonTarget in _myLocs.TenMucTieu,\r\n                                            varHomeMonTarget,\r\n                                            !IsBlank(_gpsTgt) && _gpsTgt in _myLocs.TenMucTieu,\r\n                                            _gpsTgt,\r\n                                            First(_myLocs).TenMucTieu\r\n                                        )\r\n                                    },\r\n                                    Set(varHomeMonTarget, _pickTgt);\r\n                                    If(\r\n                                        IsBlank(_pickTgt),\r\n                                        Set(varHomeMonBrokenCount, 0),\r\n                                        Concurrent(\r\n                                            IfError(\r\n                                                ClearCollect(\r\n                                                    colHomeMonShiftsRaw,\r\n                                                    Filter(\r\n                                                        'APP CHẤM CÔNG - PHÂN CA TRỰC',\r\n                                                        NgayPhanCa >= varHomePrevDay &&\r\n                                                        NgayPhanCa < varHomeNextDay &&\r\n                                                        MucTieu = _pickTgt\r\n                                                    )\r\n                                                ),\r\n                                                Blank()\r\n                                            ),\r\n                                            IfError(\r\n                                                ClearCollect(\r\n                                                    colHomeMonLogsRaw,\r\n                                                    Filter(\r\n                                                        'APP CHẤM CÔNG - LOG CHECKIN/CHECKOUT',\r\n                                                        'THỜI GIAN' >= varHomeLogFrom2d &&\r\n                                                        'MỤC TIÊU' = _pickTgt\r\n                                                    )\r\n                                                ),\r\n                                                Blank()\r\n                                            ),\r\n                                            IfError(\r\n                                                ClearCollect(\r\n                                                    colHomeMonTicketsRaw,\r\n                                                    Filter(\r\n                                                        'APP CHẤM CÔNG - GIẢI TRÌNH CHẤM CÔNG',\r\n                                                        NgayPhanCa >= varHomePrevDay &&\r\n                                                        NgayPhanCa < varHomeNextDay &&\r\n                                                        MucTieuPhanCa = _pickTgt\r\n                                                    )\r\n                                                ),\r\n                                                Blank()\r\n                                            )\r\n                                        );\r\n                                        ClearCollect(\r\n                                            colHomeMonValidShifts,\r\n                                            ForAll(\r\n                                                Filter(\r\n                                                    colHomeMonShiftsRaw,\r\n                                                    !IsBlank(Trim(Coalesce(MaNV, \"\"))) &&\r\n                                                    !(Upper(Trim(Coalesce(MaNV, \"\"))) in [\"CUTOFF\", \"CUT OFF\", \"OFF\"]) &&\r\n                                                    !(Upper(Trim(Coalesce(HoTen, \"\"))) in [\"CUTOFF\", \"CUT OFF\"]) &&\r\n                                                    !(Upper(Trim(Coalesce(CaLam, \"\"))) in [\"OFF\", \"CUTOFF\", \"CUT OFF\"]) &&\r\n                                                    !IsBlank(Trim(Coalesce(GioVao, \"\"))) &&\r\n                                                    !IsBlank(Trim(Coalesce(GioRa, \"\"))) &&\r\n                                                    \":\" in Coalesce(GioVao, \"\") &&\r\n                                                    \":\" in Coalesce(GioRa, \"\")\r\n                                                ) As _r,\r\n                                                With(\r\n                                                    {\r\n                                                        _shiftDay: Date(Year(_r.NgayPhanCa), Month(_r.NgayPhanCa), Day(_r.NgayPhanCa)),\r\n                                                        _ci: Find(\":\", _r.GioVao),\r\n                                                        _co: Find(\":\", _r.GioRa)\r\n                                                    },\r\n                                                    With(\r\n                                                        {\r\n                                                            _mIn: Value(Left(_r.GioVao, _ci - 1)) * 60 + Value(Mid(_r.GioVao, _ci + 1, 2)),\r\n                                                            _mOut: Value(Left(_r.GioRa, _co - 1)) * 60 + Value(Mid(_r.GioRa, _co + 1, 2))\r\n                                                        },\r\n                                                        With(\r\n                                                            {\r\n                                                                _endMinEff: If(_mOut <= _mIn, _mOut + 1440, _mOut)\r\n                                                            },\r\n                                                            {\r\n                                                                ID: _r.ID,\r\n                                                                MaNV: Text(_r.MaNV),\r\n                                                                StartDt: DateAdd(_shiftDay, _mIn, TimeUnit.Minutes),\r\n                                                                EndDt: DateAdd(_shiftDay, _endMinEff, TimeUnit.Minutes),\r\n                                                                Slot: If(\r\n                                                                    _shiftDay = DateAdd(Today(), -1, TimeUnit.Days),\r\n                                                                    If(_endMinEff >= 1440, \"PREV_NIGHT\", \"OLD\"),\r\n                                                                    If(_mIn >= 1020, \"TONIGHT\", \"TODAY_DAY\")\r\n                                                                )\r\n                                                            }\r\n                                                        )\r\n                                                    )\r\n                                                )\r\n                                            )\r\n                                        );\r\n                                        Set(\r\n                                            varHomeMonBrokenCount,\r\n                                            CountRows(\r\n                                                Filter(\r\n                                                    ForAll(\r\n                                                        Filter(\r\n                                                            colHomeMonValidShifts,\r\n                                                            Slot = \"TODAY_DAY\" || Slot = \"TONIGHT\" || (Slot = \"PREV_NIGHT\" && Hour(Now()) < 10)\r\n                                                        ) As _sh,\r\n                                                        With(\r\n                                                            {\r\n                                                                _prevConn: LookUp(colHomeMonValidShifts, ID <> _sh.ID && MaNV = _sh.MaNV && DateDiff(EndDt, _sh.StartDt, TimeUnit.Minutes) >= -5 && DateDiff(EndDt, _sh.StartDt, TimeUnit.Minutes) <= 30),\r\n                                                                _nextConn: LookUp(colHomeMonValidShifts, ID <> _sh.ID && MaNV = _sh.MaNV && DateDiff(_sh.EndDt, StartDt, TimeUnit.Minutes) >= -5 && DateDiff(_sh.EndDt, StartDt, TimeUnit.Minutes) <= 30)\r\n                                                            },\r\n                                                            With(\r\n                                                                {\r\n                                                                    _prevPrevConn: If(!IsBlank(_prevConn), LookUp(colHomeMonValidShifts, ID <> _prevConn.ID && MaNV = _sh.MaNV && DateDiff(EndDt, _prevConn.StartDt, TimeUnit.Minutes) >= -5 && DateDiff(EndDt, _prevConn.StartDt, TimeUnit.Minutes) <= 30), Blank()),\r\n                                                                    _hasPrev: !IsBlank(_prevConn),\r\n                                                                    _hasNext: !IsBlank(_nextConn)\r\n                                                                },\r\n                                                                With(\r\n                                                                    {\r\n                                                                        _chainStart: Coalesce(_prevPrevConn.StartDt, _prevConn.StartDt, _sh.StartDt)\r\n                                                                    },\r\n                                                                    With(\r\n                                                                        {\r\n                                                                            _chainInLog: If(_hasPrev, First(Sort(Filter(colHomeMonLogsRaw, 'SỐ HIỆU' = _sh.MaNV && 'TRẠNG THÁI'.Value = \"CHECK-IN\" && 'THỜI GIAN' >= DateAdd(_chainStart, -180, TimeUnit.Minutes) && 'THỜI GIAN' < DateAdd(_sh.StartDt, -90, TimeUnit.Minutes)), 'THỜI GIAN', SortOrder.Ascending)), Blank()),\r\n                                                                            _tk: LookUp(colHomeMonTicketsRaw, PhanCaID = _sh.ID)\r\n                                                                        },\r\n                                                                        With(\r\n                                                                            {\r\n                                                                                _chainBrokenOut: If(!IsBlank(_chainInLog), First(Sort(Filter(colHomeMonLogsRaw, 'SỐ HIỆU' = _sh.MaNV && 'TRẠNG THÁI'.Value = \"CHECK-OUT\" && 'THỜI GIAN' >= DateAdd(_chainInLog.'THỜI GIAN', 15, TimeUnit.Minutes) && 'THỜI GIAN' <= DateAdd(_sh.StartDt, 90, TimeUnit.Minutes)), 'THỜI GIAN', SortOrder.Descending)), Blank())\r\n                                                                            },\r\n                                                                            With(\r\n                                                                                {\r\n                                                                                    _directInLog: First(Sort(Filter(colHomeMonLogsRaw, 'SỐ HIỆU' = _sh.MaNV && 'TRẠNG THÁI'.Value = \"CHECK-IN\" && 'THỜI GIAN' >= DateAdd(_sh.StartDt, If(_hasPrev, -90, -180), TimeUnit.Minutes) && 'THỜI GIAN' <= DateAdd(_sh.EndDt, 60, TimeUnit.Minutes) && (IsBlank(_chainBrokenOut) || 'THỜI GIAN' >= DateAdd(_chainBrokenOut.'THỜI GIAN', -1, TimeUnit.Minutes))), 'THỜI GIAN', SortOrder.Ascending)),\r\n                                                                                    _canInheritPrev: _hasPrev && !IsBlank(_chainInLog) && IsBlank(_chainBrokenOut)\r\n                                                                                },\r\n                                                                                With(\r\n                                                                                    {\r\n                                                                                        _inLog: Coalesce(_directInLog, If(_canInheritPrev, _chainInLog, Blank())),\r\n                                                                                        _handoverReChecked: _hasPrev && !IsBlank(_directInLog) && !IsBlank(_chainInLog) && !IsBlank(_chainBrokenOut) && Abs(DateDiff(_sh.StartDt, _chainBrokenOut.'THỜI GIAN', TimeUnit.Minutes)) <= 90,\r\n                                                                                        _outLog: First(Sort(Filter(colHomeMonLogsRaw, 'SỐ HIỆU' = _sh.MaNV && 'TRẠNG THÁI'.Value = \"CHECK-OUT\" && 'THỜI GIAN' >= DateAdd(_sh.StartDt, 30, TimeUnit.Minutes) && (IsBlank(_directInLog) || 'THỜI GIAN' >= DateAdd(_directInLog.'THỜI GIAN', 15, TimeUnit.Minutes)) && 'THỜI GIAN' <= DateAdd(_sh.EndDt, If(_hasNext, 90, 240), TimeUnit.Minutes)), 'THỜI GIAN', SortOrder.Descending))\r\n                                                                                    },\r\n                                                                                    With(\r\n                                                                                        {\r\n                                                                                            _isValidMidOut: _hasNext && !IsBlank(_outLog) && (_outLog.'THỜI GIAN' >= DateAdd(_sh.EndDt, -15, TimeUnit.Minutes) || !IsEmpty(Filter(colHomeMonLogsRaw, 'SỐ HIỆU' = _sh.MaNV && 'TRẠNG THÁI'.Value = \"CHECK-IN\" && 'THỜI GIAN' >= DateAdd(_outLog.'THỜI GIAN', -1, TimeUnit.Minutes) && 'THỜI GIAN' <= DateAdd(_outLog.'THỜI GIAN', 90, TimeUnit.Minutes))))\r\n                                                                                        },\r\n                                                                                        With(\r\n                                                                                            {\r\n                                                                                                _inDiff: If(!IsBlank(_directInLog) && !_handoverReChecked, DateDiff(_sh.StartDt, _directInLog.'THỜI GIAN', TimeUnit.Minutes), Blank()),\r\n                                                                                                _outDiff: If(!IsBlank(_outLog) && !_isValidMidOut, DateDiff(_sh.EndDt, _outLog.'THỜI GIAN', TimeUnit.Minutes), Blank()),\r\n                                                                                                _resolved: !IsBlank(_tk) && (_tk.TrangThai.Value in [\"Chờ QLKV duyệt\", \"Chờ Server thực thi\", \"Đã duyệt - Công chuẩn\"] || \"[CHO_HET_CA]\" in Coalesce(_tk.NoiDungGiaiTrinh, \"\"))\r\n                                                                                            },\r\n                                                                                            {\r\n                                                                                                IsBroken: !_resolved && (\r\n                                                                                                    (IsBlank(_inLog) && Now() > DateAdd(_sh.StartDt, 15, TimeUnit.Minutes)) ||\r\n                                                                                                    (!_hasNext && !IsBlank(_inLog) && IsBlank(_outLog) && Now() > DateAdd(_sh.EndDt, 15, TimeUnit.Minutes)) ||\r\n                                                                                                    (!IsBlank(_inDiff) && (_inDiff > 15 || _inDiff < -60)) ||\r\n                                                                                                    (!IsBlank(_outDiff) && (_outDiff < -15 || _outDiff > 60))\r\n                                                                                                )\r\n                                                                                            }\r\n                                                                                        )\r\n                                                                                    )\r\n                                                                                )\r\n                                                                            )\r\n                                                                        )\r\n                                                                    )\r\n                                                                )\r\n                                                            )\r\n                                                        )\r\n                                                    ),\r\n                                                    IsBroken\r\n                                                )\r\n                                            )\r\n                                        )\r\n                                    )\r\n                                )\r\n                            )\r\n                        )\r\n                    )\r\n                )\r\n            )\r\n        )\r\n    )\r\n);"
     Children:
       - Rectangle5:
           Control: Rectangle@2.3.0
@@ -24,11 +24,9 @@ Screens:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
           Properties:
-            Fill: =RGBA(0, 0, 0, 0)
+            DropShadow: =DropShadow.None
             Height: =310
             Width: =Parent.Width
-            X: =0
-            Y: =0
           Children:
             - ContainerUserGreeting:
                 Control: GroupContainer@1.5.0
@@ -39,8 +37,6 @@ Screens:
                   RadiusBottomLeft: =28
                   RadiusBottomRight: =28
                   Width: =Parent.Width
-                  X: =0
-                  Y: =0
                 Children:
                   - Image3:
                       Control: Image@2.2.3
@@ -100,7 +96,6 @@ Screens:
                               "Sếp " & Upper(Last(Split(Trim(_userRecord.'HỌ VÀ TÊN'.Value), " ")).Value),
                               Upper(Last(Split(Trim(_userRecord.'HỌ VÀ TÊN'.Value), " ")).Value)
                           ) & " ✌️"
-                        VerticalAlign: =VerticalAlign.Middle
                         Width: =460
                         X: =102
                         Y: =34
@@ -402,22 +397,29 @@ Screens:
                           )
                         FocusedBorderColor: =ColorFade(Self.Fill, 75%)
                         Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
                         Height: =34
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverColor: =RGBA(255, 255, 255, 1)
                         HoverFill: =ColorFade(Self.Fill, -12%)
                         OnSelect: |-
                           =If(
-                              Coalesce(_userRecord.SecurityRole, _userRecord.SecurityRole) in [
+                              Coalesce(_userRecord.SecurityRole, "") in [
+                                  "Dev",
+                                  "Dev App",
+                                  "Admin",
+                                  "Super Admin",
+                                  "SuperAdmin",
                                   "BGĐ",
-                                  "CaTruong",
-                                  "DoiPho",
-                                  "DoiTruong",
+                                  "BGD",
                                   "GiamDoc",
+                                  "GĐ",
+                                  "TGĐ",
+                                  "PGĐ",
                                   "QLKV",
-                                  "VanPhong",
-                                  "TBP"
+                                  "TBP",
+                                  "DoiTruong",
+                                  "DoiPho",
+                                  "CaTruong"
                               ],
                               Set(varShowChamCongHo, true),
                               Navigate('Vaoca/Raca', ScreenTransition.Fade)
@@ -743,7 +745,7 @@ Screens:
               =If(
                   !IsBlank(EmailUser) &&
                   EmailUser <> "no-email-blocked@invalid.seazen.local" &&
-                  !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"]) &&
+                  !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"]) &&
                   !IsBlank(_userRecord.SecurityRole),
                   Navigate(DuyetPhieu_1, ScreenTransition.Cover),
                   If(
@@ -757,7 +759,7 @@ Screens:
               =If(
                   !IsBlank(EmailUser) &&
                   EmailUser <> "no-email-blocked@invalid.seazen.local" &&
-                  !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"]) &&
+                  !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"]) &&
                   !IsBlank(_userRecord.SecurityRole),
                   "DUYỆT PHIẾU",
                   "PHẢN ÁNH"
@@ -845,7 +847,7 @@ Screens:
               =If(
                   !IsBlank(EmailUser) &&
                   EmailUser <> "no-email-blocked@invalid.seazen.local" &&
-                  !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"]) &&
+                  !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"]) &&
                   !IsBlank(_userRecord.SecurityRole),
                   Icon.Document,
                   Icon.Mail
@@ -854,7 +856,7 @@ Screens:
               =If(
                   !IsBlank(EmailUser) &&
                   EmailUser <> "no-email-blocked@invalid.seazen.local" &&
-                  !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"]) &&
+                  !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"]) &&
                   !IsBlank(_userRecord.SecurityRole),
                   Navigate(DuyetPhieu_1, ScreenTransition.Cover),
                   If(
@@ -938,7 +940,7 @@ Screens:
               =If(
                   !IsBlank(EmailUser) &&
                   EmailUser <> "no-email-blocked@invalid.seazen.local" &&
-                  !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"]) &&
+                  !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"]) &&
                   !IsBlank(_userRecord.SecurityRole),
                   Navigate(DuyetPhieu_1, ScreenTransition.Cover),
                   If(
@@ -1069,7 +1071,7 @@ Screens:
                               DisabledFill: =RGBA(255, 255, 255, 1)
                               DisplayMode: =DisplayMode.View
                               Fill: =RGBA(255, 255, 255, 1)
-                              Height: =166
+                              Height: =162
                               HoverColor: =RGBA(15, 23, 42, 1)
                               HoverFill: =RGBA(255, 255, 255, 1)
                               PressedColor: =RGBA(15, 23, 42, 1)
@@ -1085,7 +1087,6 @@ Screens:
                             Properties:
                               BorderColor: =RGBA(0, 0, 0, 0)
                               Color: =RGBA(30, 41, 59, 1)
-                              Fill: =RGBA(0, 0, 0, 0)
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Bold
                               Height: =24
@@ -1094,7 +1095,6 @@ Screens:
                               Size: =10.5
                               Text: =Upper(ThisItem.Tag)
                               Width: =380
-                              X: =0
                               Y: =6
                         - LblAlert_TimeTag:
                             Control: Label@2.5.1
@@ -1162,7 +1162,6 @@ Screens:
                               Color: =RGBA(71, 85, 105, 1)
                               Font: =Font.'Segoe UI'
                               Height: =44
-                              LineHeight: =1.2
                               PaddingLeft: =10
                               PaddingRight: =10
                               Size: =10.5
@@ -1173,7 +1172,6 @@ Screens:
                         - BtnAlert_Status:
                             Control: Classic/Button@2.2.0
                             Properties:
-                              Align: =Align.Center
                               BorderColor: =RGBA(0, 0, 0, 0)
                               BorderThickness: =0
                               Color: |-
@@ -1202,12 +1200,7 @@ Screens:
                               HoverColor: =Self.Color
                               HoverFill: =Self.Fill
                               PaddingBottom: =6
-                              PressedColor: =Self.Color
                               PressedFill: =Self.Fill
-                              RadiusBottomLeft: =10
-                              RadiusBottomRight: =10
-                              RadiusTopLeft: =10
-                              RadiusTopRight: =10
                               Size: =10.5
                               Text: =Upper(Substitute(ThisItem.StatusText, "● ", ""))
                               Width: =285
@@ -1241,10 +1234,6 @@ Screens:
                               PressedBorderColor: =RGBA(9, 33, 98, 1)
                               PressedColor: =RGBA(255, 255, 255, 1)
                               PressedFill: =RGBA(15, 23, 42, 1)
-                              RadiusBottomLeft: =10
-                              RadiusBottomRight: =10
-                              RadiusTopLeft: =10
-                              RadiusTopRight: =10
                               Size: =11.5
                               Text: =ThisItem.ActionText
                               Width: =232
@@ -1254,7 +1243,7 @@ Screens:
                 Control: DataCard@1.0.2
                 Variant: BlankCard
                 Properties:
-                  Height: =972
+                  Height: =If(Button7_15.Visible, 972, 876) + If(Btn_GiamSatHomNay_Overlay.Visible, 96, 0)
                   Width: =626
                   X: =0
                   Y: =1
@@ -1400,15 +1389,23 @@ Screens:
                         HoverFill: =RGBA(56, 0, 209, 0.04)
                         OnSelect: |-
                           =If(
-                              Coalesce(_userRecord.SecurityRole, _userRecord.SecurityRole) in [
+                              Coalesce(_userRecord.SecurityRole, "") in [
+                                  "Dev",
+                                  "Dev App",
+                                  "Admin",
+                                  "Super Admin",
+                                  "SuperAdmin",
                                   "BGĐ",
-                                  "CaTruong",
-                                  "DoiPho",
-                                  "DoiTruong",
+                                  "BGD",
                                   "GiamDoc",
+                                  "GĐ",
+                                  "TGĐ",
+                                  "PGĐ",
                                   "QLKV",
-                                  "VanPhong",
-                                  "TBP"
+                                  "TBP",
+                                  "DoiTruong",
+                                  "DoiPho",
+                                  "CaTruong"
                               ],
                               Set(varShowChamCongHo, true),
                               Navigate('Vaoca/Raca', ScreenTransition.Fade)
@@ -1548,7 +1545,7 @@ Screens:
                         HoverFill: =RGBA(56, 0, 209, 0.04)
                         OnSelect: |-
                           =If(
-                              _userRecord.SecurityRole = "NhanVien",
+                              _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"],
                               Navigate(BangCongCaNhan, ScreenTransition.Fade),
                               Set(varShowBangCong, true)
                           )
@@ -1810,7 +1807,6 @@ Screens:
                       Group: ButtonDangky_1
                       Properties:
                         BorderColor: =RGBA(255, 255, 255, 1)
-                        BorderThickness: =2
                         Color: =RGBA(255, 255, 255, 1)
                         DisabledBorderColor: =RGBA(255, 255, 255, 1)
                         DisabledColor: =RGBA(255, 255, 255, 1)
@@ -1999,7 +1995,6 @@ Screens:
                       Group: Card_Home_GiaiTrinh
                       Properties:
                         BorderColor: =RGBA(255, 255, 255, 1)
-                        BorderThickness: =2
                         Color: =RGBA(255, 255, 255, 1)
                         DisabledBorderColor: =RGBA(255, 255, 255, 1)
                         DisabledColor: =RGBA(255, 255, 255, 1)
@@ -2029,58 +2024,98 @@ Screens:
                               {
                                   _startDate: DateAdd(Today(), -35, TimeUnit.Days),
                                   _myMsnv: Trim(Coalesce(_userRecord.MSNV.Value, _userRecord.MSNV_Backup, "")),
-                                  _myBiz: Lower(Trim(Coalesce(_userRecord.EmailCaNhan, EmailUser, ""))),
-                                  _myPower: Lower(Trim(Coalesce(_userRecord.TaiKhoanPower, User().Email, ""))),
-                                  _myLogin: Lower(Trim(User().Email)),
-                                  _isSuper: Trim(Coalesce(_userRecord.SecurityRole, "")) in ["Admin", "GĐ", "GiamDoc", "PGĐ", "TGĐ", "BGĐ"]
+                                  _myBizRaw: Substitute(Lower(Trim(Coalesce(_userRecord.EmailCaNhan, _userRecord.TaiKhoanPower, If(IsBlank(_userRecord), Coalesce(EmailUser, User().Email), ""), ""))), "@seazen.com.vn", "@seazen.vn"),
+                                  _isSuper: Trim(Coalesce(_userRecord.SecurityRole, "")) in ["Admin", "GĐ", "GiamDoc", "PGĐ", "TGĐ", "BGĐ"],
+                                  _isStaffOnly: Trim(Coalesce(_userRecord.SecurityRole, "")) in ["NhanVien", "NhanVienMTL", "Bảo vệ", ""]
                               },
-                              With(
-                                  {
-                                      _openGT: Filter(
-                                          'APP CHẤM CÔNG - GIẢI TRÌNH CHẤM CÔNG',
-                                          NgayPhanCa >= _startDate &&
-                                          (
-                                              TrangThai.Value = "Chờ CHĐ giải trình" ||
-                                              TrangThai.Value = "Chờ QLKV duyệt" ||
-                                              TrangThai.Value = "NV đang phản ánh" ||
-                                              TrangThai.Value = "Từ chối - Công không chuẩn"
-                                          )
-                                      ),
-                                      _chdRows: Filter(
-                                          UserLogin,
-                                          SecurityRole = "DoiTruong" || SecurityRole = "DoiPho" || SecurityRole = "TBP"
-                                      )
-                                  },
-                                  Text(
-                                      CountRows(
-                                          Filter(
-                                              _openGT,
-                                              (
-                                                  (
-                                                      (!IsBlank(_myBiz) && (";" & _myBiz & ";") in (";" & Substitute(Lower(Coalesce(EmailCHD, "")), " ", "") & ";")) ||
-                                                      (!IsBlank(_myPower) && (";" & _myPower & ";") in (";" & Substitute(Lower(Coalesce(EmailCHD, "")), " ", "") & ";")) ||
-                                                      (!IsBlank(_myLogin) && (";" & _myLogin & ";") in (";" & Substitute(Lower(Coalesce(EmailCHD, "")), " ", "") & ";"))
-                                                  ) &&
-                                                  (TrangThai.Value = "Chờ CHĐ giải trình" || TrangThai.Value = "NV đang phản ánh") &&
-                                                  (IsBlank(_myMsnv) || MSNV <> _myMsnv)
-                                              ) ||
-                                              (
-                                                  (
-                                                      _isSuper ||
-                                                      (!IsBlank(_myBiz) && (";" & _myBiz & ";") in (";" & Substitute(Lower(Coalesce(EmailQLKV, "")), " ", "") & ";")) ||
-                                                      (!IsBlank(_myPower) && (";" & _myPower & ";") in (";" & Substitute(Lower(Coalesce(EmailQLKV, "")), " ", "") & ";")) ||
-                                                      (!IsBlank(_myLogin) && (";" & _myLogin & ";") in (";" & Substitute(Lower(Coalesce(EmailQLKV, "")), " ", "") & ";"))
-                                                  ) &&
-                                                  (
-                                                      TrangThai.Value = "Chờ QLKV duyệt" ||
-                                                      TrangThai.Value = "NV đang phản ánh" ||
-                                                      (TrangThai.Value = "Chờ CHĐ giải trình" && (MSNV in _chdRows.MSNV_Backup))
-                                                  )
-                                              ) ||
-                                              (
-                                                  !IsBlank(_myMsnv) &&
+                              If(
+                                  _isStaffOnly,
+                                  If(
+                                      IsBlank(_myMsnv),
+                                      "0",
+                                      Text(
+                                          CountRows(
+                                              Filter(
+                                                  'APP CHẤM CÔNG - GIẢI TRÌNH CHẤM CÔNG',
                                                   MSNV = _myMsnv &&
+                                                  NgayPhanCa >= _startDate &&
                                                   TrangThai.Value = "Từ chối - Công không chuẩn"
+                                              )
+                                          )
+                                      )
+                                  ),
+                                  With(
+                                      {
+                                          _myBiz: If(_myBizRaw = "no-email-blocked@invalid.seazen.local", "", _myBizRaw),
+                                          _openGT: Filter(
+                                              'APP CHẤM CÔNG - GIẢI TRÌNH CHẤM CÔNG',
+                                              NgayPhanCa >= _startDate &&
+                                              (
+                                                  TrangThai.Value = "Chờ CHĐ giải trình" ||
+                                                  TrangThai.Value = "Chờ QLKV duyệt" ||
+                                                  TrangThai.Value = "NV đang phản ánh" ||
+                                                  TrangThai.Value = "Từ chối - Công không chuẩn"
+                                              )
+                                          )
+                                      },
+                                      With(
+                                          {
+                                              _needChdLookup: _isSuper || !IsEmpty(
+                                                  Filter(
+                                                      _openGT,
+                                                      !IsBlank(_myBiz) &&
+                                                      TrangThai.Value = "Chờ CHĐ giải trình" &&
+                                                      (";" & _myBiz & ";") in (";" & Substitute(Substitute(Substitute(Lower(Coalesce(EmailQLKV, "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";")
+                                                  )
+                                              )
+                                          },
+                                          With(
+                                              {
+                                                  _chdMsnvList: If(
+                                                      _needChdLookup,
+                                                      Filter(
+                                                          UserLogin,
+                                                          SecurityRole = "DoiTruong" || SecurityRole = "DoiPho" || SecurityRole = "CaTruong"
+                                                      ).MSNV_Backup,
+                                                      Table({MSNV_Backup: "__NONE__"})
+                                                  )
+                                              },
+                                              If(
+                                                  IsBlank(_myBiz) && IsBlank(_myMsnv) && !_isSuper,
+                                                  "0",
+                                                  Text(
+                                                      CountRows(
+                                                          Filter(
+                                                              _openGT,
+                                                              (
+                                                                  !IsBlank(_myBiz) &&
+                                                                  (";" & _myBiz & ";") in (";" & Substitute(Substitute(Substitute(Lower(Coalesce(EmailCHD, "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";") &&
+                                                                  (TrangThai.Value = "Chờ CHĐ giải trình" || TrangThai.Value = "NV đang phản ánh") &&
+                                                                  (IsBlank(_myMsnv) || MSNV <> _myMsnv)
+                                                              ) ||
+                                                              (
+                                                                  (
+                                                                      _isSuper ||
+                                                                      (
+                                                                          !IsBlank(_myBiz) &&
+                                                                          (IsBlank(_myMsnv) || MSNV <> _myMsnv) &&
+                                                                          (";" & _myBiz & ";") in (";" & Substitute(Substitute(Substitute(Lower(Coalesce(EmailQLKV, "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";")
+                                                                      )
+                                                                  ) &&
+                                                                  (
+                                                                      TrangThai.Value = "Chờ QLKV duyệt" ||
+                                                                      TrangThai.Value = "NV đang phản ánh" ||
+                                                                      (TrangThai.Value = "Chờ CHĐ giải trình" && _needChdLookup && (MSNV in _chdMsnvList.MSNV_Backup))
+                                                                  )
+                                                              ) ||
+                                                              (
+                                                                  !IsBlank(_myMsnv) &&
+                                                                  MSNV = _myMsnv &&
+                                                                  TrangThai.Value = "Từ chối - Công không chuẩn"
+                                                              )
+                                                          )
+                                                      )
+                                                  )
                                               )
                                           )
                                       )
@@ -2239,6 +2274,37 @@ Screens:
                         HoverBorderColor: =RGBA(56, 0, 209, 0.25)
                         HoverColor: =RGBA(31, 31, 31, 1)
                         HoverFill: =RGBA(56, 0, 209, 0.04)
+                        OnSelect: |-
+                          =With(
+                              {
+                                  _role: Trim(Coalesce(_userRecord.SecurityRole, "")),
+                                  _rolesText: Concat(_userRecord.AdminRoles, Value, ","),
+                                  _pp: Coalesce(_userRecord.PagePermissions, ""),
+                                  _ppKey: """hrm_shifts"":"
+                              },
+                              With(
+                                  {
+                                      _isSuper: _role in ["Dev", "Dev App", "GiamDoc", "GĐ", "BGĐ", "BGD", "TGĐ", "PGĐ", "Admin", "Super Admin", "SuperAdmin"] || "Dev App" in _rolesText,
+                                      _hasPP: !IsBlank(_pp) && (_ppKey in _pp),
+                                      _ppTail: If(!IsBlank(_pp) && (_ppKey in _pp), Mid(_pp, Find(_ppKey, _pp)), "")
+                                  },
+                                  With(
+                                      {
+                                          _ppSeg: If(_hasPP && ("}" in _ppTail), Left(_ppTail, Find("}", _ppTail)), _ppTail)
+                                      },
+                                      If(
+                                          _isSuper || If(
+                                              _hasPP,
+                                              ("""v"":1" in _ppSeg || """v"": 1" in _ppSeg || """v"":true" in _ppSeg || """v"": true" in _ppSeg),
+                                              _role in ["QLKV", "TBP", "DoiTruong", "DoiPho", "CaTruong"]
+                                          ),
+                                          Set(varPCFromTicket, Blank());
+                                          Navigate(PhanCaTruc, ScreenTransition.Cover),
+                                          Notify("Bạn chưa được cấp quyền truy cập Xếp ca nhân viên.", NotificationType.Warning, 3500)
+                                      )
+                                  )
+                              )
+                          )
                         PressedBorderColor: =RGBA(56, 0, 209, 0.45)
                         PressedColor: =RGBA(31, 31, 31, 1)
                         PressedFill: =RGBA(224, 224, 224, 0.45)
@@ -2267,6 +2333,187 @@ Screens:
                         Width: =542
                         X: =18
                         Y: =546
+                  - Btn_GiamSatHomNay_Bg:
+                      Control: Classic/Button@2.2.0
+                      Group: Card_GiamSatHomNay
+                      Properties:
+                        BorderColor: =If(Coalesce(varHomeMonBrokenCount, 0) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
+                        BorderThickness: =1
+                        Color: =RGBA(31, 31, 31, 1)
+                        DisabledBorderColor: =If(Coalesce(varHomeMonBrokenCount, 0) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =84
+                        HoverBorderColor: =If(Coalesce(varHomeMonBrokenCount, 0) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
+                        HoverFill: =RGBA(255, 255, 255, 1)
+                        PressedBorderColor: =If(Coalesce(varHomeMonBrokenCount, 0) > 0, RGBA(252, 165, 165, 1), RGBA(226, 232, 240, 1))
+                        PressedFill: =RGBA(255, 255, 255, 1)
+                        RadiusBottomLeft: =18
+                        RadiusBottomRight: =18
+                        RadiusTopLeft: =18
+                        RadiusTopRight: =18
+                        Text: =""
+                        Visible: =Btn_GiamSatHomNay_Overlay.Visible
+                        Width: =580
+                        X: =18
+                        Y: =584
+                  - Btn_GiamSatHomNay_IconBg:
+                      Control: Classic/Button@2.2.0
+                      Group: Card_GiamSatHomNay
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(9, 33, 98, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =56
+                        HoverFill: =RGBA(9, 33, 98, 1)
+                        PressedFill: =RGBA(9, 33, 98, 1)
+                        RadiusBottomLeft: =14
+                        RadiusBottomRight: =14
+                        RadiusTopLeft: =14
+                        RadiusTopRight: =14
+                        Text: =""
+                        Visible: =Btn_GiamSatHomNay_Overlay.Visible
+                        Width: =56
+                        X: =32
+                        Y: =Btn_GiamSatHomNay_Bg.Y + 14
+                  - Icon_GiamSatHomNay:
+                      Control: Classic/Icon@2.5.0
+                      Group: Card_GiamSatHomNay
+                      Properties:
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisplayMode: =DisplayMode.View
+                        Height: =32
+                        Icon: =Icon.View
+                        Visible: =Btn_GiamSatHomNay_Overlay.Visible
+                        Width: =32
+                        X: =44
+                        Y: =Btn_GiamSatHomNay_Bg.Y + 26
+                  - Lbl_GiamSatHomNay_Title:
+                      Control: Label@2.5.1
+                      Group: Card_GiamSatHomNay
+                      Properties:
+                        Color: =RGBA(9, 33, 98, 1)
+                        DisplayMode: =DisplayMode.View
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =28
+                        Size: =14
+                        Text: ="Giám sát ca trực"
+                        Visible: =Btn_GiamSatHomNay_Overlay.Visible
+                        Width: =420
+                        X: =104
+                        Y: =Btn_GiamSatHomNay_Bg.Y + 14
+                  - Lbl_GiamSatHomNay_Sub:
+                      Control: Label@2.5.1
+                      Group: Card_GiamSatHomNay
+                      Properties:
+                        Color: =If(Coalesce(varHomeMonBrokenCount, 0) > 0, RGBA(185, 28, 28, 1), RGBA(100, 116, 139, 1))
+                        DisplayMode: =DisplayMode.View
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =If(Coalesce(varHomeMonBrokenCount, 0) > 0, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =28
+                        Size: =12
+                        Text: |-
+                          =If(
+                              Coalesce(varHomeMonBrokenCount, 0) > 0,
+                              "Có " & varHomeMonBrokenCount & " ca cần xử lý" & If(!IsBlank(varHomeMonTarget), " · " & varHomeMonTarget, ""),
+                              If(!IsBlank(varHomeMonTarget), varHomeMonTarget & " · Ổn định (0 ca cần xử lý)", "Đối chiếu lịch xếp và công thực (Ca ngày & Ca đêm)")
+                          )
+                        Visible: =Btn_GiamSatHomNay_Overlay.Visible
+                        Width: =434
+                        X: =104
+                        Y: =Btn_GiamSatHomNay_Bg.Y + 42
+                  - Btn_GiamSatHomNay_Badge:
+                      Control: Classic/Button@2.2.0
+                      Group: Card_GiamSatHomNay
+                      Properties:
+                        BorderColor: =RGBA(255, 255, 255, 1)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(255, 255, 255, 1)
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        DisabledFill: =RGBA(220, 38, 38, 1)
+                        DisplayMode: =DisplayMode.View
+                        Fill: =RGBA(220, 38, 38, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =32
+                        HoverBorderColor: =RGBA(255, 255, 255, 1)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(220, 38, 38, 1)
+                        PaddingBottom: =2
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =2
+                        PressedBorderColor: =RGBA(255, 255, 255, 1)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(220, 38, 38, 1)
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Size: =12
+                        Text: =Text(Coalesce(varHomeMonBrokenCount, 0))
+                        Visible: =Btn_GiamSatHomNay_Overlay.Visible && Coalesce(varHomeMonBrokenCount, 0) > 0
+                        Width: =If(Coalesce(varHomeMonBrokenCount, 0) > 99, 46, If(Coalesce(varHomeMonBrokenCount, 0) > 9, 38, 32))
+                        X: =584 - Self.Width
+                        Y: =Btn_GiamSatHomNay_Bg.Y + 26
+                  - Btn_GiamSatHomNay_Overlay:
+                      Control: Classic/Button@2.2.0
+                      Group: Card_GiamSatHomNay
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(31, 31, 31, 1)
+                        Fill: =RGBA(0, 0, 0, 0)
+                        Font: =Font.'Segoe UI'
+                        Height: =84
+                        HoverBorderColor: =RGBA(56, 0, 209, 0.25)
+                        HoverColor: =RGBA(31, 31, 31, 1)
+                        HoverFill: =RGBA(56, 0, 209, 0.04)
+                        OnSelect: |-
+                          =If(
+                              Self.Visible,
+                              Navigate(GiamSatCaTruc, ScreenTransition.Cover),
+                              Notify("Bạn chưa được cấp quyền truy cập Giám sát ca trực.", NotificationType.Warning, 3500)
+                          )
+                        PressedBorderColor: =RGBA(56, 0, 209, 0.45)
+                        PressedColor: =RGBA(31, 31, 31, 1)
+                        PressedFill: =RGBA(224, 224, 224, 0.45)
+                        RadiusBottomLeft: =18
+                        RadiusBottomRight: =18
+                        RadiusTopLeft: =18
+                        RadiusTopRight: =18
+                        Text: =""
+                        Visible: |-
+                          =With(
+                              {
+                                  _role: Trim(Coalesce(_userRecord.SecurityRole, "")),
+                                  _rolesText: Concat(_userRecord.AdminRoles, Value, ","),
+                                  _pp: Coalesce(_userRecord.PagePermissions, ""),
+                                  _ppKey: """hrm_realtime_monitor"":"
+                              },
+                              With(
+                                  {
+                                      _isSuper: _role in ["Dev", "Dev App", "GiamDoc", "GĐ", "BGĐ", "BGD", "TGĐ", "PGĐ", "Admin", "Super Admin", "SuperAdmin"] || "Dev App" in _rolesText,
+                                      _hasPP: !IsBlank(_pp) && (_ppKey in _pp),
+                                      _ppTail: If(!IsBlank(_pp) && (_ppKey in _pp), Mid(_pp, Find(_ppKey, _pp)), "")
+                                  },
+                                  With(
+                                      {
+                                          _ppSeg: If(_hasPP && ("}" in _ppTail), Left(_ppTail, Find("}", _ppTail)), _ppTail)
+                                      },
+                                      _isSuper || If(
+                                          _hasPP,
+                                          ("""v"":1" in _ppSeg || """v"": 1" in _ppSeg || """v"":true" in _ppSeg || """v"": true" in _ppSeg),
+                                          _role in ["QLKV", "TBP", "DoiTruong", "DoiPho", "CaTruong", "CHD", "CHĐ"] || "Xem lịch trực" in _rolesText
+                                      )
+                                  )
+                              )
+                          )
+                        Width: =580
+                        X: =18
+                        Y: =584
                   - Button_COC_Bg:
                       Control: Classic/Button@2.2.0
                       Group: ButtonCOC
@@ -2293,7 +2540,7 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =584
+                        Y: =584 + If(Btn_GiamSatHomNay_Overlay.Visible, 96, 0)
                   - Button_COC_IconBg:
                       Control: Classic/Button@2.2.0
                       Group: ButtonCOC
@@ -2317,7 +2564,7 @@ Screens:
                         Text: =""
                         Width: =56
                         X: =32
-                        Y: =598
+                        Y: =Button_COC_Bg.Y + 14
                   - Icon_COC:
                       Control: Classic/Icon@2.5.0
                       Group: ButtonCOC
@@ -2337,7 +2584,7 @@ Screens:
                         PressedFill: =RGBA(0, 0, 0, 0)
                         Width: =32
                         X: =44
-                        Y: =610
+                        Y: =Button_COC_Bg.Y + 26
                   - Label_COC_Title:
                       Control: Label@2.5.1
                       Group: ButtonCOC
@@ -2356,7 +2603,7 @@ Screens:
                         Text: ="Quy tắc & Đào tạo"
                         Width: =440
                         X: =104
-                        Y: =598
+                        Y: =Button_COC_Bg.Y + 14
                   - Label_COC_Subtitle:
                       Control: Label@2.5.1
                       Group: ButtonCOC
@@ -2374,13 +2621,12 @@ Screens:
                         Text: =If(Value(Button_COC_Badge.Text) > 0, "Còn " & Button_COC_Badge.Text & " mục quy chế / bài kiểm tra chưa hoàn thành", "Đã hoàn thành cam kết COC & khảo sát")
                         Width: =434
                         X: =104
-                        Y: =626
+                        Y: =Button_COC_Bg.Y + 42
                   - Button_COC_Badge:
                       Control: Classic/Button@2.2.0
                       Group: ButtonCOC
                       Properties:
                         BorderColor: =RGBA(255, 255, 255, 1)
-                        BorderThickness: =2
                         Color: =RGBA(255, 255, 255, 1)
                         DisabledBorderColor: =RGBA(255, 255, 255, 1)
                         DisabledColor: =RGBA(255, 255, 255, 1)
@@ -2406,59 +2652,15 @@ Screens:
                         RadiusTopRight: =16
                         Size: =12
                         Text: |-
-                          =With(
-                              {
-                                  _msnv: Trim(Coalesce(_userRecord.MSNV.Value, _userRecord.MSNV_Backup, ""))
-                              },
-                              If(
-                                  IsBlank(_msnv),
-                                  "0",
-                                  With(
-                                      {
-                                          _nqldDone: !IsBlank(
-                                              LookUp(
-                                                  'APP CHẤM CÔNG - NỘI QUY LAO ĐỘNG',
-                                                  MANHANVIEN = _msnv && PHIENBAN = "SZ-HR-NQLD-2024"
-                                              )
-                                          ),
-                                          _cocDone: !IsBlank(
-                                              LookUp(
-                                                  'APP CHẤM CÔNG - CAM KẾT TUÂN THỦ COC',
-                                                  ('MÃ NV' = _msnv || MANHANVIEN = _msnv) &&
-                                                  ('PHIÊN BẢN COC' = "SZ-GOV-COC-01" || PHIENBAN = "SZ-GOV-COC-01")
-                                              )
-                                          ),
-                                          _activeQ: Filter(
-                                              'APP CHẤM CÔNG - NGAN HANG CAU HOI',
-                                              TRANG_THAI.Value = "Hiện"
-                                          ),
-                                          _passedExam: Filter(
-                                              'APP CHẤM CÔNG - KET QUA KIEM TRA',
-                                              MANHANVIEN = _msnv && KETQUA = "ĐẠT"
-                                          )
-                                      },
-                                      With(
-                                          {
-                                              _activeTopics: Distinct(_activeQ, CHUDE)
-                                          },
-                                          Text(
-                                              If(!_nqldDone, 1, 0) +
-                                              If(!IsEmpty(Filter(_activeTopics, Value = "COC")) && !_cocDone, 1, 0) +
-                                              CountRows(
-                                                  Filter(
-                                                      _activeTopics,
-                                                      !IsBlank(Value) && !(Value in _passedExam.CHUDE)
-                                                  )
-                                              )
-                                          )
-                                      )
-                                  )
-                              )
+                          =If(
+                              IsBlank(Trim(Coalesce(_userRecord.MSNV.Value, _userRecord.MSNV_Backup, ""))),
+                              "0",
+                              Text(CountRows(Filter(colHomeExamAlertsSorted, Priority < 3)))
                           )
                         Visible: =Value(Self.Text) > 0
                         Width: =If(Value(Self.Text) > 99, 46, If(Value(Self.Text) > 9, 38, 32))
                         X: =582 - Self.Width
-                        Y: =610
+                        Y: =Button_COC_Bg.Y + 26
                   - Button_COC_Overlay:
                       Control: Classic/Button@2.2.0
                       Group: ButtonCOC
@@ -2484,7 +2686,7 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =584
+                        Y: =Button_COC_Bg.Y
                   - Button7_8:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh
@@ -2511,7 +2713,7 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =680
+                        Y: =680 + If(Btn_GiamSatHomNay_Overlay.Visible, 96, 0)
                   - Button8_4:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh
@@ -2535,7 +2737,7 @@ Screens:
                         Text: =""
                         Width: =56
                         X: =32
-                        Y: =694
+                        Y: =Button7_8.Y + 14
                   - Icon7_1:
                       Control: Classic/Icon@2.5.0
                       Group: ButtonPhanAnh
@@ -2555,7 +2757,7 @@ Screens:
                         PressedFill: =RGBA(0, 0, 0, 0)
                         Width: =32
                         X: =44
-                        Y: =706
+                        Y: =Button7_8.Y + 26
                   - Label17_4:
                       Control: Label@2.5.1
                       Group: ButtonPhanAnh
@@ -2574,7 +2776,7 @@ Screens:
                         Text: ="Phản ánh / Phản hồi"
                         Width: =440
                         X: =104
-                        Y: =694
+                        Y: =Button7_8.Y + 14
                   - Label18_4:
                       Control: Label@2.5.1
                       Group: ButtonPhanAnh
@@ -2623,8 +2825,8 @@ Screens:
                                           },
                                           With(
                                               {
-                                                  _recentReplied: CountRows(Filter(_myPA, TrangThai.Value = "Approve" && Modified >= _cutoff)),
-                                                  _myPending: CountRows(Filter(_myPA, TrangThai.Value = "Pending" || TrangThai.Value = "Chờ xử lý"))
+                                                  _recentReplied: CountRows(Filter(_myPA, TrangThai.Value in ["Approve", "Đang hỗ trợ"] && Modified >= _cutoff)),
+                                                  _myPending: CountRows(Filter(_myPA, TrangThai.Value in ["Pending", "Chờ xử lý", "Đang hỗ trợ"]))
                                               },
                                               If(
                                                   _recentReplied > 0,
@@ -2642,13 +2844,12 @@ Screens:
                           )
                         Width: =434
                         X: =104
-                        Y: =722
+                        Y: =Button7_8.Y + 42
                   - Btn_PhanAnh_Badge:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh
                       Properties:
                         BorderColor: =RGBA(255, 255, 255, 1)
-                        BorderThickness: =2
                         Color: =RGBA(255, 255, 255, 1)
                         DisabledBorderColor: =RGBA(255, 255, 255, 1)
                         DisabledColor: =RGBA(255, 255, 255, 1)
@@ -2680,7 +2881,7 @@ Screens:
                                   {
                                       _pendingRows: Filter(
                                           'APP CHẤM CÔNG - PHẢN ÁNH',
-                                          TrangThai.Value = "Pending"
+                                          TrangThai.Value = "Pending" || TrangThai.Value = "Chờ xử lý" || TrangThai.Value = "Đang hỗ trợ"
                                       )
                                   },
                                   Text(CountRows(_pendingRows))
@@ -2690,7 +2891,7 @@ Screens:
                         Visible: ="Bộ phận hỗ trợ" in _userRecord.AdminRoles.Value && Value(Self.Text) > 0
                         Width: =If(Value(Self.Text) > 99, 46, If(Value(Self.Text) > 9, 38, 32))
                         X: =582 - Self.Width
-                        Y: =706
+                        Y: =Button7_8.Y + 26
                   - Button7_9:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh
@@ -2721,7 +2922,7 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =680
+                        Y: =Button7_8.Y
                   - Button_UngVien_Bg:
                       Control: Classic/Button@2.2.0
                       Group: ButtonUngVien
@@ -2748,7 +2949,7 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =776
+                        Y: =776 + If(Btn_GiamSatHomNay_Overlay.Visible, 96, 0)
                   - Button_UngVien_IconBg:
                       Control: Classic/Button@2.2.0
                       Group: ButtonUngVien
@@ -2772,7 +2973,7 @@ Screens:
                         Text: =""
                         Width: =56
                         X: =32
-                        Y: =790
+                        Y: =Button_UngVien_Bg.Y + 14
                   - Icon_UngVien:
                       Control: Classic/Icon@2.5.0
                       Group: ButtonUngVien
@@ -2792,7 +2993,7 @@ Screens:
                         PressedFill: =RGBA(0, 0, 0, 0)
                         Width: =32
                         X: =44
-                        Y: =802
+                        Y: =Button_UngVien_Bg.Y + 26
                   - Label_UngVien_Title:
                       Control: Label@2.5.1
                       Group: ButtonUngVien
@@ -2811,7 +3012,7 @@ Screens:
                         Text: ="Giới thiệu ứng viên"
                         Width: =440
                         X: =104
-                        Y: =790
+                        Y: =Button_UngVien_Bg.Y + 14
                   - Label_UngVien_Subtitle:
                       Control: Label@2.5.1
                       Group: ButtonUngVien
@@ -2829,13 +3030,12 @@ Screens:
                         Text: =If(Value(Btn_UngVien_Badge.Text) > 0, "Có " & Btn_UngVien_Badge.Text & " ứng viên đổi trạng thái trong 3 ngày", "Đăng ký hồ sơ ứng viên mới")
                         Width: =434
                         X: =104
-                        Y: =818
+                        Y: =Button_UngVien_Bg.Y + 42
                   - Btn_UngVien_Badge:
                       Control: Classic/Button@2.2.0
                       Group: ButtonUngVien
                       Properties:
                         BorderColor: =RGBA(255, 255, 255, 1)
-                        BorderThickness: =2
                         Color: =RGBA(255, 255, 255, 1)
                         DisabledBorderColor: =RGBA(255, 255, 255, 1)
                         DisabledColor: =RGBA(255, 255, 255, 1)
@@ -2894,7 +3094,7 @@ Screens:
                         Visible: =Value(Self.Text) > 0
                         Width: =If(Value(Self.Text) > 99, 46, If(Value(Self.Text) > 9, 38, 32))
                         X: =582 - Self.Width
-                        Y: =802
+                        Y: =Button_UngVien_Bg.Y + 26
                   - Button_UngVien_Overlay:
                       Control: Classic/Button@2.2.0
                       Group: ButtonUngVien
@@ -2920,7 +3120,7 @@ Screens:
                         Text: =""
                         Width: =580
                         X: =18
-                        Y: =776
+                        Y: =Button_UngVien_Bg.Y
                   - Button7_14:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh_1
@@ -2945,9 +3145,10 @@ Screens:
                         RadiusTopLeft: =18
                         RadiusTopRight: =18
                         Text: =""
+                        Visible: =Button7_15.Visible
                         Width: =580
                         X: =18
-                        Y: =872
+                        Y: =872 + If(Btn_GiamSatHomNay_Overlay.Visible, 96, 0)
                   - Button8_7:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh_1
@@ -2969,9 +3170,10 @@ Screens:
                         RadiusTopLeft: =14
                         RadiusTopRight: =14
                         Text: =""
+                        Visible: =Button7_15.Visible
                         Width: =56
                         X: =32
-                        Y: =886
+                        Y: =Button7_14.Y + 14
                   - Icon7_3:
                       Control: Classic/Icon@2.5.0
                       Group: ButtonPhanAnh_1
@@ -2989,9 +3191,10 @@ Screens:
                         Icon: =Icon.ForkKnife
                         PressedBorderColor: =RGBA(0, 0, 0, 0)
                         PressedFill: =RGBA(0, 0, 0, 0)
+                        Visible: =Button7_15.Visible
                         Width: =32
                         X: =44
-                        Y: =898
+                        Y: =Button7_14.Y + 26
                   - Label17_7:
                       Control: Label@2.5.1
                       Group: ButtonPhanAnh_1
@@ -3008,9 +3211,10 @@ Screens:
                         Height: =28
                         Size: =14
                         Text: ="Cơm trưa văn phòng"
+                        Visible: =Button7_15.Visible
                         Width: =440
                         X: =104
-                        Y: =886
+                        Y: =Button7_14.Y + 14
                   - Label18_7:
                       Control: Label@2.5.1
                       Group: ButtonPhanAnh_1
@@ -3026,15 +3230,15 @@ Screens:
                         Height: =28
                         Size: =12
                         Text: =If(Value(Btn_ComTrua_Badge.Text) > 0, "Chưa đăng ký cơm ngày mai (" & Text(DateAdd(Today(), 1, TimeUnit.Days), "dd/mm") & ")", "Đăng ký ăn trưa tại văn phòng")
+                        Visible: =Button7_15.Visible
                         Width: =434
                         X: =104
-                        Y: =914
+                        Y: =Button7_14.Y + 42
                   - Btn_ComTrua_Badge:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh_1
                       Properties:
                         BorderColor: =RGBA(255, 255, 255, 1)
-                        BorderThickness: =2
                         Color: =RGBA(255, 255, 255, 1)
                         DisabledBorderColor: =RGBA(255, 255, 255, 1)
                         DisabledColor: =RGBA(255, 255, 255, 1)
@@ -3077,7 +3281,7 @@ Screens:
                                           )
                                   },
                                   If(
-                                      IsBlank(_msnv) || !_isValidLunchDay,
+                                      !Button7_15.Visible || IsBlank(_msnv) || !_isValidLunchDay,
                                       "0",
                                       With(
                                           {
@@ -3102,10 +3306,10 @@ Screens:
                                   )
                               )
                           )
-                        Visible: =Value(Self.Text) > 0
+                        Visible: =Button7_15.Visible && Value(Self.Text) > 0
                         Width: =If(Value(Self.Text) > 99, 46, If(Value(Self.Text) > 9, 38, 32))
                         X: =582 - Self.Width
-                        Y: =898
+                        Y: =Button7_14.Y + 26
                   - Button7_15:
                       Control: Classic/Button@2.2.0
                       Group: ButtonPhanAnh_1
@@ -3129,9 +3333,22 @@ Screens:
                         RadiusTopLeft: =18
                         RadiusTopRight: =18
                         Text: =""
+                        Visible: |-
+                          =IsBlank(_userRecord) ||
+                          "VAN PHONG" in Upper(Text(_userRecord.'KHU VỰC'.Value)) ||
+                          "VĂN PHÒNG" in Upper(Text(_userRecord.'KHU VỰC'.Value)) ||
+                          _userRecord.SecurityRole = "VanPhong" ||
+                          !IsEmpty(
+                              Filter(
+                                  colMucTieuTrongBanKinh,
+                                  "VAN PHONG" in Upper(KhuVuc) || "VĂN PHÒNG" in Upper(KhuVuc)
+                              )
+                          ) ||
+                          "VAN PHONG" in Upper(DropdownmMucTieuChamCong.Selected.TenMucTieu) ||
+                          "VĂN PHÒNG" in Upper(DropdownmMucTieuChamCong.Selected.TenMucTieu)
                         Width: =580
                         X: =18
-                        Y: =872
+                        Y: =Button7_14.Y
       - BarWarning_NghiViec:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
@@ -3241,22 +3458,28 @@ Screens:
             Text: |-
               =If(
                   IsBlank(EmailUser) ||
-                  EmailUser = "no-email-blocked@invalid.seazen.local" ||
-                  _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"] ||
+                  Lower(Trim(EmailUser)) = "no-email-blocked@invalid.seazen.local" ||
+                  _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"] ||
                   IsBlank(_userRecord.SecurityRole),
                   0,
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ NGHỈ PHÉP/NGHỈ OFF', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÍ NGHỈ VIỆC', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ TĂNG CA', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ CÔNG TÁC', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ VÀO TRỄ/RA SỚM', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG', 'THỜI GIAN' >= DateAdd(Today(), -30, TimeUnit.Days)), 'TRẠNG THÁI DUYỆT'.Value = "CHỜ DUYỆT" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỀU CHUYỂN', TrangThai.Value = "CHỜ DUYỆT"), EmailUser in NguoiDuyetTiepTheo))
+                  With(
+                      {
+                          _meToken: ";" & Substitute(Lower(Trim(Coalesce(EmailUser, ""))), "@seazen.com.vn", "@seazen.vn") & ";",
+                          _d30: DateAdd(Today(), -30, TimeUnit.Days)
+                      },
+                      CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ NGHỈ PHÉP/NGHỈ OFF', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), _meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT TIẾP THEO', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";"))) +
+                      CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÍ NGHỈ VIỆC', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), _meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT TIẾP THEO', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";"))) +
+                      CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ TĂNG CA', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), _meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT TIẾP THEO', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";"))) +
+                      CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ CÔNG TÁC', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), _meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT TIẾP THEO', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";"))) +
+                      CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ VÀO TRỄ/RA SỚM', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), _meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT TIẾP THEO', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";"))) +
+                      CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG', 'TRẠNG THÁI DUYỆT'.Value = "CHỜ DUYỆT" && 'THỜI GIAN' >= _d30), _meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce('NGƯỜI DUYỆT TIẾP THEO', "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";"))) +
+                      CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỀU CHUYỂN', TrangThai.Value = "CHỜ DUYỆT"), _meToken in (";" & Substitute(Substitute(Substitute(Lower(Coalesce(NguoiDuyetTiepTheo, "")), " ", ""), ",", ";"), "@seazen.com.vn", "@seazen.vn") & ";")))
+                  )
               )
             Visible: |-
               =!IsBlank(EmailUser) &&
               EmailUser <> "no-email-blocked@invalid.seazen.local" &&
-              !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"]) &&
+              !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"]) &&
               !IsBlank(_userRecord.SecurityRole) &&
               Value(Self.Text) > 0
             Width: =35
@@ -3295,7 +3518,9 @@ Screens:
                       colRecentNotificationsHome,
                       (
                           LoaiThongBao.Value = "Hệ thống" Or
-                          _userRecord.MSNV.Value in NguoiNhan
+                          NguoiNhan = _userRecord.MSNV.Value Or
+                          NguoiNhan = "ALL" Or
+                          ("," & _userRecord.MSNV.Value & "," in ("," & Substitute(Coalesce(NguoiNhan, ""), " ", "") & ","))
                       ),
                       !(ID in colDaDocHistory.ID),
                       IsBlank(ThoiGianHienThi) Or ThoiGianHienThi <= Now(),
@@ -4138,7 +4363,7 @@ Screens:
                               DisabledFill: =RGBA(244, 244, 244, 0.7)
                               DisplayMode: |-
                                 =If(
-                                    _userRecord.SecurityRole = "NhanVien" Or _userRecord.SecurityRole = "NhanVienMTL",
+                                    _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"],
                                     DisplayMode.Disabled,
                                     DisplayMode.Edit
                                 )
@@ -4169,7 +4394,7 @@ Screens:
                               DisabledFill: =RGBA(244, 244, 244, 0.7)
                               DisplayMode: |-
                                 =If(
-                                    _userRecord.SecurityRole = "NhanVien" Or _userRecord.SecurityRole = "NhanVienMTL",
+                                    _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"],
                                     DisplayMode.Disabled,
                                     DisplayMode.Edit
                                 )
@@ -4200,7 +4425,7 @@ Screens:
                               DisabledFill: =RGBA(244, 244, 244, 0.7)
                               DisplayMode: |-
                                 =If(
-                                    _userRecord.SecurityRole = "NhanVien" Or _userRecord.SecurityRole = "NhanVienMTL",
+                                    _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"],
                                     DisplayMode.Disabled,
                                     DisplayMode.Edit
                                 )
@@ -4231,7 +4456,7 @@ Screens:
                               DisabledFill: =RGBA(244, 244, 244, 0.7)
                               DisplayMode: |-
                                 =If(
-                                    _userRecord.SecurityRole = "NhanVien" Or _userRecord.SecurityRole = "NhanVienMTL",
+                                    _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"],
                                     DisplayMode.Disabled,
                                     DisplayMode.Edit
                                 )
@@ -4262,7 +4487,7 @@ Screens:
                               DisabledFill: =RGBA(244, 244, 244, 0.7)
                               DisplayMode: |-
                                 =If(
-                                    _userRecord.SecurityRole = "NhanVien" Or _userRecord.SecurityRole = "NhanVienMTL",
+                                    _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"],
                                     DisplayMode.Disabled,
                                     DisplayMode.Edit
                                 )
@@ -4357,7 +4582,7 @@ Screens:
                               DisabledFill: =RGBA(244, 244, 244, 0.7)
                               DisplayMode: |-
                                 =If(
-                                    _userRecord.SecurityRole = "NhanVien" Or _userRecord.SecurityRole = "NhanVienMTL",
+                                    _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL", "Bảo vệ"],
                                     DisplayMode.Disabled,
                                     DisplayMode.Edit
                                 )
@@ -4379,7 +4604,7 @@ Screens:
                               X: =45
                               Y: =500
       - TimerAutoExit:
-          Control: Timer@2.1.0
+          Control: Timer@2.1.1
           Properties:
             AutoStart: =true
             BorderColor: =RGBA(255, 200, 61, 1)
@@ -4850,7 +5075,6 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   BorderColor: =RGBA(255, 255, 255, 1)
-                  BorderThickness: =2
                   Color: =RGBA(255, 255, 255, 1)
                   DisabledBorderColor: =RGBA(255, 255, 255, 1)
                   DisabledColor: =RGBA(255, 255, 255, 1)

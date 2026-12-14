@@ -550,7 +550,7 @@ Screens:
                   FocusedBorderThickness: =4
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Bold
-                  Height: =34
+                  Height: =30
                   OnSelect: =Select(Parent)
                   PaddingLeft: =25
                   PaddingRight: =45
@@ -560,9 +560,9 @@ Screens:
                         { _t: Trim(PlainText(Coalesce(ThisItem.Title, ""))) },
                         If(IsBlank(_t), "Thông báo nội bộ", _t)
                     )
-                  VerticalAlign: =VerticalAlign.Middle
+                  VerticalAlign: =VerticalAlign.Top
                   Width: =570
-                  Y: =10
+                  Y: =8
             - Label15_102:
                 Control: Label@2.5.1
                 Properties:
@@ -572,11 +572,11 @@ Screens:
                   DisabledBorderColor: =RGBA(0, 0, 0, 0)
                   FocusedBorderThickness: =4
                   Font: =Font.'Segoe UI'
-                  Height: =92
+                  Height: =101
                   OnSelect: =Select(Parent)
                   PaddingLeft: =25
                   PaddingRight: =25
-                  Size: =14
+                  Size: =15
                   Text: |-
                     =With(
                         {
@@ -601,12 +601,11 @@ Screens:
                   VerticalAlign: =VerticalAlign.Top
                   Width: =586
                   X: =6
-                  Y: =72
+                  Y: =70
             - Label15_106:
                 Control: Label@2.5.1
                 Properties:
                   Align: =Align.Right
-                  AutoHeight: =false
                   BorderColor: =RGBA(0, 0, 0, 1)
                   BorderStyle: =BorderStyle.None
                   Color: =RGBA(100, 116, 139, 1)
@@ -648,9 +647,8 @@ Screens:
                             "Thông báo chung"
                         )
                     )
-                  VerticalAlign: =VerticalAlign.Middle
                   Width: =546
-                  Y: =44
+                  Y: =42
             - lblXemChiTiet_1:
                 Control: Label@2.5.1
                 Properties:
@@ -718,14 +716,14 @@ Screens:
                     // 2. XỬ LÝ HÀNH ĐỘNG DỰA VÀO CỘT LOẠI ĐƠN
                     Switch(
                         Coalesce(ThisItem.LoaiDon.Value, "Khác"),
-                        "Nghỉ phép", Navigate(DangKyNghiPhep_LichSu, ScreenTransition.Fade),
-                        "Nghỉ việc", Navigate(DangKyNghiViec_LichSu, ScreenTransition.Fade),
-                        "Tăng ca", Navigate(DangKyTangCa_LichSu, ScreenTransition.Fade),
-                        "Công tác", Navigate(DangKyCongTac_LichSu, ScreenTransition.Fade),
-                        "Vào trễ/ra sớm", Navigate(DangKyVaoTreRaSom_LichSu, ScreenTransition.Fade),
-                        "Điểm danh bổ sung", Navigate(DangKyBoSungDiemDanh_LichSu, ScreenTransition.Fade),
+                        "Nghỉ phép", Navigate(DangKyNghiPhep_ThongKe, ScreenTransition.Fade, { locActiveTab: "LICHSU" }),
+                        "Nghỉ việc", Navigate(DangKyNghiViec_ThongKe, ScreenTransition.Fade, { locActiveTab: "LICHSU" }),
+                        "Tăng ca", Navigate(DangKyTangCa_ThongKe, ScreenTransition.Fade, { locActiveTab: "LICHSU" }),
+                        "Công tác", Navigate(DangKyCongTac_ThongKe, ScreenTransition.Fade, { locActiveTab: "LICHSU" }),
+                        "Vào trễ/ra sớm", Navigate(DangKyVaoTreRaSom_ThongKe, ScreenTransition.Fade, { locActiveTab: "LICHSU" }),
+                        "Điểm danh bổ sung", Navigate(DangKyBoSungDiemDanh_ThongKe, ScreenTransition.Fade, { locActiveTab: "LICHSU" }),
                         "Phản ánh", Navigate(DangKyPhanAnh_LichSu, ScreenTransition.Fade),
-                        "Điều chuyển", Navigate(DangKyDieuChuyen_ThongKe, ScreenTransition.Fade),
+                        "Điều chuyển", Navigate(DangKyDieuChuyen_ThongKe, ScreenTransition.Fade, { locActiveTab: "LICHSU" }),
                         UpdateContext({
                             varShowNotiDetail: true,
                             varSelectedNoti: ThisItem
@@ -754,7 +752,6 @@ Screens:
             Size: =16
             Text: ="Hiện chưa có thông báo nào trong mục này."
             Visible: =CountRows(Gallery2_19.AllItems) = 0
-            Width: =560
             X: =40
             Y: =460
       - Button18_68:
@@ -766,7 +763,7 @@ Screens:
             Fill: =RGBA(9, 33, 98, 1)
             FocusedBorderColor: =ColorFade(Self.Fill, 75%)
             Font: =Font.Arial
-            FontWeight: =Font.Bold
+            FontWeight: =FontWeight.Bold
             Height: =61
             HoverBorderColor: =RGBA(0, 0, 0, 0)
             HoverColor: =RGBA(210, 210, 210, 1)

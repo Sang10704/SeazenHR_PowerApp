@@ -17,15 +17,46 @@ Screens:
             locThangChon: DateAdd( Date(Year(Today()), Month(Today()), 1), -1, TimeUnit.Months ) 
         });
 
-        // Ép ra chuỗi Text định dạng "01", "02"...
-        UpdateContext({ locThangText: Text(locThangChon, "mm") });
+        // Ép ra chuỗi Text định dạng "01", "02"... và "mm/yyyy" để tách biệt theo năm
+        UpdateContext({
+            locThangText: Text(locThangChon, "mm"),
+            locThangNamText: Text(locThangChon, "mm/yyyy"),
+            locNamText: Text(locThangChon, "yyyy")
+        });
 
-        // Lọc dữ liệu lương của tháng trước
+        // Lọc dữ liệu lương của tháng đang chọn (ưu tiên khớp đúng MM/YYYY, dự phòng bản ghi cũ "MM" theo kỳ tạo, giảm dần theo ID)
         UpdateContext({ 
-            locBanGhiLuong: LookUp(
-                'APP CHẤM CÔNG - PHIẾU LƯƠNG', 
-                SoHieu = _userRecord.MSNV.Value && 
-                ThangLuong = locThangText
+            locBanGhiLuong: With(
+                {
+                    _dsLuong: Sort(
+                        Filter(
+                            'APP CHẤM CÔNG - PHIẾU LƯƠNG',
+                            SoHieu = _userRecord.MSNV.Value
+                        ),
+                        ID,
+                        SortOrder.Descending
+                    )
+                },
+                Coalesce(
+                    LookUp(
+                        _dsLuong,
+                        ("[" & locThangNamText & "]") in Title ||
+                        Trim(ThangLuong) = locThangNamText ||
+                        (Trim(ThangLuong) = locThangText && locNamText in Title)
+                    ),
+                    LookUp(
+                        _dsLuong,
+                        Trim(ThangLuong) = locThangText &&
+                        Created >= locThangChon &&
+                        Created < DateAdd(locThangChon, 4, TimeUnit.Months)
+                    ),
+                    LookUp(
+                        _dsLuong,
+                        Month(locThangChon) < 12 &&
+                        Trim(ThangLuong) = locThangText &&
+                        Year(Created) = Year(locThangChon)
+                    )
+                )
             )
         });
 
@@ -185,14 +216,45 @@ Screens:
                         OnSelect: |-
                           =// Lùi 1 tháng và cập nhật lại biến text
                           UpdateContext({ locThangChon: DateAdd(locThangChon, -1, TimeUnit.Months) });
-                          UpdateContext({ locThangText: Text(locThangChon, "mm") });
+                          UpdateContext({
+                              locThangText: Text(locThangChon, "mm"),
+                              locThangNamText: Text(locThangChon, "mm/yyyy"),
+                              locNamText: Text(locThangChon, "yyyy")
+                          });
 
-                          // Tìm lại bản ghi lương
+                          // Tìm lại bản ghi lương (tách biệt theo năm, hỗ trợ cả "MM" và "MM/YYYY")
                           UpdateContext({ 
-                              locBanGhiLuong: LookUp(
-                                  'APP CHẤM CÔNG - PHIẾU LƯƠNG', 
-                                  SoHieu = _userRecord.MSNV.Value && 
-                                  ThangLuong = locThangText
+                              locBanGhiLuong: With(
+                                  {
+                                      _dsLuong: Sort(
+                                          Filter(
+                                              'APP CHẤM CÔNG - PHIẾU LƯƠNG',
+                                              SoHieu = _userRecord.MSNV.Value
+                                          ),
+                                          ID,
+                                          SortOrder.Descending
+                                      )
+                                  },
+                                  Coalesce(
+                                      LookUp(
+                                          _dsLuong,
+                                          ("[" & locThangNamText & "]") in Title ||
+                                          Trim(ThangLuong) = locThangNamText ||
+                                          (Trim(ThangLuong) = locThangText && locNamText in Title)
+                                      ),
+                                      LookUp(
+                                          _dsLuong,
+                                          Trim(ThangLuong) = locThangText &&
+                                          Created >= locThangChon &&
+                                          Created < DateAdd(locThangChon, 4, TimeUnit.Months)
+                                      ),
+                                      LookUp(
+                                          _dsLuong,
+                                          Month(locThangChon) < 12 &&
+                                          Trim(ThangLuong) = locThangText &&
+                                          Year(Created) = Year(locThangChon)
+                                      )
+                                  )
                               )
                           });
 
@@ -229,14 +291,45 @@ Screens:
                         OnSelect: |-
                           =// Tiến 1 tháng và cập nhật lại biến text
                           UpdateContext({ locThangChon: DateAdd(locThangChon, 1, TimeUnit.Months) });
-                          UpdateContext({ locThangText: Text(locThangChon, "mm") });
+                          UpdateContext({
+                              locThangText: Text(locThangChon, "mm"),
+                              locThangNamText: Text(locThangChon, "mm/yyyy"),
+                              locNamText: Text(locThangChon, "yyyy")
+                          });
 
-                          // Tìm lại bản ghi lương
+                          // Tìm lại bản ghi lương (tách biệt theo năm, hỗ trợ cả "MM" và "MM/YYYY")
                           UpdateContext({ 
-                              locBanGhiLuong: LookUp(
-                                  'APP CHẤM CÔNG - PHIẾU LƯƠNG', 
-                                  SoHieu = _userRecord.MSNV.Value && 
-                                  ThangLuong = locThangText
+                              locBanGhiLuong: With(
+                                  {
+                                      _dsLuong: Sort(
+                                          Filter(
+                                              'APP CHẤM CÔNG - PHIẾU LƯƠNG',
+                                              SoHieu = _userRecord.MSNV.Value
+                                          ),
+                                          ID,
+                                          SortOrder.Descending
+                                      )
+                                  },
+                                  Coalesce(
+                                      LookUp(
+                                          _dsLuong,
+                                          ("[" & locThangNamText & "]") in Title ||
+                                          Trim(ThangLuong) = locThangNamText ||
+                                          (Trim(ThangLuong) = locThangText && locNamText in Title)
+                                      ),
+                                      LookUp(
+                                          _dsLuong,
+                                          Trim(ThangLuong) = locThangText &&
+                                          Created >= locThangChon &&
+                                          Created < DateAdd(locThangChon, 4, TimeUnit.Months)
+                                      ),
+                                      LookUp(
+                                          _dsLuong,
+                                          Month(locThangChon) < 12 &&
+                                          Trim(ThangLuong) = locThangText &&
+                                          Year(Created) = Year(locThangChon)
+                                      )
+                                  )
                               )
                           });
 
@@ -277,7 +370,7 @@ Screens:
                 Control: DataCard@1.0.2
                 Variant: BlankCard
                 Properties:
-                  Height: =1878
+                  Height: =If(locIsTuanThu, 2040, 1878)
                   Width: =640
                   X: =0
                   Y: =1
@@ -2699,7 +2792,7 @@ Screens:
                         Font: =Font.'Segoe UI'
                         Height: =102
                         Size: =15
-                        Text: ="Khoản thu khác (tạm giữ ...)/ Trừ thưởng mục tiêu Coast đã chi/ Trừ thưởng mục tiêu Coast đã chi"
+                        Text: ="Khoản thu khác (tạm giữ, vi phạm HĐ) / Quỹ phòng chống thiên tai / Trừ thưởng mục tiêu Coast đã chi"
                         Width: =295
                         X: =50
                         Y: =1688 + If(locIsTuanThu, 80, 0)

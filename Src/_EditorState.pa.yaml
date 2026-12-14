@@ -13,12 +13,11 @@ EditorState:
     - Vaoca/Raca
     - ChamCongHo
     - ChupHinhVaoCa/RaCa
-    - DuyetPhieu
     - DuyetPhieu_1
+    - DuyetPhieu_1_0
     - HoSo
     - DoiMatKhau
     - DoiEmailCaNhan
-    - PhieuLuong
     - PhieuLuong_1
     - BangCongCaNhan
     - BangCong1_0
@@ -34,11 +33,11 @@ EditorState:
     - DangKyVaoTreRaSom_ChoDuyet
     - DangKyVaoTreRaSom_LichSu
     - DangKyDieuChuyen_DangKyMoi
-    - ThongBao_LichSu
     - ThongBao_DangKyMoi
     - ThongBao_QuanLy
     - CaTrucCaNhan
     - KiemTraLichTruc
+    - GiamSatCaTruc
     - DangKyCom_DangKyMoi_1
     - DangKyCom_QuanLy_1
     - DangKyBoSungDiemDanh_ChoDuyet
@@ -67,3 +66,6 @@ EditorState:
     - DangKyUngVien
     - DangKyUngVien_LichSu
     - KhaoSatNghiViec_Form
+    - ThongBao_LichSu
+    - GiaiTrinhChamCong
+    - PhanCaTruc

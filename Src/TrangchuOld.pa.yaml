@@ -188,189 +188,6 @@ Screens:
             Width: =247
             X: =384
             Y: =131
-      - Button5:
-          Control: Classic/Button@2.2.0
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisplayMode: =DisplayMode.View
-            Fill: =RGBA(255, 255, 255, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-            Font: =Font.'Segoe UI'
-            Height: =149
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
-            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-            PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            RadiusBottomLeft: =30
-            RadiusBottomRight: =30
-            RadiusTopLeft: =30
-            RadiusTopRight: =30
-            Text: =
-            Width: =565
-            X: =36
-            Y: =173
-      - Label13:
-          Control: Label@2.5.1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Size: =15
-            Text: ="Hôm nay"
-            Width: =152
-            X: =62
-            Y: =188
-      - Label13_1:
-          Control: Label@2.5.1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Size: =15
-            Text: ="Giờ vào"
-            Width: =152
-            X: =113
-            Y: =224
-      - Label13_2:
-          Control: Label@2.5.1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Size: =15
-            Text: ="Giờ ra"
-            Width: =120
-            X: =290
-            Y: =224
-      - Label13_3:
-          Control: Label@2.5.1
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(31, 31, 31, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Size: =15
-            Text: ="Giờ làm"
-            Width: =152
-            X: =449
-            Y: =224
-      - Label14:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(39, 113, 194, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Text: |-
-              =If(
-                  IsBlank(varGioVao), 
-                  "-- : --", 
-                  Text(varGioVao.'THỜI GIAN', "[$-vi-VN]HH:mm")
-              )
-            Width: =164
-            X: =66
-            Y: =252
-      - Label14_1:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(39, 113, 194, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Text: |-
-              =If(
-                  IsBlank(varGioRa), 
-                  "-- : --", 
-                  Text(varGioRa.'THỜI GIAN', "[$-vi-VN]HH:mm")
-              )
-            Width: =207
-            X: =218
-            Y: =252
-      - Label14_2:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(39, 113, 194, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Text: |-
-              =If(
-                  IsBlank(varGioVao) || IsBlank(varGioRa), 
-                  "-- : --", 
-                  With(
-                      {
-                          _tongPhut: DateDiff(varGioVao.'THỜI GIAN', varGioRa.'THỜI GIAN', TimeUnit.Minutes)
-                      },
-                      Text(RoundDown(_tongPhut / 60, 0), "00") & ":" & Text(Mod(_tongPhut, 60), "00")
-                  )
-              )
-            Width: =207
-            X: =381
-            Y: =252
-      - ButtonTrangThaiChuaCheckin:
-          Control: Classic/Button@2.2.0
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisplayMode: =DisplayMode.View
-            Fill: =RGBA(230, 169, 16, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-            Font: =Font.'Segoe UI'
-            Height: =42
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
-            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-            PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            RadiusBottomLeft: =60
-            RadiusBottomRight: =60
-            RadiusTopLeft: =60
-            RadiusTopRight: =60
-            Size: =15
-            Text: ="CHƯA VÀO CA"
-            Visible: =IsBlank(varGioVao)
-            Width: =168
-            X: =402
-            Y: =185
       - Label4_22:
           Control: Label@2.5.1
           Group: Group2
@@ -461,7 +278,7 @@ Screens:
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Bold
             Height: =24
-            OnSelect: =
+            OnSelect: =Navigate(DuyetPhieu,ScreenTransition.Cover)
             Size: =10
             Text: ="DUYỆT PHIẾU"
             Width: =128
@@ -544,7 +361,7 @@ Screens:
             HoverColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
             HoverFill: =RGBA(0, 0, 0, 0)
             Icon: =Icon.Document
-            OnSelect: =
+            OnSelect: =Navigate(DuyetPhieu,ScreenTransition.Cover)
             PressedBorderColor: =RGBA(0, 0, 0, 0)
             PressedColor: =ColorFade(RGBA(255, 200, 61, 1), 30%)
             PressedFill: =RGBA(0, 0, 0, 0)
@@ -637,14 +454,461 @@ Screens:
             Width: =128
             X: =256
             Y: =1036
+      - ContainerCaHomNay:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =RGBA(226, 232, 240, 1)
+            BorderThickness: =1
+            DropShadow: =DropShadow.Semilight
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =150
+            RadiusBottomLeft: =22
+            RadiusBottomRight: =22
+            RadiusTopLeft: =22
+            RadiusTopRight: =22
+            Width: =584
+            X: =28
+            Y: =173
+          Children:
+            - LblCaHomNayTitle:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  Color: =RGBA(15, 23, 42, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  FocusedBorderThickness: =4
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =28
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: ="Hôm nay"
+                  Width: =92
+                  X: =18
+                  Y: =12
+            - BtnCaNguonCham:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: |-
+                    =Switch(
+                        Self.Text,
+                        "VMS", RGBA(15, 118, 110, 1),
+                        "TỰ ĐỘNG", RGBA(21, 128, 61, 1),
+                        "CHĐ HỘ", RGBA(180, 83, 9, 1),
+                        "CÁ NHÂN ĐK", RGBA(185, 28, 28, 1),
+                        RGBA(71, 85, 105, 1)
+                    )
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisplayMode: =DisplayMode.View
+                  Fill: |-
+                    =Switch(
+                        Self.Text,
+                        "VMS", RGBA(204, 251, 241, 1),
+                        "TỰ ĐỘNG", RGBA(220, 252, 231, 1),
+                        "CHĐ HỘ", RGBA(254, 243, 199, 1),
+                        "CÁ NHÂN ĐK", RGBA(254, 226, 226, 1),
+                        RGBA(241, 245, 249, 1)
+                    )
+                  FocusedBorderColor: =Self.Fill
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =26
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  PaddingBottom: =0
+                  PaddingLeft: =22
+                  PaddingRight: =10
+                  PaddingTop: =0
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =13
+                  RadiusBottomRight: =13
+                  RadiusTopLeft: =13
+                  RadiusTopRight: =13
+                  Size: =10
+                  Text: |-
+                    =With(
+                        {_log: Coalesce(varLogMoiNhat, varGioRa, varGioVao)},
+                        If(
+                            IsBlank(_log),
+                            "",
+                            _log.'ĐĂNG KÝ BỔ SUNG'.Value = "VMS"
+                                Or "[VMS" in Upper(Coalesce(_log.GhiChu, ""))
+                                Or StartsWith(Upper(Coalesce(_log.Title, "")), "VMS_"),
+                            "VMS",
+                            Switch(
+                                Upper(Coalesce(_log.'ĐĂNG KÝ BỔ SUNG'.Value, "CHẤM TỰ ĐỘNG")),
+                                "CHẤM TỰ ĐỘNG", "TỰ ĐỘNG",
+                                "CHĐ CHẤM HỘ", "CHĐ HỘ",
+                                "CÁ NHÂN ĐĂNG KÝ", "CÁ NHÂN ĐK",
+                                Upper(Coalesce(_log.'ĐĂNG KÝ BỔ SUNG'.Value, "TỰ ĐỘNG"))
+                            )
+                        )
+                    )
+                  Visible: =!IsBlank(Coalesce(varLogMoiNhat, varGioRa, varGioVao))
+                  Width: |-
+                    =Switch(
+                        Self.Text,
+                        "VMS", 82,
+                        "TỰ ĐỘNG", 112,
+                        "CHĐ HỘ", 102,
+                        "CÁ NHÂN ĐK", 128,
+                        116
+                    )
+                  X: =114
+                  Y: =13
+            - BtnCaNguonDot:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: =RGBA(255, 255, 255, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisplayMode: =DisplayMode.View
+                  Fill: |-
+                    =Switch(
+                        BtnCaNguonCham.Text,
+                        "VMS", RGBA(13, 148, 136, 1),
+                        "TỰ ĐỘNG", RGBA(22, 163, 74, 1),
+                        "CHĐ HỘ", RGBA(217, 119, 6, 1),
+                        "CÁ NHÂN ĐK", RGBA(220, 38, 38, 1),
+                        RGBA(71, 85, 105, 1)
+                    )
+                  FocusedBorderColor: =Self.Fill
+                  Height: =8
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverFill: =Self.Fill
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Text: =""
+                  Visible: =BtnCaNguonCham.Visible
+                  Width: =8
+                  X: =BtnCaNguonCham.X + 10
+                  Y: =BtnCaNguonCham.Y + (BtnCaNguonCham.Height - Self.Height) / 2
+            - BtnCaTrangThai:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderThickness: =0
+                  Color: |-
+                    =Switch(
+                        Self.Text,
+                        "ĐÃ VÀO CA", RGBA(21, 128, 61, 1),
+                        "ĐÃ RA CA", RGBA(185, 28, 28, 1),
+                        RGBA(180, 83, 9, 1)
+                    )
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  DisplayMode: =DisplayMode.View
+                  Fill: |-
+                    =Switch(
+                        Self.Text,
+                        "ĐÃ VÀO CA", RGBA(220, 252, 231, 1),
+                        "ĐÃ RA CA", RGBA(254, 226, 226, 1),
+                        RGBA(254, 243, 199, 1)
+                    )
+                  FocusedBorderColor: =Self.Fill
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =26
+                  HoverBorderColor: =RGBA(0, 0, 0, 0)
+                  HoverColor: =Self.Color
+                  HoverFill: =Self.Fill
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  PressedBorderColor: =RGBA(0, 0, 0, 0)
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =13
+                  RadiusBottomRight: =13
+                  RadiusTopLeft: =13
+                  RadiusTopRight: =13
+                  Size: =10
+                  Text: |-
+                    =If(
+                        IsBlank(varGioVao),
+                        "CHƯA VÀO CA",
+                        IsBlank(varGioRa),
+                        "ĐÃ VÀO CA",
+                        "ĐÃ RA CA"
+                    )
+                  Width: =146
+                  X: =422
+                  Y: =13
+            - BoxCaGridBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =RGBA(226, 232, 240, 1)
+                  BorderThickness: =1
+                  Color: =RGBA(15, 23, 42, 1)
+                  DisabledBorderColor: =Self.BorderColor
+                  DisplayMode: =DisplayMode.View
+                  Fill: =RGBA(248, 250, 252, 1)
+                  Height: =88
+                  HoverBorderColor: =Self.BorderColor
+                  HoverFill: =Self.Fill
+                  PressedBorderColor: =Self.BorderColor
+                  PressedFill: =Self.Fill
+                  RadiusBottomLeft: =14
+                  RadiusBottomRight: =14
+                  RadiusTopLeft: =14
+                  RadiusTopRight: =14
+                  Text: =""
+                  Width: =552
+                  X: =16
+                  Y: =48
+            - LineCaDiv1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  DisplayMode: =DisplayMode.View
+                  Fill: =RGBA(226, 232, 240, 1)
+                  FocusedBorderThickness: =0
+                  Height: =68
+                  Width: =1
+                  X: =200
+                  Y: =58
+            - LineCaDiv2:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  DisplayMode: =DisplayMode.View
+                  Fill: =RGBA(226, 232, 240, 1)
+                  FocusedBorderThickness: =0
+                  Height: =68
+                  Width: =1
+                  X: =384
+                  Y: =58
+            - LblCaGioVaoTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  Color: =RGBA(100, 116, 139, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Giờ vào"
+                  Width: =184
+                  X: =16
+                  Y: =54
+            - LblCaGioVaoVal:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  Color: =RGBA(29, 78, 216, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =28
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =16
+                  Text: |-
+                    =If(
+                        IsBlank(varGioVao),
+                        "-- : --",
+                        Text(varGioVao.'THỜI GIAN', "[$-vi-VN]HH:mm")
+                    )
+                  Width: =184
+                  X: =16
+                  Y: =74
+            - LblCaGioVaoDate:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  Color: =RGBA(100, 116, 139, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  Height: =22
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10
+                  Text: |-
+                    =If(
+                        IsBlank(varGioVao),
+                        "(--/--)",
+                        "(" & Text(varGioVao.'THỜI GIAN', "dd/mm") & ")"
+                    )
+                  Width: =184
+                  X: =16
+                  Y: =103
+            - LblCaGioRaTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  Color: =RGBA(100, 116, 139, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Giờ ra"
+                  Width: =184
+                  X: =200
+                  Y: =54
+            - LblCaGioRaVal:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  Color: =RGBA(29, 78, 216, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =28
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =16
+                  Text: |-
+                    =If(
+                        IsBlank(varGioRa),
+                        "-- : --",
+                        Text(varGioRa.'THỜI GIAN', "[$-vi-VN]HH:mm")
+                    )
+                  Width: =184
+                  X: =200
+                  Y: =74
+            - LblCaGioRaDate:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  Color: =RGBA(100, 116, 139, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  Height: =22
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10
+                  Text: |-
+                    =If(
+                        IsBlank(varGioRa),
+                        "(--/--)",
+                        "(" & Text(varGioRa.'THỜI GIAN', "dd/mm") & ")"
+                    )
+                  Width: =184
+                  X: =200
+                  Y: =103
+            - LblCaGioLamTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  Color: =RGBA(100, 116, 139, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10.5
+                  Text: ="Giờ làm"
+                  Width: =184
+                  X: =384
+                  Y: =54
+            - LblCaGioLamVal:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  Color: =RGBA(15, 23, 42, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  Height: =28
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =16
+                  Text: |-
+                    =If(
+                        IsBlank(varGioVao) || IsBlank(varGioRa),
+                        "-- : --",
+                        With(
+                            {
+                                _tongPhut: DateDiff(varGioVao.'THỜI GIAN', varGioRa.'THỜI GIAN', TimeUnit.Minutes)
+                            },
+                            Text(RoundDown(_tongPhut / 60, 0), "00") & ":" & Text(Mod(_tongPhut, 60), "00")
+                        )
+                    )
+                  Width: =184
+                  X: =384
+                  Y: =74
+            - LblCaGioLamSub:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  BorderStyle: =BorderStyle.None
+                  Color: =RGBA(100, 116, 139, 1)
+                  DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                  Font: =Font.'Segoe UI'
+                  Height: =22
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =10
+                  Text: =If(IsBlank(varGioVao) && IsBlank(varGioRa), "--", "Ca chuẩn")
+                  Width: =184
+                  X: =384
+                  Y: =103
       - CanvasB4:
           Control: FluidGrid@2.3.1
           Properties:
             BorderThickness: =0
-            Height: =696
+            Height: =693
             Width: =626
             X: =14
-            Y: =333
+            Y: =335
           Children:
             - DataCard1_4:
                 Control: DataCard@1.0.2
@@ -2565,33 +2829,6 @@ Screens:
                   RadiusTopRight: =0
                   Text: =""
                   Width: =640
-      - ButtonTrangThaiDaCheckin:
-          Control: Classic/Button@2.2.0
-          Properties:
-            BorderColor: =RGBA(0, 0, 0, 0)
-            Color: =RGBA(255, 255, 255, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            DisplayMode: =DisplayMode.View
-            Fill: =RGBA(127, 178, 57, 1)
-            FocusedBorderColor: =ColorFade(Self.Fill, 75%)
-            Font: =Font.'Segoe UI'
-            Height: =39
-            HoverBorderColor: =RGBA(0, 0, 0, 0)
-            HoverColor: =RGBA(31, 31, 31, 1)
-            HoverFill: =ColorFade(RGBA(255, 200, 61, 1), 10%)
-            PressedBorderColor: =ColorFade(RGBA(255, 200, 61, 1), 50%)
-            PressedColor: =RGBA(31, 31, 31, 1)
-            PressedFill: =ColorFade(RGBA(255, 200, 61, 1), 30%)
-            RadiusBottomLeft: =60
-            RadiusBottomRight: =60
-            RadiusTopLeft: =60
-            RadiusTopRight: =60
-            Size: =15
-            Text: ="ĐÃ VÀO CA"
-            Visible: =!IsBlank(varGioVao)
-            Width: =168
-            X: =402
-            Y: =185
       - ButtonTrangThaiDaCheckOUT:
           Control: Classic/Button@2.2.0
           Properties:
@@ -2714,51 +2951,16 @@ Screens:
             RadiusTopRight: =17.5
             Size: =10
             Text: |-
-              =If(
-                  IsBlank(EmailUser) ||
-                  EmailUser = "no-email-blocked@invalid.seazen.local" ||
-                  _userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"] ||
-                  IsBlank(_userRecord.SecurityRole),
-                  0,
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ NGHỈ PHÉP/NGHỈ OFF', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÍ NGHỈ VIỆC', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ TĂNG CA', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ CÔNG TÁC', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ VÀO TRỄ/RA SỚM', 'TRẠNG THÁI'.Value = "CHỜ DUYỆT"), EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG', 'THỜI GIAN' >= DateAdd(Today(), -30, TimeUnit.Days)), 'TRẠNG THÁI DUYỆT'.Value = "CHỜ DUYỆT" && EmailUser in 'NGƯỜI DUYỆT TIẾP THEO')) +
-                  CountRows(Filter(Filter('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỀU CHUYỂN', TrangThai.Value = "CHỜ DUYỆT"), EmailUser in NguoiDuyetTiepTheo))
-              )
-            Visible: |-
-              =!IsBlank(EmailUser) &&
-              EmailUser <> "no-email-blocked@invalid.seazen.local" &&
-              !(_userRecord.SecurityRole in ["NhanVien", "NhanVienMTL"]) &&
-              !IsBlank(_userRecord.SecurityRole) &&
-              Value(Self.Text) > 0
+              =CountRows(Filter('APP CHẤM CÔNG - ĐĂNG KÝ NGHỈ PHÉP/NGHỈ OFF', 'NGƯỜI DUYỆT TIẾP THEO' = EmailUser)) +
+              CountRows(Filter('APP CHẤM CÔNG - ĐĂNG KÍ NGHỈ VIỆC', 'NGƯỜI DUYỆT TIẾP THEO' = EmailUser)) +
+              CountRows(Filter('APP CHẤM CÔNG - ĐĂNG KÝ TĂNG CA', 'NGƯỜI DUYỆT TIẾP THEO' = EmailUser)) +
+              CountRows(Filter('APP CHẤM CÔNG - ĐĂNG KÝ CÔNG TÁC', 'NGƯỜI DUYỆT TIẾP THEO' = EmailUser)) +
+              CountRows(Filter('APP CHẤM CÔNG - ĐĂNG KÝ VÀO TRỄ/RA SỚM', 'NGƯỜI DUYỆT TIẾP THEO' = EmailUser)) +
+              CountRows(Filter('APP CHẤM CÔNG - ĐĂNG KÝ ĐIỂM DANH BỔ SUNG', 'NGƯỜI DUYỆT TIẾP THEO' = EmailUser))
+            Visible: =Value(Self.Text) > 0
             Width: =35
             X: =471
             Y: =1030
-      - Label14_6:
-          Control: Label@2.5.1
-          Properties:
-            Align: =Align.Center
-            BorderColor: =RGBA(0, 0, 0, 0)
-            BorderStyle: =BorderStyle.None
-            BorderThickness: =2
-            Color: =RGBA(9, 33, 98, 1)
-            DisabledBorderColor: =RGBA(0, 0, 0, 0)
-            FocusedBorderThickness: =4
-            Font: =Font.'Segoe UI'
-            Height: =35
-            Size: =15
-            Text: |-
-              =If(
-                  IsBlank(varGioVao), 
-                  "", 
-                  "("&Text(varGioVao.'THỜI GIAN', "dd/mm")&")"
-              )
-            Width: =164
-            X: =66
-            Y: =279
       - Label14_7:
           Control: Label@2.5.1
           Properties:
